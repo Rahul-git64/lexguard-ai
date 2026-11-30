@@ -1,0 +1,100 @@
+# UnTrap: status for faculty review
+
+UnTrap flags four kinds of predatory clauses in Indian consumer contracts: auto-renewal
+traps, data selling, forced arbitration and hidden non-refundable deposits. It explains
+each flag with TreeSHAP and links it to Indian statutes. Everything runs offline on a CPU.
+
+Every number below comes from a file in `reports/` or `gates/reports/`. Each target comes
+from `gates/thresholds.yaml`, which the human owns.
+
+## 1. Gate status (from `gates/PROGRESS.md`)
+
+| Phase | What it covers | Gate verdict |
+|---|---|---|
+| 0 | Foundation and tooling | PASS |
+| 1 | Dataset construction and leakage prevention | PASS_WITH_WARNINGS |
+| 1b | Hard test sets (challenge suite and real-world probe) | FAIL (not yet complete) |
+| 2–7 | Model, legal grounding, OCR, agents, extension, release | not run |
+
+Phase 1's only warning: three labels have fewer than 20 test positives
+(auto_renewal_trap 11, forced_arbitration 10, hidden_non_refundable_deposit 10). The
+minimum of 8 passes, so confidence intervals are wide.
+
+## 2. Dataset (`reports/data_report.json`)
+
+| Measure | Result | Target |
+|---|---|---|
+| Unified rows | 5347 | ≥ 4500 |
+| Train share | 0.7995 | 0.78–0.82 |
+| Schema violations | 0 | 0 |
+| Cross-split exact / near duplicates | 0 / 0 | 0 / 0 |
+| Hard negatives (total / val / test) | 329 / 33 / 36 | ≥ 200 / ≥ 14 / ≥ 20 |
+
+## 3. CUAD audit story (`data/audit/AUDIT_NOTES.md`)
+
+A second AI model reviewed the labels, and the author read and approved every disputed
+row. A 50-row stratified sample came back 48/50 correct, and both errors were CUAD rows.
+A focused 25-row CUAD spot-check came back **0/25 correct**. CUAD's "deposit" rows were
+business-to-business liquidated-damages and termination fees. Its "auto-renewal" rows
+were mutual renewal notices. Neither matches the consumer definition of these labels.
+
+**Decision:** all CUAD rows were excluded (128 rows, rule `cuad_excluded_after_audit`).
+New AI-drafted Indian template families, with fair counterparts, replaced the lost
+support. **Consequence:** `hidden_non_refundable_deposit` is now trained only on
+AI-drafted text. Real-world transfer must be shown on the human-verified probe set,
+which is still empty.
+
+## 4. Track A model, before the Phase 2 gate (`reports/eval_model.json`, `latency.json`, `shap_check.json`)
+
+Thresholds were tuned on val. All results are on the held-out test split (536 rows).
+
+| Measure | Result | Target | Met? |
+|---|---|---|---|
+| Macro F1 | 0.6984 | ≥ 0.90 | No |
+| Bootstrap 95% CI of macro F1 | [0.5625, 0.791] | lower bound ≥ 0.85 | No |
+| F1 auto_renewal_trap | 0.6667 | ≥ 0.70 | No |
+| F1 data_selling | 0.5714 | ≥ 0.70 (stretch 0.85) | No |
+| F1 forced_arbitration | 0.8889 | ≥ 0.70 | Yes |
+| F1 hidden_non_refundable_deposit | 0.6667 | ≥ 0.70 | No |
+| Hard-negative FPR, val | 0.0303 | ≤ 0.05 | Yes |
+| Hard-negative FPR, test | 0.1111 | ≤ 0.05 | No |
+| Negation stress pass rate | 0.6667 (4/6) | ≥ 0.80 | No |
+| Length-proxy features present | false | false | Yes |
+| SHAP additivity error (max) | 5.29e-11 | ≤ 1e-9 | Yes |
+| Predict + SHAP mean / p95 (ms) | 31.395 / 34.986 | ≤ 20 / ≤ 20 | No |
+| Predict only mean / p95 (ms) | 2.013 / 3.485 | (no target) | — |
+
+**Summary:** the explanation machinery works: SHAP additivity is exact and predictions
+need no length shortcuts. Accuracy is well short of target, especially for data selling.
+False alarms on tricky fair clauses are too high on test. The Colab transformer (Track B)
+and the val-chosen ensemble are built to close this gap. Their test results will be in
+`reports/eval_transformer.json` once the export is installed.
+
+## 5. Known failure mode: fair subscription flagged
+
+In the local demo, the "Fair subscription" sample offers optional arbitration with a
+mutually appointed arbitrator and keeps the Consumer Commission open. Track A still flags
+it as `forced_arbitration`, which lowers the grade to D. The model reacts to the word
+"arbitration" and misses the context that makes the clause fair. This is the same weakness
+behind the 0.1111 test hard-negative FPR and the negation-stress misses. We are reporting
+this failure, not tuning around it: the demo samples and thresholds were left unchanged.
+
+## 6. What is still needed
+
+- **1b:** make `build_challenge_v1` pass. It currently stops on a length check for one
+  long-context item. Then freeze `data/challenge/` (human tag `testsets-frozen`). Also:
+  add `scripts/eval/testset_report.py` and `tests/test_testsets.py`; collect and
+  human-verify ≥ 80 real-world probe clauses from ≥ 20 public sources; get the human
+  sign-offs.
+- **2:** install the transformer export and run `ml_engine.ensemble` (val only). Run
+  `eval_model`, `eval_challenge` and `eval_transformer`. Cut SHAP latency to ≤ 20 ms.
+  Complete the manual SHAP review (10 TP / 10 FP / 10 FN).
+- **3:** statute corpus with provenance, RAG and guardrail evals, E2E suite, and human
+  verification of every statute against an official source.
+- **4:** local PDF/OCR ingestion with character-error-rate fixtures.
+- **5:** agent orchestrator, verifier gate, n8n kill-switch with user confirmation.
+- **6:** Next.js web UI and MV3 Chrome extension, with a Playwright eval.
+- **7:** regenerate all reports, audit every number in the proposal, clean-clone test,
+  and demo rehearsal.
+
+*Informational only, not legal advice.*
