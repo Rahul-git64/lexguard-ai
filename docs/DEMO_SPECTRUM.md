@@ -8,7 +8,36 @@ safeguard check. All five were digital PDFs, so no OCR was needed. Model: Track 
 The score is 100 × (1 − ∏(1 − weight/100)) over all findings. Model findings carry more
 weight the more confident the model is. Rule findings have fixed weights.
 
-## Current results (with safeguard check)
+## Current results (heading split + backup rules)
+
+Run on 2026-12-01 against the `lexguard.py` dated 02:01:43, which splits headings from
+clauses and adds backup rules for deposit forfeiture and one-sided arbitrators. The
+server on port 8000 was still the process started at 01:57:51, running the older code.
+So this run used an identical copy of the current code served from `C:\LexGuard-Demo`
+on port 8010.
+
+| File | Pages | Score | Verdict | Findings | Finding titles | total_ms |
+|---|---|---|---|---|---|---|
+| 1_fair_streaming_terms.pdf | 1 | 4 | Looks okay | 1 | Auto-renewal trap (safeguards found) | 96.6 |
+| 2_moderate_gym_membership.pdf | 1 | 43 | Read carefully before you agree | 3 | Auto-renewal trap; Price can go up on renewal; Payments are final | 29.1 |
+| sample_chennai_lease.pdf | 2 | 64 | Think twice before signing | 5 | Deposit forfeiture; Forced arbitration; You could lose your deposit; The other side picks the judge; Payments are final | 35.3 |
+| roblox t&c.pdf | 57 | 78 | Think twice before signing | 9 | Auto-renewal trap; Data selling; Forced arbitration; You can't join group complaints; They can close your account; Payments are final; They get rights over your content; Their responsibility is limited; Using it means you agreed | 749.2 |
+| 3_predatory_bnpl_loan.pdf | 1 | 80 | Think twice before signing | 9 | Data selling; Auto-renewal trap; Forced arbitration; They can change the rules; They can close your account; You can't join group complaints; Payments are final; Penalties or extra charges; Using it means you agreed | 29.6 |
+
+**What changed:** only the Chennai lease, which went from 48 to 64.
+- The new "The other side picks the judge" rule now quotes clause 5, the sole arbitrator
+  unilaterally appointed by the landlord. No finding quoted that clause before.
+- Headings now stand alone (9 clauses instead of 7), but the model's two findings and
+  the new "You could lose your deposit" rule still quote heading text ("SPECIAL DEPOSIT
+  FORFEITURE & DISPUTE CLAUSES." and "Page 2 of 2 … Compulsory Arbitration 4"), not
+  clause 4 itself. The painting deduction and 100% forfeiture in clause 4 are still
+  quoted only by "Payments are final".
+- Model "Forced arbitration" probability fell from 0.60 to 0.49.
+
+The other four documents scored exactly as in the previous run. Roblox now splits into
+739 clauses instead of 692.
+
+## Previous results (with safeguard check)
 
 | File | Pages | Score | Verdict | Findings | Finding titles | total_ms |
 |---|---|---|---|---|---|---|
