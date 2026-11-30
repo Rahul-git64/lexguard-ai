@@ -74,6 +74,15 @@ phases:
       - {id: lat_shap_mean, type: metric, desc: "Predict+SHAP mean <= 20 ms", file: reports/latency.json, path: predict_shap_ms.mean, op: "<=", value: 20}
       - {id: lat_shap_p95, type: metric, level: should, desc: "Predict+SHAP p95 <= 20 ms", file: reports/latency.json, path: predict_shap_ms.p95, op: "<=", value: 20}
       - {id: tests, type: pytest, desc: "Feature and model unit tests pass", args: "tests/test_features.py tests/test_model.py", min_passed: 8}
+      # Track B (Colab transformer) — SHOULD, so Track A can pass on its own
+      - {id: tb_eval, type: command, level: should, desc: "Evaluate exported INT8 transformer + ensemble on test", run: "{py} scripts/eval/eval_transformer.py", timeout: 1800}
+      - {id: tb_manifest, type: exists, level: should, desc: "Transformer export, manifest and run card", paths: [artifacts/transformer/MANIFEST.json, "notebooks/*run_card*.json"]}
+      - {id: tb_val_only, type: metric, level: should, desc: "Transformer thresholds/selection on val", file: reports/eval_transformer.json, path: transformer.thresholds_tuned_on, op: "==", value: val}
+      - {id: tb_int8, type: metric, level: should, desc: "INT8 within 0.01 val macro F1 of FP32", file: reports/eval_transformer.json, path: transformer.int8_val_f1_drop, op: "<=", value: 0.01}
+      - {id: tb_ens_f1, type: metric, level: should, desc: "Final scorer test macro F1 >= 0.92", file: reports/eval_transformer.json, path: final.macro_f1, op: ">=", value: 0.92}
+      - {id: tb_ds_f1, type: metric, level: should, desc: "Final scorer data_selling F1 >= 0.85", file: reports/eval_transformer.json, path: final.per_label_f1.data_selling, op: ">=", value: 0.85}
+      - {id: tb_fpr, type: metric, level: should, desc: "Final scorer hard-negative FPR on test <= 5%", file: reports/eval_transformer.json, path: final.hard_negative_fpr_test, op: "<=", value: 0.05}
+      - {id: tb_lat, type: metric, level: should, desc: "Transformer INT8 p95 <= 60 ms per clause on this CPU", file: reports/eval_transformer.json, path: transformer.cpu_int8_ms.p95, op: "<=", value: 60}
       - {id: shap_review, type: manual, desc: "Read SHAP for 10 TP, 10 FP, 10 FN; no shortcut tokens (length, source markers, boilerplate)"}
 
   # ---------------------------------------------------------------------------
@@ -103,6 +112,9 @@ phases:
       - {id: stale_rbi, type: grep_absent, desc: "No stale pre-2026 RBI e-mandate IDs (2026 framework repealed them)",
          pattern: "RBI-EMANDATE-2019", paths: ["backend/**/*.py", "legal/**/*", "tests/**/*", "web/src/**/*"]}
       - {id: e2e, type: pytest, desc: "E2E suite 9/9", args: "tests/test_untrap_e2e.py", min_passed: 9}
+      - {id: demo_page, type: exists, level: should, desc: "Polished local demo page served at /", paths: [backend/app/static/index.html]}
+      - {id: demo_offline, type: grep_absent, level: should, desc: "Demo page loads no CDN, remote font or tracker",
+         pattern: "(<script[^>]*src=|<link[^>]*href=|<img[^>]*src=|@import\\s+(url\\()?|url\\()[\"']?https?://(?!localhost|127\\.0\\.0\\.1)", paths: ["backend/app/static/**/*"]}
       - {id: legal_facts, type: manual, desc: "Each statute YAML checked against an official source (rbi.org.in, egazette.gov.in, indiacode.nic.in) with date"}
       - {id: legal_review, type: manual, level: should, desc: "Faculty or a lawyer reviewed statute summaries and the dispute-notice template"}
 

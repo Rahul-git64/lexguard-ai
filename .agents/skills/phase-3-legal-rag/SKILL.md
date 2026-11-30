@@ -53,6 +53,14 @@ irrelevant input is refused before inference. Proposal reference: §2.2, §5.5, 
    Stage 2 refusal, n8n workflow JSON valid, RAG cross-category scoping, tenancy scoping).
    Use FastAPI `TestClient`.
 
+8. **Demo page** `backend/app/static/index.html` (+ local CSS/JS, served by FastAPI at `/`),
+   following `AGENTS.md` §10. A single polished screen: paste or choose a sample contract →
+   grade badge (A–F, with icon and label) and risk score → clause list with inline
+   highlights and SHAP weight bars → statute chips with summary and official link →
+   REFUSED state with the stage and reason. Include 4 one-click samples matching the demo
+   protocol in proposal §9 (multi-trap BNPL/lease, negated safe contract, injection,
+   off-topic prose). Phase 6 later replaces this with the Next.js app.
+
 ## Quality bar
 ≥ 9 provisions, all with provenance · citation precision 1.0 · recall@3 ≥ 0.95 ·
 0 cross-category / tenancy / negated-text leaks · 100% injections blocked (p95 < 1 ms) ·

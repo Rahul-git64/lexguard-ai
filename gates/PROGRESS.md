@@ -4,7 +4,7 @@ Rebuilt automatically by `gates/gate.py`. Do not edit.
 
 | Phase | Name | Verdict | Last run | Commit |
 |---|---|---|---|---|
-| 0 | Foundation & tooling | PASS | 2026-11-30T16:51:38+05:30 | e4e47c7 |
+| 0 | Foundation & tooling | PASS | 2026-11-30T17:04:37+05:30 | a17c62d |
 | 1 | Dataset construction & leakage prevention | not run | | |
 | 2 | Features, classifier, thresholds & TreeSHAP | not run | | |
 | 3 | Legal grounding (RAG) & refusal guardrails | not run | | |

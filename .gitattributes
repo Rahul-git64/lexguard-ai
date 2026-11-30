@@ -1,0 +1,8 @@
+# Keep line endings stable so gate hashes and tests behave the same on Windows.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.onnx binary

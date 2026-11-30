@@ -110,3 +110,18 @@ CER = character edit distance / reference length, against hand-typed ground trut
               "stated": 0.9048, "actual": 0.9048, "tolerance": 0.0005, "ok": true}]}
 ```
 Claims live in `docs/claims.yaml` (one entry per number in `docs/PROPOSAL.md`).
+
+## reports/eval_transformer.json  (scripts/eval/eval_transformer.py, Phase 2 Track B)
+```json
+{"split_evaluated": "test",
+ "transformer": {"model_id": "microsoft/deberta-v3-base", "onnx_sha256": "...",
+                 "thresholds_tuned_on": "val", "int8_val_f1_drop": 0.004,
+                 "cpu_int8_ms": {"mean": 28.0, "p50": 26.0, "p95": 41.0},
+                 "macro_f1": 0.93, "per_label_f1": {"<label>": 0.0}},
+ "lightgbm": {"macro_f1": 0.90, "per_label_f1": {"<label>": 0.0}},
+ "final": {"scorer": "ensemble|lightgbm|transformer", "chosen_on": "val",
+           "macro_f1": 0.93, "per_label_f1": {"<label>": 0.0},
+           "hard_negative_fpr_test": 0.0,
+           "bootstrap_macro_f1_ci95": [0.89, 0.96]}}
+```
+`int8_val_f1_drop` = FP32 val macro F1 − INT8 val macro F1 (from the run card and a local re-score on val).

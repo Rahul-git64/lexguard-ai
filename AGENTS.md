@@ -38,7 +38,9 @@ data_pipeline/     fetch_and_verify.py, build_splits.py, schema.py
 data/raw/          downloaded corpora (git-ignored)
 data/processed/    train.jsonl, val.jsonl, test.jsonl
 ml_engine/         features.py, train.py, thresholds.py, explain.py, predict.py
-artifacts/model/   serialized models, vectorizer, thresholds.json (+ metadata)
+artifacts/model/   serialized LightGBM models, vectorizer, thresholds.json (+ metadata)
+artifacts/transformer/  ONNX INT8 transformer + tokenizer + MANIFEST.json
+notebooks/         Colab notebooks (training, LLM data help) + run cards
 legal/statutes/    one YAML per provision, with provenance
 backend/app/       FastAPI app: api/, guardrails/, rag/, ingestion/, agent/
 scripts/eval/      one script per report in reports/  (see gates/REPORT_SCHEMAS.md)
@@ -96,7 +98,47 @@ gates/             gate runner — read only for you
 - Extracted amounts, dates and vendor names must appear verbatim in the source text;
   the Verifier drops anything else.
 
-## 8. Antigravity working style
+## 8. Training on Google Colab Pro (GPU) — inference stays local
+
+- GPU training (transformers, LLM data help) runs in notebooks under `notebooks/`, opened
+  in Colab Pro. Each notebook: pins package versions in its first cell, sets seed 42,
+  reads the **same** `data/processed/*.jsonl` splits (uploaded or pulled from Drive),
+  logs hyperparameters, and writes a `run_card.json` (model id, commit, data SHA-256s,
+  metrics on val, training time, GPU type).
+- Model selection and early stopping use **val only**. The test split is scored once, by
+  `scripts/eval/*` on the local machine, against the exported model.
+- Every model that ships is exported for CPU: ONNX + dynamic INT8 quantisation
+  (`optimum` / `onnxruntime`), saved in `artifacts/transformer/` with its SHA-256 in
+  `artifacts/transformer/MANIFEST.json`. Local inference must not need a GPU or internet.
+- Never commit model weights or datasets to git; commit notebooks, run cards and manifests.
+
+## 9. LLM policy
+
+- **No cloud LLM APIs anywhere** (privacy claim).
+- **Colab, training data only:** an open-weight instruct model may draft *extra training
+  clauses* (paraphrases, euphemistic data-selling, negated hard negatives). Rules: train
+  split only, never val/test; each row tagged `source: "llm_synth"` with model id and
+  prompt id; deduplicate against val/test; a human audits a 100-row sample before use;
+  report metrics **with and without** synthetic rows.
+- **Local runtime (Phase 5+, optional):** a small quantised open-weight model (≈3–4B,
+  Q4, llama.cpp or Ollama) may rewrite explanations into plain English or polish notice
+  text. Its output passes the Verifier: every statute ID and number must already exist in
+  the grounded state, otherwise the template version is shown. The deterministic template
+  path always works without the LLM.
+
+## 10. Design standard (web, extension, docs)
+
+- Calm, credible, legal-tech look: one neutral palette plus one accent, and a separate
+  severity scale (A→F) that also uses icons and labels, never colour alone. Light and dark modes.
+- Typography: one self-hosted sans for UI (e.g. Inter) and one mono for clause text and
+  numbers. Clear hierarchy, generous spacing, 8-px grid, max line length ~75 characters.
+- Highlight flagged clause text inline, with SHAP tokens shown as subtle weighted
+  underlines. Statute citations are chips that link to the official source.
+- Accessibility: WCAG AA contrast, full keyboard use, visible focus, `prefers-reduced-motion`.
+- No CDNs, remote fonts or trackers. Everything is bundled locally.
+- Every screen the human will see gets a screenshot in the Walkthrough.
+
+## 11. Antigravity working style
 
 - Prefer small, reviewable commits: one per completed task in the plan, message
   `phase-N: <what>`.

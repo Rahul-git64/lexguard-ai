@@ -82,7 +82,8 @@ class Ctx:
 
 # ----------------------------------------------------------------------------- helpers
 def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # Normalise line endings so Windows CRLF checkouts hash the same as LF.
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def fmt_cmd(cmd: str) -> str:

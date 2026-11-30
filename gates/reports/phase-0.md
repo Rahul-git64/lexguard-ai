@@ -1,7 +1,7 @@
 # Gate report: Phase 0 — Foundation & tooling
 
 **Verdict: PASS**  
-Run: 2026-11-30T16:51:38+05:30 · commit `e4e47c7` · thresholds `6987e3534f4d`
+Run: 2026-11-30T17:04:37+05:30 · commit `a17c62d` · thresholds `262694ac066f`
 
 MUST: 5/5 passed · SHOULD: 2/2 passed
 
