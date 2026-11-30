@@ -1,0 +1,17 @@
+# Raw datasets and serialized model artifacts
+data/raw/
+artifacts/
+
+# Virtual environment and JS dependencies
+.venv/
+node_modules/
+
+# Gate scratch files (keep reports/ and gates/reports/ tracked)
+gates/.tmp/
+
+# Python bytecode and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/

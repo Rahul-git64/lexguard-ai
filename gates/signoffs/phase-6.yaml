@@ -1,0 +1,9 @@
+# Phase 6 — Sprint 3: Silent Chrome extension & web UI: manual sign-offs (HUMAN ONLY).
+# Set ok: true only after you have checked it yourself. Evidence = file, link or note.
+
+# [should] Browsed 5 real checkout/T&C pages: no lag, no toast on safe pages
+real_sites:
+  ok: false
+  by: ""
+  date: ""
+  evidence: ""

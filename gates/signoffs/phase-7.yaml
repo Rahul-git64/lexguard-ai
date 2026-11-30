@@ -1,0 +1,23 @@
+# Phase 7 — Release readiness ("is the product up to the mark?"): manual sign-offs (HUMAN ONLY).
+# Set ok: true only after you have checked it yourself. Evidence = file, link or note.
+
+# [must] Fresh clone on a second machine: README setup + demo works without help
+clean_clone:
+  ok: false
+  by: ""
+  date: ""
+  evidence: ""
+
+# [must] All 4 demo scenarios rehearsed twice with timings recorded in docs/DEMO_SCRIPT.md
+demo:
+  ok: false
+  by: ""
+  date: ""
+  evidence: ""
+
+# [should] docs/THREATS.md updated with current failure cases and numbers
+limits:
+  ok: false
+  by: ""
+  date: ""
+  evidence: ""

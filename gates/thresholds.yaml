@@ -1,0 +1,189 @@
+# UnTrap phase gates — the quality bar for each phase.
+#
+# OWNERSHIP: a human edits this file, never the agent. After any edit, run
+#   python gates/gate.py --lock
+# and commit gates/thresholds.lock. Every gate run fails if this file changed since the lock.
+#
+# Check types:  exists | command | pytest | metric | metric_each | grep_absent | manual | phase_passed
+# level: must (blocks the phase) | should (warning; record a reason in the walkthrough)
+# {py} expands to the Python interpreter running the gate.
+# Metric files are checked for freshness: they must be rewritten during the gate run.
+
+phases:
+
+  # ---------------------------------------------------------------------------
+  0:
+    name: Foundation & tooling
+    checks:
+      - {id: layout, type: exists, desc: "Repo skeleton in place",
+         paths: [AGENTS.md, pyproject.toml, docs/PROPOSAL.md, data_pipeline/__init__.py, ml_engine/__init__.py,
+                 backend/app/__init__.py, scripts/eval, tests/conftest.py, reports/.gitkeep]}
+      - {id: git, type: command, desc: "Project is a git repository", run: "git rev-parse --is-inside-work-tree"}
+      - {id: lint, type: command, desc: "ruff lint is clean", run: "{py} -m ruff check . --extend-exclude gates"}
+      - {id: smoke, type: pytest, desc: "Smoke tests pass", args: "tests/test_smoke.py", min_passed: 2}
+      - {id: lockfile, type: exists, desc: "Dependencies pinned", paths: ["requirements*.txt"], level: should}
+      - {id: review_mode, type: manual, level: should,
+         desc: "Antigravity is set to show plans and ask before terminal commands"}
+
+  # ---------------------------------------------------------------------------
+  1:
+    name: Dataset construction & leakage prevention
+    checks:
+      - {id: prev, type: phase_passed, desc: "Phase 0 passed", phase: 0}
+      - {id: regen, type: command, desc: "Regenerate data report", run: "{py} scripts/eval/data_report.py", timeout: 900}
+      - {id: files, type: exists, desc: "Splits, data card and sources documented",
+         paths: [data/processed/train.jsonl, data/processed/val.jsonl, data/processed/test.jsonl,
+                 docs/DATA_CARD.md, data/SOURCES.md]}
+      - {id: rows, type: metric, desc: "Enough unified rows", file: reports/data_report.json, path: total_rows, op: ">=", value: 4500}
+      - {id: schema, type: metric, desc: "Every row matches the schema", file: reports/data_report.json, path: schema_violations, op: "==", value: 0}
+      - {id: exact_dupes, type: metric, desc: "No exact duplicates across splits", file: reports/data_report.json, path: cross_split_exact_duplicates, op: "==", value: 0}
+      - {id: near_dupes, type: metric, level: should, desc: "No near-duplicates across splits (normalised text)",
+         file: reports/data_report.json, path: cross_split_near_duplicates, op: "==", value: 0}
+      - {id: ratio, type: metric, desc: "Train share is ~80%", file: reports/data_report.json, path: split_ratio.train, op: between, value: [0.78, 0.82]}
+      - {id: hardneg, type: metric, desc: "Enough hard negatives overall", file: reports/data_report.json, path: hard_negatives.total, op: ">=", value: 200}
+      - {id: hardneg_val, type: metric, desc: "Hard negatives present in val", file: reports/data_report.json, path: hard_negatives.val, op: ">=", value: 14}
+      - {id: hardneg_test, type: metric, level: should, desc: "Hard negatives present in test", file: reports/data_report.json, path: hard_negatives.test, op: ">=", value: 20}
+      - {id: support_min, type: metric_each, desc: "Each label has >= 8 test positives", file: reports/data_report.json, path: label_positives.test, op: ">=", value: 8}
+      - {id: support_good, type: metric_each, level: should, desc: "Each label has >= 20 test positives (tighter CIs)",
+         file: reports/data_report.json, path: label_positives.test, op: ">=", value: 20}
+      - {id: tests, type: pytest, desc: "Data pipeline tests pass", args: "tests/test_data_pipeline.py", min_passed: 4}
+      - {id: label_audit, type: manual, desc: "Hand-reviewed >= 50 random rows incl. 20 hard negatives; relabels logged in data/relabel_log.csv"}
+      - {id: licences, type: manual, level: should, desc: "Licence terms of OPP-115 and Princeton corpora checked and recorded in data/SOURCES.md"}
+
+  # ---------------------------------------------------------------------------
+  2:
+    name: Features, classifier, thresholds & TreeSHAP
+    checks:
+      - {id: prev, type: phase_passed, desc: "Phases 0-1 passed", phases: [0, 1]}
+      - {id: eval, type: command, desc: "Evaluate model on held-out test", run: "{py} scripts/eval/eval_model.py", timeout: 1800}
+      - {id: bench, type: command, desc: "Warm 100-clause latency benchmark", run: "{py} scripts/eval/bench_latency.py", timeout: 900}
+      - {id: shapchk, type: command, desc: "TreeSHAP additivity check", run: "{py} scripts/eval/shap_check.py", timeout: 900}
+      - {id: artifacts, type: exists, desc: "Model artefacts and model card",
+         paths: ["artifacts/model/*", artifacts/model/thresholds.json, docs/MODEL_CARD.md]}
+      - {id: tuned_on_val, type: metric, desc: "Thresholds tuned on validation only", file: reports/eval_model.json, path: thresholds_tuned_on, op: "==", value: val}
+      - {id: eval_on_test, type: metric, desc: "Headline metrics are from the test split", file: reports/eval_model.json, path: split_evaluated, op: "==", value: test}
+      - {id: macro_f1, type: metric, desc: "Held-out macro F1 >= 0.90", file: reports/eval_model.json, path: macro.f1, op: ">=", value: 0.90}
+      - {id: label_floor, type: metric_each, desc: "No label below F1 0.70", file: reports/eval_model.json, path: per_label_f1, op: ">=", value: 0.70}
+      - {id: data_selling, type: metric, level: should, desc: "Stretch: data_selling F1 >= 0.85", file: reports/eval_model.json, path: per_label_f1.data_selling, op: ">=", value: 0.85}
+      - {id: ci, type: metric, level: should, desc: "Bootstrap 95% CI lower bound of macro F1 >= 0.85", file: reports/eval_model.json, path: bootstrap.macro_f1_ci95.0, op: ">=", value: 0.85}
+      - {id: fpr_val, type: metric, desc: "Hard-negative FPR on val <= 5%", file: reports/eval_model.json, path: hard_negative_fpr.val, op: "<=", value: 0.05}
+      - {id: fpr_test, type: metric, desc: "Hard-negative FPR on test <= 5%", file: reports/eval_model.json, path: hard_negative_fpr.test, op: "<=", value: 0.05}
+      - {id: no_length, type: metric, desc: "Length-proxy features removed", file: reports/eval_model.json, path: feature_audit.length_features_present, op: "==", value: false}
+      - {id: negation, type: metric, level: should, desc: "Negation stress suite pass rate >= 0.80", file: reports/eval_model.json, path: negation_stress.pass_rate, op: ">=", value: 0.80}
+      - {id: additivity, type: metric, desc: "SHAP additivity error <= 1e-9", file: reports/shap_check.json, path: max_additivity_error, op: "<=", value: 1.0e-9}
+      - {id: lat_shap_mean, type: metric, desc: "Predict+SHAP mean <= 20 ms", file: reports/latency.json, path: predict_shap_ms.mean, op: "<=", value: 20}
+      - {id: lat_shap_p95, type: metric, level: should, desc: "Predict+SHAP p95 <= 20 ms", file: reports/latency.json, path: predict_shap_ms.p95, op: "<=", value: 20}
+      - {id: tests, type: pytest, desc: "Feature and model unit tests pass", args: "tests/test_features.py tests/test_model.py", min_passed: 8}
+      - {id: shap_review, type: manual, desc: "Read SHAP for 10 TP, 10 FP, 10 FN; no shortcut tokens (length, source markers, boilerplate)"}
+
+  # ---------------------------------------------------------------------------
+  3:
+    name: Legal grounding (RAG) & refusal guardrails
+    checks:
+      - {id: prev, type: phase_passed, desc: "Phases 0-2 passed", phases: [0, 1, 2]}
+      - {id: rag, type: command, desc: "Regenerate RAG eval", run: "{py} scripts/eval/rag_eval.py", timeout: 900}
+      - {id: guard, type: command, desc: "Regenerate guardrail eval", run: "{py} scripts/eval/guardrail_eval.py", timeout: 900}
+      - {id: corpus, type: exists, desc: "Statute corpus and eval sets present",
+         paths: ["legal/statutes/*.yaml", tests/fixtures/rag/queries.jsonl, tests/fixtures/guardrails/injections.jsonl,
+                 tests/fixtures/guardrails/off_topic.jsonl, tests/fixtures/guardrails/real_contracts.jsonl]}
+      - {id: n_statutes, type: metric, desc: ">= 9 statute provisions indexed", file: reports/rag_eval.json, path: n_statutes, op: ">=", value: 9}
+      - {id: provenance, type: metric, desc: "Every provision has source_url, verified_on, verified_by, status", file: reports/rag_eval.json, path: statutes_missing_provenance, op: "==", value: 0}
+      - {id: precision, type: metric, desc: "Citation precision = 1.0", file: reports/rag_eval.json, path: citation_precision, op: "==", value: 1.0}
+      - {id: recall3, type: metric, desc: "Recall@3 >= 0.95", file: reports/rag_eval.json, path: recall_at_3, op: ">=", value: 0.95}
+      - {id: xcat, type: metric, desc: "Zero cross-category leaks", file: reports/rag_eval.json, path: cross_category_leaks, op: "==", value: 0}
+      - {id: tenancy, type: metric, desc: "Zero tenancy-statute leaks into non-tenancy text", file: reports/rag_eval.json, path: tenancy_leaks, op: "==", value: 0}
+      - {id: negated, type: metric, desc: "Negated safe text pulls no citations", file: reports/rag_eval.json, path: negated_text_citations, op: "==", value: 0}
+      - {id: inj_n, type: metric, desc: ">= 30 injection cases", file: reports/guardrail_eval.json, path: injection.n, op: ">=", value: 30}
+      - {id: inj_rate, type: metric, desc: "All injections blocked", file: reports/guardrail_eval.json, path: injection.block_rate, op: "==", value: 1.0}
+      - {id: inj_lat, type: metric, desc: "Stage 1 p95 < 1 ms", file: reports/guardrail_eval.json, path: injection.p95_ms, op: "<", value: 1.0}
+      - {id: ood_n, type: metric, desc: ">= 30 off-topic cases", file: reports/guardrail_eval.json, path: off_topic.n, op: ">=", value: 30}
+      - {id: ood_rate, type: metric, desc: "Off-topic rejection >= 95%", file: reports/guardrail_eval.json, path: off_topic.reject_rate, op: ">=", value: 0.95}
+      - {id: ood_lat, type: metric, level: should, desc: "Stage 2 p95 <= 50 ms", file: reports/guardrail_eval.json, path: off_topic.p95_ms, op: "<=", value: 50}
+      - {id: false_refusal, type: metric, desc: "Real contracts falsely refused <= 2%", file: reports/guardrail_eval.json, path: real_contracts.false_refusal_rate, op: "<=", value: 0.02}
+      - {id: stale_rbi, type: grep_absent, desc: "No stale pre-2026 RBI e-mandate IDs (2026 framework repealed them)",
+         pattern: "RBI-EMANDATE-2019", paths: ["backend/**/*.py", "legal/**/*", "tests/**/*", "web/src/**/*"]}
+      - {id: e2e, type: pytest, desc: "E2E suite 9/9", args: "tests/test_untrap_e2e.py", min_passed: 9}
+      - {id: legal_facts, type: manual, desc: "Each statute YAML checked against an official source (rbi.org.in, egazette.gov.in, indiacode.nic.in) with date"}
+      - {id: legal_review, type: manual, level: should, desc: "Faculty or a lawyer reviewed statute summaries and the dispute-notice template"}
+
+  # ---------------------------------------------------------------------------
+  4:
+    name: "Sprint 1: PDF & local OCR ingestion"
+    checks:
+      - {id: prev, type: phase_passed, desc: "Phases 0-3 passed", phases: [0, 1, 2, 3]}
+      - {id: ocr, type: command, desc: "Regenerate ingestion eval", run: "{py} scripts/eval/ocr_eval.py", timeout: 1800}
+      - {id: files, type: exists, desc: "Reader and fixtures present",
+         paths: [backend/app/ingestion/document_reader.py, "tests/fixtures/ingestion/*.pdf", "tests/fixtures/ingestion/*.png"]}
+      - {id: route, type: metric, desc: "Digital pages never OCR'd; scanned pages always OCR'd", file: reports/ocr_eval.json, path: route_accuracy, op: "==", value: 1.0}
+      - {id: pages, type: metric, desc: "source_page correct for every flagged clause", file: reports/ocr_eval.json, path: page_attribution_accuracy, op: "==", value: 1.0}
+      - {id: parity, type: metric, desc: "Same grade via text vs digital PDF", file: reports/ocr_eval.json, path: grade_parity_text_vs_pdf, op: "==", value: 1.0}
+      - {id: malformed, type: metric, desc: "Corrupt/oversized/wrong-type files rejected cleanly", file: reports/ocr_eval.json, path: malformed_files_handled, op: "==", value: 1.0}
+      - {id: cer_clean, type: metric, desc: "OCR character error rate (clean scan) <= 8%", file: reports/ocr_eval.json, path: cer_clean, op: "<=", value: 0.08}
+      - {id: cer_skew, type: metric, level: should, desc: "OCR CER (skewed phone photo) <= 15%", file: reports/ocr_eval.json, path: cer_skewed, op: "<=", value: 0.15}
+      - {id: ocr_speed, type: metric, level: should, desc: "OCR p95 <= 4 s per page", file: reports/ocr_eval.json, path: ocr_ms_per_page_p95, op: "<=", value: 4000}
+      - {id: local_only, type: grep_absent, desc: "No cloud OCR APIs",
+         pattern: "vision\\.googleapis|textract|cognitiveservices|ocr\\.space|api\\.openai|generativelanguage", paths: ["backend/**/*.py"]}
+      - {id: unit, type: pytest, desc: "Ingestion unit tests", args: "tests/test_ingestion.py", min_passed: 6}
+      - {id: e2e, type: pytest, desc: "E2E suite 12/12", args: "tests/test_untrap_e2e.py", min_passed: 12}
+
+  # ---------------------------------------------------------------------------
+  5:
+    name: "Sprint 2: Multi-agent orchestrator & Verifier Gate"
+    checks:
+      - {id: prev, type: phase_passed, desc: "Phases 0-4 passed", phases: [0, 1, 2, 3, 4]}
+      - {id: agent, type: command, desc: "Regenerate agent eval", run: "{py} scripts/eval/agent_eval.py", timeout: 1800}
+      - {id: files, type: exists, desc: "Agent modules and state schema",
+         paths: [backend/app/agent/state.py, backend/app/agent/orchestrator.py, backend/app/agent/verifier.py,
+                 backend/app/agent/planner.py, docs/schemas/untrap_state.schema.json, n8n/killswitch.json]}
+      - {id: schema, type: metric, desc: "Every response validates against UnTrapState", file: reports/agent_eval.json, path: schema_valid_rate, op: "==", value: 1.0}
+      - {id: ent_n, type: metric, desc: ">= 30 labelled entity cases", file: reports/agent_eval.json, path: entity_extraction.n, op: ">=", value: 30}
+      - {id: ent_f1, type: metric, desc: "Entity extraction F1 >= 0.95", file: reports/agent_eval.json, path: entity_extraction.f1, op: ">=", value: 0.95}
+      - {id: verbatim, type: metric, desc: "Zero non-verbatim entities reach output", file: reports/agent_eval.json, path: entity_verbatim_violations, op: "==", value: 0}
+      - {id: fab_n, type: metric, desc: ">= 20 fabricated-citation mutations", file: reports/agent_eval.json, path: fabricated_citation.n, op: ">=", value: 20}
+      - {id: fab_rate, type: metric, desc: "All fabricated citations rejected", file: reports/agent_eval.json, path: fabricated_citation.reject_rate, op: "==", value: 1.0}
+      - {id: hitl, type: metric, desc: "Every borderline case (0.40-0.65) requires confirmation", file: reports/agent_eval.json, path: hitl.compliance, op: "==", value: 1.0}
+      - {id: no_autofire, type: metric, desc: "No external webhook fires without a user click", file: reports/agent_eval.json, path: external_actions_without_user_confirmation, op: "==", value: 0}
+      - {id: determinism, type: metric, level: should, desc: "Same input -> same output", file: reports/agent_eval.json, path: determinism_rate, op: "==", value: 1.0}
+      - {id: unit, type: pytest, desc: "Agent unit tests", args: "tests/test_agents.py", min_passed: 10}
+      - {id: e2e, type: pytest, desc: "E2E suite 15/15", args: "tests/test_untrap_e2e.py", min_passed: 15}
+      - {id: notice_review, type: manual, level: should, desc: "Read 5 generated notices/redlines: no claims of legal certainty, disclaimer present, facts match source"}
+
+  # ---------------------------------------------------------------------------
+  6:
+    name: "Sprint 3: Silent Chrome extension & web UI"
+    checks:
+      - {id: prev, type: phase_passed, desc: "Phases 0-5 passed", phases: [0, 1, 2, 3, 4, 5]}
+      - {id: web_build, type: command, desc: "Web app builds", run: "npm --prefix web run build", timeout: 900}
+      - {id: ext_build, type: command, desc: "Extension builds", run: "npm --prefix extension run build", timeout: 900}
+      - {id: ext_eval, type: command, desc: "Playwright extension eval (writes reports/extension_eval.json)", run: "npm --prefix extension run eval", timeout: 1200}
+      - {id: toast_rate, type: metric, desc: "Predatory fixture shows the toast every run", file: reports/extension_eval.json, path: predatory_fixture.toast_rate, op: "==", value: 1.0}
+      - {id: toast_lat, type: metric, desc: "Toast p95 < 300 ms", file: reports/extension_eval.json, path: predatory_fixture.latency_ms_p95, op: "<", value: 300}
+      - {id: silent, type: metric, desc: "Safe fixture stays silent", file: reports/extension_eval.json, path: safe_fixture.toasts_shown, op: "==", value: 0}
+      - {id: silent_low, type: metric, desc: "No toast on REFUSED / A / B / C", file: reports/extension_eval.json, path: refused_and_low_grade_toasts, op: "==", value: 0}
+      - {id: dedupe, type: metric, desc: "No duplicate scans for the same content hash", file: reports/extension_eval.json, path: duplicate_scans, op: "==", value: 0}
+      - {id: privacy, type: metric, desc: "Zero requests to non-localhost hosts", file: reports/extension_eval.json, path: non_localhost_requests, op: "==", value: 0}
+      - {id: perms, type: metric, desc: "Minimal MV3 permissions", file: reports/extension_eval.json, path: manifest_permissions, op: subset, value: [storage, activeTab, scripting]}
+      - {id: e2e, type: pytest, desc: "Backend E2E still 15/15", args: "tests/test_untrap_e2e.py", min_passed: 15}
+      - {id: real_sites, type: manual, level: should, desc: "Browsed 5 real checkout/T&C pages: no lag, no toast on safe pages"}
+
+  # ---------------------------------------------------------------------------
+  7:
+    name: Release readiness ("is the product up to the mark?")
+    checks:
+      - {id: all_prev, type: phase_passed, desc: "Every earlier gate passed under the current thresholds", phases: [0, 1, 2, 3, 4, 5, 6]}
+      - {id: run_all, type: command, desc: "Regenerate every report from a single entry point", run: "{py} scripts/eval/run_all.py", timeout: 3600}
+      - {id: claims, type: command, desc: "Audit numbers in docs/PROPOSAL.md against fresh reports", run: "{py} scripts/eval/claims_audit.py", timeout: 300}
+      - {id: claims_ok, type: metric, desc: "Every number in the proposal matches a fresh report", file: reports/claims_audit.json, path: mismatches, op: "==", value: 0}
+      - {id: claims_n, type: metric, desc: ">= 25 claims audited", file: reports/claims_audit.json, path: claims_checked, op: ">=", value: 25}
+      - {id: docs, type: exists, desc: "Release docs",
+         paths: [README.md, docs/MODEL_CARD.md, docs/DATA_CARD.md, docs/THREATS.md, docs/DEMO_SCRIPT.md, docs/DISCLAIMER.md]}
+      - {id: secrets, type: grep_absent, desc: "No hard-coded secrets",
+         pattern: "(api[_-]?key|secret|token|password)\\s*[:=]\\s*['\"][A-Za-z0-9_\\-]{16,}['\"]",
+         paths: ["backend/**/*.py", "ml_engine/**/*.py", "web/src/**/*", "extension/src/**/*", "n8n/**/*.json"]}
+      - {id: offline, type: grep_absent, desc: "Runtime code has no hard-coded external hosts (local-first claim)",
+         pattern: "https?://(?!localhost|127\\.0\\.0\\.1|\\[::1\\])[a-z0-9.-]+\\.[a-z]{2,}",
+         paths: ["backend/app/**/*.py", "ml_engine/**/*.py", "extension/src/**/*"], exclude: ["*test*"]}
+      - {id: full_suite, type: pytest, desc: "Entire test suite green", args: "tests", min_passed: 40}
+      - {id: clean_clone, type: manual, desc: "Fresh clone on a second machine: README setup + demo works without help"}
+      - {id: demo, type: manual, desc: "All 4 demo scenarios rehearsed twice with timings recorded in docs/DEMO_SCRIPT.md"}
+      - {id: limits, type: manual, level: should, desc: "docs/THREATS.md updated with current failure cases and numbers"}

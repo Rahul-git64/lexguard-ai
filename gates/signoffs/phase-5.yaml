@@ -1,0 +1,9 @@
+# Phase 5 — Sprint 2: Multi-agent orchestrator & Verifier Gate: manual sign-offs (HUMAN ONLY).
+# Set ok: true only after you have checked it yourself. Evidence = file, link or note.
+
+# [should] Read 5 generated notices/redlines: no claims of legal certainty, disclaimer present, facts match source
+notice_review:
+  ok: false
+  by: ""
+  date: ""
+  evidence: ""

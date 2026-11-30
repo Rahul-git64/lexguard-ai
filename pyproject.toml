@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "untrap"
+version = "0.1.0"
+description = "Local-first detection, TreeSHAP explanation, statutory grounding, and remediation of predatory fine print under Indian law."
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+include = ["data_pipeline*", "ml_engine*", "backend*"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["gates", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "slow: marks tests taking over 30s (deselect with '-m \"not slow\"')",
+]

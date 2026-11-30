@@ -1,0 +1,16 @@
+# Phase 3 — Legal grounding (RAG) & refusal guardrails: manual sign-offs (HUMAN ONLY).
+# Set ok: true only after you have checked it yourself. Evidence = file, link or note.
+
+# [must] Each statute YAML checked against an official source (rbi.org.in, egazette.gov.in, indiacode.nic.in) with date
+legal_facts:
+  ok: false
+  by: ""
+  date: ""
+  evidence: ""
+
+# [should] Faculty or a lawyer reviewed statute summaries and the dispute-notice template
+legal_review:
+  ok: false
+  by: ""
+  date: ""
+  evidence: ""

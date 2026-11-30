@@ -1,0 +1,16 @@
+# Phase 1 — Dataset construction & leakage prevention: manual sign-offs (HUMAN ONLY).
+# Set ok: true only after you have checked it yourself. Evidence = file, link or note.
+
+# [must] Hand-reviewed >= 50 random rows incl. 20 hard negatives; relabels logged in data/relabel_log.csv
+label_audit:
+  ok: false
+  by: ""
+  date: ""
+  evidence: ""
+
+# [should] Licence terms of OPP-115 and Princeton corpora checked and recorded in data/SOURCES.md
+licences:
+  ok: false
+  by: ""
+  date: ""
+  evidence: ""
