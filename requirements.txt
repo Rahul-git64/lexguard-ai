@@ -12,3 +12,4 @@ pymupdf==2.2
 pytesseract==0.3.13
 opencv-python-headless==5.1.0.95
 pyyaml==6.0.4
+onnxruntime==1.32.0

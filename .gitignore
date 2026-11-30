@@ -1,8 +1,11 @@
-# Raw datasets, generated splits, and serialized model artifacts
+# Raw datasets, generated splits, and serialized model artifacts (keep transformer MANIFEST tracked)
 data/raw/
 data/processed/*.jsonl
 data/processed/*.zip
-artifacts/
+artifacts/*
+!artifacts/transformer/
+artifacts/transformer/*
+!artifacts/transformer/MANIFEST.json
 
 # Virtual environment and JS dependencies
 .venv/
