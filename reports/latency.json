@@ -3,13 +3,13 @@
   "warmup_runs": 10,
   "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
   "predict_ms": {
-    "mean": 2.013,
-    "p50": 1.739,
-    "p95": 3.485
+    "mean": 1.636,
+    "p50": 1.405,
+    "p95": 3.019
   },
   "predict_shap_ms": {
-    "mean": 31.395,
-    "p50": 30.962,
-    "p95": 34.986
+    "mean": 30.164,
+    "p50": 29.533,
+    "p95": 36.144
   }
 }
