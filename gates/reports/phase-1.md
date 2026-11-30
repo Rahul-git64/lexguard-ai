@@ -1,7 +1,7 @@
 # Gate report: Phase 1 — Dataset construction & leakage prevention
 
 **Verdict: PASS_WITH_WARNINGS**  
-Run: 2026-11-30T21:32:18+05:30 · commit `adc460e` · thresholds `00b04ef9d797`
+Run: 2026-11-30T21:34:01+05:30 · commit `fbccb36` · thresholds `00b04ef9d797`
 
 MUST: 13/13 passed · SHOULD: 3/4 passed
 
