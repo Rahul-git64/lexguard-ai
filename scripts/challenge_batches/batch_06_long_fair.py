@@ -275,7 +275,12 @@ def get_items() -> list[dict[str, Any]]:
     close_07 = (
         "Silicone straps use hypoallergenic medical-grade elastomers tested for sweat "
         "resistance, and water-resistance gaskets remain warranted down to fifty metres "
-        "static pressure provided crown buttons are not depressed underwater during swims."
+        "static pressure provided crown buttons are not depressed underwater during swims. "
+        "In this section, \"Band\" means the StridePulse wearable device together with its "
+        "charging cradle, and \"Companion App\" means the mobile application used to pair it. "
+        "Written notices to StridePulse may be sent to the support address shown in the "
+        "Companion App, and these terms are published in English and Hindi, with the English "
+        "version prevailing in case of any difference in wording."
     )
     items += make_dir_pair(
         cat11, "lng_07", 3,
@@ -311,7 +316,11 @@ def get_items() -> list[dict[str, Any]]:
         "Complimentary cab or hotel transfer up to fifty kilometres applies whenever a "
         "major engine or gearbox breakdown occurs more than one hundred kilometres outside "
         "your registered home city, subject to nearest authorised workshop bay confirmation "
-        "and itemised digital job-card issuance."
+        "and itemised digital job-card issuance. For the purposes of this section, "
+        "\"Member\" means the person named on the membership card and \"Covered Vehicle\" "
+        "means the vehicle whose registration number is printed on that card. Members may "
+        "update their contact number, email address, or postal address through the member "
+        "portal, and all service confirmations are sent to the most recent details on file."
     )
     items += make_dir_pair(
         cat11, "lng_08", 3,
@@ -346,7 +355,11 @@ def get_items() -> list[dict[str, Any]]:
     close_09 = (
         "Wooden instruments must be positioned away from direct air-conditioner vents, "
         "kitchen steam, and balcony rain spray, and scheduled courier pickups at contract "
-        "completion utilise custom shock-absorbing foam flight crates delivered a day prior."
+        "completion utilise custom shock-absorbing foam flight crates delivered a day prior. "
+        "Here, \"Instrument\" includes the case, bow, stand, and any accessories listed on the "
+        "delivery challan. Any notice under this agreement may be given by email to the "
+        "address registered at sign-up or delivered by hand at our workshop reception, and "
+        "headings in these terms are for convenience only and do not affect interpretation."
     )
     items += make_dir_pair(
         cat11, "lng_09", 3,
@@ -380,7 +393,11 @@ def get_items() -> list[dict[str, Any]]:
     close_10 = (
         "Day-visitor passes for up to three external clients per member per day can be "
         "pre-registered through the community mobile app without additional reception "
-        "charges, subject to conference room booking availability."
+        "charges, subject to conference room booking availability. In these house rules, "
+        "\"Member\" means the individual named on the desk pass and \"Centre\" means the "
+        "MetroHive premises where that pass is issued. Questions about invoices, access "
+        "cards, or meeting-room credits may be raised with the community desk in person or "
+        "through the help section of the mobile app, which lists current contact numbers."
     )
     items += make_dir_pair(
         cat11, "lng_10", 3,
@@ -411,7 +428,12 @@ def get_items() -> list[dict[str, Any]]:
         "peering, and automatic midnight channel selection run without manual configuration, "
         "while planned core-switch upgrades occur between two and four in the morning after "
         "forty-eight-hour portal notice. Line technicians replace damaged outdoor drop cables "
-        "and splice closures free of cost after storm tree-falls or civil roadworks."
+        "and splice closures free of cost after storm tree-falls or civil roadworks. In this "
+        "section, \"Premises\" means the address recorded on your installation work order and "
+        "\"Customer Premises Equipment\" means the optical network terminal and mesh nodes "
+        "supplied by VelocityNet. Service notices are sent by SMS and email to the contact "
+        "details on your account, which you may update at any time from the self-care portal, "
+        "and these terms are available in English, Tamil, and Hindi."
     )
     items += make_inv_group(
         cat11, "lng_g1", 3, L(AR),
