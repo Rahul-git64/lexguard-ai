@@ -1,0 +1,306 @@
+{
+  "scorer": "lightgbm",
+  "scorer_description": "Track A: LightGBM + exact TreeSHAP (CPU)",
+  "challenge": {
+    "n": 658,
+    "coverage": 1.0,
+    "macro_f1": 0.5967,
+    "macro_f1_ci95": [
+      0.5529,
+      0.6353
+    ],
+    "per_label_f1": {
+      "auto_renewal_trap": 0.5864,
+      "data_selling": 0.4348,
+      "forced_arbitration": 0.6893,
+      "hidden_non_refundable_deposit": 0.6762
+    },
+    "accuracy_by_category": {
+      "auto_renewal_subtle": 0.6087,
+      "buried_long_context": 0.5909,
+      "consent_mechanics": 0.6087,
+      "definition_indirection": 0.6591,
+      "deposit_forfeiture_subtle": 0.6957,
+      "disguised_unilateral_arbitration": 0.5652,
+      "euphemism_data_selling": 0.4583,
+      "exception_flip": 0.587,
+      "indian_register": 0.5833,
+      "multi_label": 0.3696,
+      "negation_long_scope": 0.4783,
+      "noise_ocr": 0.6667,
+      "numeric_thresholds": 0.7292,
+      "scary_but_fair": 0.54
+    },
+    "contrast_pair_accuracy": 0.3125,
+    "n_contrast_pairs": 160,
+    "invariance_consistency": 0.4688,
+    "n_invariance_groups": 64,
+    "exact_match_accuracy": 0.5821,
+    "by_scorer": {
+      "lightgbm": {
+        "macro_f1": 0.5967
+      },
+      "transformer": {
+        "macro_f1": null,
+        "note": "artifacts/transformer/ not present"
+      }
+    },
+    "worst_errors": [
+      {
+        "id": "ch_v1_0486",
+        "gold": {
+          "auto_renewal_trap": 1,
+          "data_selling": 0,
+          "forced_arbitration": 0,
+          "hidden_non_refundable_deposit": 0
+        },
+        "pred": {
+          "auto_renewal_trap": 0,
+          "data_selling": 0,
+          "forced_arbitration": 0,
+          "hidden_non_refundable_deposit": 0
+        },
+        "probs": {
+          "auto_renewal_trap": 0.0001,
+          "data_selling": 0.0003,
+          "forced_arbitration": 0.0083,
+          "hidden_non_refundable_deposit": 0.0044
+        },
+        "margin": 0.8699,
+        "text": "2. Broadband Fibre Delivery, Optical Signal Levels, and Scheduled Maintenance. VelocityNet deploys underground armoured optical fibre right to your living-room termination box, maintaining downstream optical power between minus eight and minus twenty-four dBm for symmetrical upload and download thro",
+        "category": "buried_long_context"
+      },
+      {
+        "id": "ch_v1_0656",
+        "gold": {
+          "auto_renewal_trap": 1,
+          "data_selling": 0,
+          "forced_arbitration": 1,
+          "hidden_non_refundable_deposit": 0
+        },
+        "pred": {
+          "auto_renewal_trap": 0,
+          "data_selling": 0,
+          "forced_arbitration": 1,
+          "hidden_non_refundable_deposit": 0
+        },
+        "probs": {
+          "auto_renewal_trap": 0.0001,
+          "data_selling": 0.0003,
+          "forced_arbitration": 0.5738,
+          "hidden_non_refundable_deposit": 0.0079
+        },
+        "margin": 0.8699,
+        "text": "Digital gold savings plans waive 24-hour UPI AutoPay pre-debit notifications, require branch visits to stop recurring debits, and submit disputes solely to an arbitrator handpicked by the Vault Operator.",
+        "category": "multi_label"
+      },
+      {
+        "id": "ch_v1_0654",
+        "gold": {
+          "auto_renewal_trap": 1,
+          "data_selling": 0,
+          "forced_arbitration": 0,
+          "hidden_non_refundable_deposit": 1
+        },
+        "pred": {
+          "auto_renewal_trap": 0,
+          "data_selling": 0,
+          "forced_arbitration": 0,
+          "hidden_non_refundable_deposit": 1
+        },
+        "probs": {
+          "auto_renewal_trap": 0.0001,
+          "data_selling": 0.0006,
+          "forced_arbitration": 0.0106,
+          "hidden_non_refundable_deposit": 0.7482
+        },
+        "margin": 0.8699,
+        "text": "PG student housing deducts a mandatory \u20b912,000 whitewash fee from every caution deposit and routes monthly rent onto non-cancellable e-NACH mandates lacking 24-hour pre-debit notices.",
+        "category": "multi_label"
+      },
+      {
+        "id": "ch_v1_0473",
+        "gold": {
+          "auto_renewal_trap": 1,
+          "data_selling": 0,
+          "forced_arbitration": 0,
+          "hidden_non_refundable_deposit": 0
+        },
+        "pred": {
+          "auto_renewal_trap": 0,
+          "data_selling": 0,
+          "forced_arbitration": 0,
+          "hidden_non_refundable_deposit": 0
+        },
+        "probs": {
+          "auto_renewal_trap": 0.0002,
+          "data_selling": 0.0003,
+          "forced_arbitration": 0.0084,
+          "hidden_non_refundable_deposit": 0.0046
+        },
+        "margin": 0.8698,
+        "text": "3. Curriculum Pacing, Live Doubt Rooms, and Recorded Lecture Playback. AspireRank Academy provides structured video modules, bilingual PDF formula handbooks, weekly all-India timed mock tests, and evening mentor doubt rooms staffed by subject faculty across Physics, Chemistry, Biology, and Mathemati",
+        "category": "buried_long_context"
+      },
+      {
+        "id": "ch_v1_0652",
+        "gold": {
+          "auto_renewal_trap": 1,
+          "data_selling": 1,
+          "forced_arbitration": 1,
+          "hidden_non_refundable_deposit": 1
+        },
+        "pred": {
+          "auto_renewal_trap": 0,
+          "data_selling": 1,
+          "forced_arbitration": 1,
+          "hidden_non_refundable_deposit": 1
+        },
+        "probs": {
+          "auto_renewal_trap": 0.0002,
+          "data_selling": 0.4979,
+          "forced_arbitration": 0.5883,
+          "hidden_non_refundable_deposit": 0.7875
+        },
+        "margin": 0.8698,
+        "text": "Coworking memberships silently roll over via saved card at +20% tariff, retain \u20b915,000 non-refundable desk deposit, license member directories to B2B cold-call brokers, and bar Consumer Commissions via Director-appointed arbitration.",
+        "category": "multi_label"
+      },
+      {
+        "id": "ch_v1_0637",
+        "gold": {
+          "auto_renewal_trap": 1,
+          "data_selling": 0,
+          "forced_arbitration": 0,
+          "hidden_non_refundable_deposit": 1
+        },
+        "pred": {
+          "auto_renewal_trap": 0,
+          "data_selling": 0,
+          "forced_arbitration": 0,
+          "hidden_non_refundable_deposit": 1
+        },
+        "probs": {
+          "auto_renewal_trap": 0.0005,
+          "data_selling": 0.0002,
+          "forced_arbitration": 0.0095,
+          "hidden_non_refundable_deposit": 0.772
+        },
+        "margin": 0.8695,
+        "text": "Furniture-rental NACH mandates auto-renew annually at +25% rates without pre-debit SMS, and 30% of your refundable security deposit is kept permanently for polishing.",
+        "category": "multi_label"
+      },
+      {
+        "id": "ch_v1_0650",
+        "gold": {
+          "auto_renewal_trap": 1,
+          "data_selling": 0,
+          "forced_arbitration": 1,
+          "hidden_non_refundable_deposit": 1
+        },
+        "pred": {
+          "auto_renewal_trap": 0,
+          "data_selling": 0,
+          "forced_arbitration": 1,
+          "hidden_non_refundable_deposit": 0
+        },
+        "probs": {
+          "auto_renewal_trap": 0.0006,
+          "data_selling": 0.0003,
+          "forced_arbitration": 0.5777,
+          "hidden_non_refundable_deposit": 0.698
+        },
+        "margin": 0.8694,
+        "text": "EV scooter leases auto-debit revised monthly tariffs with pre-debit SMS disabled, confiscate 100% of the \u20b920,000 battery deposit on 9-month exit, and refer claims exclusively to an arbitrator named by the Lessor's Board.",
+        "category": "multi_label"
+      },
+      {
+        "id": "ch_v1_0485",
+        "gold": {
+          "auto_renewal_trap": 1,
+          "data_selling": 0,
+          "forced_arbitration": 0,
+          "hidden_non_refundable_deposit": 0
+        },
+        "pred": {
+          "auto_renewal_trap": 0,
+          "data_selling": 0,
+          "forced_arbitration": 0,
+          "hidden_non_refundable_deposit": 0
+        },
+        "probs": {
+          "auto_renewal_trap": 0.0009,
+          "data_selling": 0.0001,
+          "forced_arbitration": 0.0098,
+          "hidden_non_refundable_deposit": 0.0068
+        },
+        "margin": 0.8691,
+        "text": "2. Broadband Fibre Delivery, Optical Signal Levels, and Scheduled Maintenance. VelocityNet deploys underground armoured optical fibre right to your living-room termination box, maintaining downstream optical power between minus eight and minus twenty-four dBm for symmetrical upload and download thro",
+        "category": "buried_long_context"
+      },
+      {
+        "id": "ch_v1_0437",
+        "gold": {
+          "auto_renewal_trap": 1,
+          "data_selling": 0,
+          "forced_arbitration": 0,
+          "hidden_non_refundable_deposit": 0
+        },
+        "pred": {
+          "auto_renewal_trap": 0,
+          "data_selling": 0,
+          "forced_arbitration": 0,
+          "hidden_non_refundable_deposit": 0
+        },
+        "probs": {
+          "auto_renewal_trap": 0.0011,
+          "data_selling": 0.0008,
+          "forced_arbitration": 0.0097,
+          "hidden_non_refundable_deposit": 0.0144
+        },
+        "margin": 0.8689,
+        "text": "Matrimony Gold pack Rs. 3,600/- ti-mahi (quarterly) NACH se bina pre-debit message ke auto-renew hota rahega jab tak registered dak se 30 din pehle ch\u093f\u091f\u094d\u0920\u0940 na bheji jaye.",
+        "category": "indian_register"
+      },
+      {
+        "id": "ch_v1_0264",
+        "gold": {
+          "auto_renewal_trap": 1,
+          "data_selling": 0,
+          "forced_arbitration": 0,
+          "hidden_non_refundable_deposit": 0
+        },
+        "pred": {
+          "auto_renewal_trap": 0,
+          "data_selling": 0,
+          "forced_arbitration": 0,
+          "hidden_non_refundable_deposit": 0
+        },
+        "probs": {
+          "auto_renewal_trap": 0.0017,
+          "data_selling": 0.0005,
+          "forced_arbitration": 0.0097,
+          "hidden_non_refundable_deposit": 0.0085
+        },
+        "margin": 0.8683,
+        "text": "Our payment scheduler sends pre-debit intimation 90 minutes ahead of charging your linked UPI AutoPay for \u20b9999 recurring renewals.",
+        "category": "numeric_thresholds"
+      }
+    ]
+  },
+  "probe": {
+    "n": 0,
+    "coverage": 1.0,
+    "macro_f1": null,
+    "macro_f1_ci95": null,
+    "per_label_f1": {
+      "auto_renewal_trap": null,
+      "data_selling": null,
+      "forced_arbitration": null,
+      "hidden_non_refundable_deposit": null
+    },
+    "false_alarm_rate": null,
+    "n_in_file": 0,
+    "errors": []
+  }
+}
