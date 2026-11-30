@@ -1,9 +1,9 @@
 # Gate report: Phase 1 — Dataset construction & leakage prevention
 
-**Verdict: FAIL**  
-Run: 2026-11-30T21:30:17+05:30 · commit `dd33084` · thresholds `00b04ef9d797`
+**Verdict: PASS_WITH_WARNINGS**  
+Run: 2026-11-30T21:32:18+05:30 · commit `adc460e` · thresholds `00b04ef9d797`
 
-MUST: 12/13 passed · SHOULD: 2/4 passed
+MUST: 13/13 passed · SHOULD: 3/4 passed
 
 | | Level | Check | Result |
 |---|---|---|---|
@@ -22,8 +22,8 @@ MUST: 12/13 passed · SHOULD: 2/4 passed
 | ✅ | must | `support_min` Each label has >= 8 test positives | each label_positives.test >= 8; failing: none |
 | ⚠️ | should | `support_good` Each label has >= 20 test positives (tighter CIs) | each label_positives.test >= 20; failing: auto_renewal_trap=12, forced_arbitration=10, hidden_non_refundable_deposit=13 |
 | ✅ | must | `tests` Data pipeline tests pass | passed 7/7 (need >= 4), failures 0, errors 0, skipped 0 (max 0) |
-| ❌ | must | `label_audit` Hand-reviewed >= 50 random rows incl. 20 hard negatives; relabels logged in data/relabel_log.csv | not signed off (needs ok: true, by, date, evidence) in gates\signoffs\phase-1.yaml |
-| ⚠️ | should | `licences` Licence terms of OPP-115 and Princeton corpora checked and recorded in data/SOURCES.md | not signed off (needs ok: true, by, date, evidence) in gates\signoffs\phase-1.yaml |
+| ✅ | must | `label_audit` Hand-reviewed >= 50 random rows incl. 20 hard negatives; relabels logged in data/relabel_log.csv | signed by Rahul on 2026-11-30: data/audit/audit_sample.csv (50 rows) + cuad_spotcheck.csv (25 rows); N relabels in data/relabel_log.csv |
+| ✅ | should | `licences` Licence terms of OPP-115 and Princeton corpora checked and recorded in data/SOURCES.md | signed by Rahul on 2026-11-30: data/SOURCES.md checked: OPP-115, Princeton, LexGLUE unfair_tos, CUAD |
 
 ## Details of failing checks
 
@@ -33,21 +33,5 @@ Each label has >= 20 test positives (tighter CIs)
 
 ```
 each label_positives.test >= 20; failing: auto_renewal_trap=12, forced_arbitration=10, hidden_non_refundable_deposit=13
-```
-
-### `label_audit` (must)
-
-Hand-reviewed >= 50 random rows incl. 20 hard negatives; relabels logged in data/relabel_log.csv
-
-```
-not signed off (needs ok: true, by, date, evidence) in gates\signoffs\phase-1.yaml
-```
-
-### `licences` (should)
-
-Licence terms of OPP-115 and Princeton corpora checked and recorded in data/SOURCES.md
-
-```
-not signed off (needs ok: true, by, date, evidence) in gates\signoffs\phase-1.yaml
 ```
 
