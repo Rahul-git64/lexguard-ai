@@ -72,9 +72,17 @@ class Result:
     seconds: float = 0.0
 
 
+def phase_key(k) -> tuple:
+    """Order phases like 0, 1, 1b, 2 … ; keys may be ints or strings such as '1b'."""
+    m = re.fullmatch(r"(\d+)([a-z]?)", str(k))
+    if not m:
+        raise ValueError(f"bad phase id {k!r}")
+    return (int(m.group(1)), m.group(2))
+
+
 @dataclass
 class Ctx:
-    phase: int
+    phase: str
     start: float
     thresholds_sha: str
     results: list = field(default_factory=list)
@@ -226,7 +234,7 @@ def c_manual(c, ctx):
 
 
 def c_phase_passed(c, ctx):
-    phases = c["phases"] if "phases" in c else [c["phase"]]
+    phases = [str(p) for p in (c["phases"] if "phases" in c else [c["phase"]])]
     problems = []
     for n in phases:
         p = GATE_REPORTS / f"phase-{n}.json"
@@ -241,7 +249,21 @@ def c_phase_passed(c, ctx):
     return (not problems, "; ".join(problems) if problems else f"phases {phases} passed")
 
 
+def c_git_frozen(c, ctx):
+    tag, paths = c["tag"], " ".join(f'"{x}"' for x in c["paths"])
+    rc, _ = run_shell(f"git rev-parse --verify --quiet {tag}", 30)
+    if rc != 0:
+        return False, f"git tag '{tag}' does not exist yet"
+    rc1, changed = run_shell(f"git diff --name-only {tag} -- {paths}", 60)
+    rc2, status = run_shell(f"git status --porcelain --untracked-files=all -- {paths}", 60)
+    files = sorted(set(changed.split()) | {ln[3:] for ln in status.splitlines() if ln.strip()})
+    if rc1 != 0 or rc2 != 0:
+        return False, f"git error: {tail(changed + status)}"
+    return (not files, "unchanged since " + tag if not files else "changed since " + tag + ": " + ", ".join(files[:10]))
+
+
 CHECKS = {
+    "git_frozen": c_git_frozen,
     "exists": c_exists,
     "command": c_command,
     "pytest": c_pytest,
@@ -310,13 +332,14 @@ def rebuild_progress():
     cfg = yaml.safe_load(THRESHOLDS.read_text(encoding="utf-8"))
     rows = ["# UnTrap build progress", "", "Rebuilt automatically by `gates/gate.py`. Do not edit.", "",
             "| Phase | Name | Verdict | Last run | Commit |", "|---|---|---|---|---|"]
-    for key in sorted(cfg["phases"], key=int):
+    phases = {str(k): v for k, v in cfg["phases"].items()}
+    for key in sorted(phases, key=phase_key):
         p = GATE_REPORTS / f"phase-{key}.json"
         if p.exists():
             rep = json.loads(p.read_text(encoding="utf-8"))
-            rows.append(f"| {key} | {cfg['phases'][key]['name']} | {rep['verdict']} | {rep['timestamp']} | {rep.get('commit','')} |")
+            rows.append(f"| {key} | {phases[key]['name']} | {rep['verdict']} | {rep['timestamp']} | {rep.get('commit','')} |")
         else:
-            rows.append(f"| {key} | {cfg['phases'][key]['name']} | not run | | |")
+            rows.append(f"| {key} | {phases[key]['name']} | not run | | |")
     PROGRESS.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
@@ -327,11 +350,12 @@ def load_cfg():
     return yaml.safe_load(THRESHOLDS.read_text(encoding="utf-8"))
 
 
-def run_phase(n: int, dry: bool) -> int:
+def run_phase(n: str, dry: bool) -> int:
     cfg = load_cfg()
-    phases = {int(k): v for k, v in cfg["phases"].items()}
+    phases = {str(k): v for k, v in cfg["phases"].items()}
+    n = str(n)
     if n not in phases:
-        print(f"Unknown phase {n}. Known: {sorted(phases)}")
+        print(f"Unknown phase {n}. Known: {sorted(phases, key=phase_key)}")
         return 2
     phase_cfg = phases[n]
     ctx = Ctx(phase=n, start=time.time(), thresholds_sha=sha256(THRESHOLDS))
@@ -387,7 +411,7 @@ def run_phase(n: int, dry: bool) -> int:
 
 def main():
     ap = argparse.ArgumentParser(description="UnTrap phase gate runner")
-    ap.add_argument("--phase", type=int)
+    ap.add_argument("--phase", type=str, help="phase id, e.g. 0, 1, 1b, 2")
     ap.add_argument("--dry", action="store_true", help="list checks without running them")
     ap.add_argument("--list", action="store_true", help="list all phases")
     ap.add_argument("--lock", action="store_true", help="HUMAN ONLY: freeze current thresholds.yaml")
@@ -400,8 +424,9 @@ def main():
         return 0
     if a.list:
         cfg = load_cfg()
-        for k in sorted(cfg["phases"], key=int):
-            p = cfg["phases"][k]
+        phases = {str(k): v for k, v in cfg["phases"].items()}
+        for k in sorted(phases, key=phase_key):
+            p = phases[k]
             m = sum(1 for c in p.get("checks", []) if c.get("level", "must") == "must")
             print(f"Phase {k}: {p['name']}  ({m} must / {len(p.get('checks', [])) - m} should)")
         return 0

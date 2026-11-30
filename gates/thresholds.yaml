@@ -4,7 +4,7 @@
 #   python gates/gate.py --lock
 # and commit gates/thresholds.lock. Every gate run fails if this file changed since the lock.
 #
-# Check types:  exists | command | pytest | metric | metric_each | grep_absent | manual | phase_passed
+# Check types:  exists | command | pytest | metric | metric_each | grep_absent | manual | phase_passed | git_frozen
 # level: must (blocks the phase) | should (warning; record a reason in the walkthrough)
 # {py} expands to the Python interpreter running the gate.
 # Metric files are checked for freshness: they must be rewritten during the gate run.
@@ -50,11 +50,44 @@ phases:
       - {id: label_audit, type: manual, desc: "Hand-reviewed >= 50 random rows incl. 20 hard negatives; relabels logged in data/relabel_log.csv"}
       - {id: licences, type: manual, level: should, desc: "Licence terms of OPP-115 and Princeton corpora checked and recorded in data/SOURCES.md"}
 
+
+  # ---------------------------------------------------------------------------
+  1b:
+    name: Hard test sets (challenge suite + real-world probe), frozen before modelling
+    checks:
+      - {id: prev, type: phase_passed, desc: "Phases 0-1 passed", phases: [0, 1]}
+      - {id: regen, type: command, desc: "Regenerate test-set report", run: "{py} scripts/eval/testset_report.py", timeout: 900}
+      - {id: files, type: exists, desc: "Guide, challenge suite and probe set present",
+         paths: [docs/ANNOTATION_GUIDE.md, data/challenge/challenge_v1.jsonl, data/challenge/README.md,
+                 data/probe/real_world_in.jsonl, data/probe/SOURCES.csv, data/audit/probe_audit.csv]}
+      - {id: ch_n, type: metric, desc: "Challenge suite has >= 600 items", file: reports/testset_report.json, path: challenge.n, op: ">=", value: 600}
+      - {id: ch_cats, type: metric, desc: ">= 12 difficulty categories", file: reports/testset_report.json, path: challenge.n_categories, op: ">=", value: 12}
+      - {id: ch_min_cat, type: metric, desc: "Every category has >= 40 items", file: reports/testset_report.json, path: challenge.min_per_category, op: ">=", value: 40}
+      - {id: ch_pairs, type: metric, desc: ">= 150 minimal contrast pairs (one edit flips the label)", file: reports/testset_report.json, path: challenge.contrast_pairs, op: ">=", value: 150}
+      - {id: ch_inv, type: metric, desc: ">= 60 invariance groups (paraphrase/noise, same label)", file: reports/testset_report.json, path: challenge.invariance_groups, op: ">=", value: 60}
+      - {id: ch_labels, type: metric_each, desc: "Each label has >= 60 positives in the challenge suite", file: reports/testset_report.json, path: challenge.label_positives, op: ">=", value: 60}
+      - {id: ch_negs, type: metric, desc: ">= 250 hard-negative items (scary but fair)", file: reports/testset_report.json, path: challenge.hard_negatives, op: ">=", value: 250}
+      - {id: leak_exact, type: metric, desc: "No exact/near overlap with train or val", file: reports/testset_report.json, path: leakage.exact_or_near_overlap, op: "==", value: 0}
+      - {id: leak_sim, type: metric, desc: "No item with TF-IDF cosine >= 0.90 to any train/val row", file: reports/testset_report.json, path: leakage.items_cosine_ge_0_90, op: "==", value: 0}
+      - {id: leak_family, type: metric, desc: "No Phase 1 template_family reused", file: reports/testset_report.json, path: leakage.shared_template_families, op: "==", value: 0}
+      - {id: pr_n, type: metric, desc: "Real-world probe has >= 80 clauses", file: reports/testset_report.json, path: probe.n, op: ">=", value: 80}
+      - {id: pr_n_good, type: metric, level: should, desc: "Real-world probe has >= 150 clauses", file: reports/testset_report.json, path: probe.n, op: ">=", value: 150}
+      - {id: pr_src, type: metric, desc: "Probe drawn from >= 20 distinct public sources", file: reports/testset_report.json, path: probe.n_sources, op: ">=", value: 20}
+      - {id: pr_verified, type: metric, desc: "Every probe label verified by a human", file: reports/testset_report.json, path: probe.human_verified_rate, op: "==", value: 1.0}
+      - {id: pr_pos, type: metric_each, level: should, desc: "Probe has >= 5 real positives per label", file: reports/testset_report.json, path: probe.label_positives, op: ">=", value: 5}
+      - {id: pr_kappa, type: metric, level: should, desc: "Second annotator agreement (Cohen's kappa) >= 0.70", file: reports/testset_report.json, path: probe.cohen_kappa, op: ">=", value: 0.70}
+      - {id: tests, type: pytest, desc: "Test-set integrity tests", args: "tests/test_testsets.py", min_passed: 5}
+      - {id: probe_labels, type: manual, desc: "I verified the label of every probe clause in data/audit/probe_audit.csv"}
+      - {id: challenge_review, type: manual, desc: "I read >= 5 items from every challenge category; they are hard and correctly labelled"}
+      - {id: second_annotator, type: manual, level: should, desc: "A second person labelled >= 50 probe clauses blind; kappa recorded"}
+
   # ---------------------------------------------------------------------------
   2:
     name: Features, classifier, thresholds & TreeSHAP
     checks:
-      - {id: prev, type: phase_passed, desc: "Phases 0-1 passed", phases: [0, 1]}
+      - {id: prev, type: phase_passed, desc: "Phases 0, 1 and 1b passed", phases: [0, 1, 1b]}
+      - {id: frozen, type: git_frozen, desc: "Hard test sets unchanged since the human tagged testsets-frozen",
+         tag: testsets-frozen, paths: [data/challenge, data/probe, docs/ANNOTATION_GUIDE.md]}
       - {id: eval, type: command, desc: "Evaluate model on held-out test", run: "{py} scripts/eval/eval_model.py", timeout: 1800}
       - {id: bench, type: command, desc: "Warm 100-clause latency benchmark", run: "{py} scripts/eval/bench_latency.py", timeout: 900}
       - {id: shapchk, type: command, desc: "TreeSHAP additivity check", run: "{py} scripts/eval/shap_check.py", timeout: 900}
@@ -74,6 +107,16 @@ phases:
       - {id: lat_shap_mean, type: metric, desc: "Predict+SHAP mean <= 20 ms", file: reports/latency.json, path: predict_shap_ms.mean, op: "<=", value: 20}
       - {id: lat_shap_p95, type: metric, level: should, desc: "Predict+SHAP p95 <= 20 ms", file: reports/latency.json, path: predict_shap_ms.p95, op: "<=", value: 20}
       - {id: tests, type: pytest, desc: "Feature and model unit tests pass", args: "tests/test_features.py tests/test_model.py", min_passed: 8}
+      # Hard test sets — results must exist; scores are reported honestly, bars are SHOULD
+      - {id: ch_eval, type: command, desc: "Score final scorer on challenge suite + real-world probe", run: "{py} scripts/eval/eval_challenge.py", timeout: 1800}
+      - {id: ch_reported, type: metric, desc: "Challenge results cover every item", file: reports/eval_challenge.json, path: challenge.coverage, op: "==", value: 1.0}
+      - {id: pr_reported, type: metric, desc: "Probe results cover every item", file: reports/eval_challenge.json, path: probe.coverage, op: "==", value: 1.0}
+      - {id: ch_f1, type: metric, level: should, desc: "Challenge macro F1 >= 0.80", file: reports/eval_challenge.json, path: challenge.macro_f1, op: ">=", value: 0.80}
+      - {id: ch_pairs_acc, type: metric, level: should, desc: "Contrast-pair accuracy (both items right) >= 0.80", file: reports/eval_challenge.json, path: challenge.contrast_pair_accuracy, op: ">=", value: 0.80}
+      - {id: ch_inv, type: metric, level: should, desc: "Invariance consistency >= 0.90", file: reports/eval_challenge.json, path: challenge.invariance_consistency, op: ">=", value: 0.90}
+      - {id: ch_cat_floor, type: metric_each, level: should, desc: "No challenge category below 0.60 accuracy", file: reports/eval_challenge.json, path: challenge.accuracy_by_category, op: ">=", value: 0.60}
+      - {id: pr_f1, type: metric, level: should, desc: "Real-world probe macro F1 >= 0.75", file: reports/eval_challenge.json, path: probe.macro_f1, op: ">=", value: 0.75}
+      - {id: pr_fpr, type: metric, level: should, desc: "Real-world probe false-alarm rate on fair clauses <= 10%", file: reports/eval_challenge.json, path: probe.false_alarm_rate, op: "<=", value: 0.10}
       # Track B (Colab transformer) — SHOULD, so Track A can pass on its own
       - {id: tb_eval, type: command, level: should, desc: "Evaluate exported INT8 transformer + ensemble on test", run: "{py} scripts/eval/eval_transformer.py", timeout: 1800}
       - {id: tb_manifest, type: exists, level: should, desc: "Transformer export, manifest and run card", paths: [artifacts/transformer/MANIFEST.json, "notebooks/*run_card*.json"]}
@@ -182,7 +225,7 @@ phases:
   7:
     name: Release readiness ("is the product up to the mark?")
     checks:
-      - {id: all_prev, type: phase_passed, desc: "Every earlier gate passed under the current thresholds", phases: [0, 1, 2, 3, 4, 5, 6]}
+      - {id: all_prev, type: phase_passed, desc: "Every earlier gate passed under the current thresholds", phases: [0, 1, 1b, 2, 3, 4, 5, 6]}
       - {id: run_all, type: command, desc: "Regenerate every report from a single entry point", run: "{py} scripts/eval/run_all.py", timeout: 3600}
       - {id: claims, type: command, desc: "Audit numbers in docs/PROPOSAL.md against fresh reports", run: "{py} scripts/eval/claims_audit.py", timeout: 300}
       - {id: claims_ok, type: metric, desc: "Every number in the proposal matches a fresh report", file: reports/claims_audit.json, path: mismatches, op: "==", value: 0}

@@ -1,11 +1,12 @@
 # UnTrap × Antigravity build kit
 
-This kit builds UnTrap in **8 gated phases**. The Antigravity agent writes the code; a
+This kit builds UnTrap in **9 gated phases**. The Antigravity agent writes the code; a
 script it cannot change decides whether each phase is good enough to move on.
 
 ```
 Phase 0  Foundation & tooling
 Phase 1  Dataset & leakage prevention          (proposal §5.1)
+Phase 1b Hard test sets: 600+ challenge items + real-world probe, frozen
 Phase 2  Features, LightGBM, thresholds, SHAP  (§5.2–5.4, §6.1–6.2)
 Phase 3  Legal RAG + refusal guardrails        (§2.2, §5.5, §6.3)   → 9/9 E2E
 Phase 4  Sprint 1: PDF + local OCR             (§7)                 → 12/12 E2E

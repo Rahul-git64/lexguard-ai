@@ -1,0 +1,23 @@
+# Phase 1b — Hard test sets: manual sign-offs (HUMAN ONLY).
+# Set ok: true only after you have checked it yourself. Evidence = file, link or note.
+
+# [must] I verified the label of every probe clause in data/audit/probe_audit.csv
+probe_labels:
+  ok: false
+  by: ""
+  date: ""
+  evidence: ""
+
+# [must] I read >= 5 items from every challenge category; they are hard and correctly labelled
+challenge_review:
+  ok: false
+  by: ""
+  date: ""
+  evidence: ""
+
+# [should] A second person labelled >= 50 probe clauses blind; kappa recorded
+second_annotator:
+  ok: false
+  by: ""
+  date: ""
+  evidence: ""

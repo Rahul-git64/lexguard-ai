@@ -1,0 +1,163 @@
+{
+  "phase": "1",
+  "name": "Dataset construction & leakage prevention",
+  "verdict": "FAIL",
+  "timestamp": "2026-11-30T21:30:17+05:30",
+  "commit": "dd33084",
+  "thresholds_sha": "00b04ef9d797b227975221aef396e14f17515ff51ba6584b21409a23425fea4b",
+  "results": [
+    {
+      "id": "thresholds_locked",
+      "level": "must",
+      "type": "lock",
+      "desc": "thresholds.yaml unchanged since the human lock",
+      "ok": true,
+      "detail": "matches lock",
+      "seconds": 0.0
+    },
+    {
+      "id": "prev",
+      "level": "must",
+      "type": "phase_passed",
+      "desc": "Phase 0 passed",
+      "ok": true,
+      "detail": "phases ['0'] passed",
+      "seconds": 0.0
+    },
+    {
+      "id": "regen",
+      "level": "must",
+      "type": "command",
+      "desc": "Regenerate data report",
+      "ok": true,
+      "detail": "exit 0 (want 0)\n    \"cuad_span_length_out_of_bounds_dropped\": 8,\n    \"exact_duplicates_dropped_pre_split\": 263,\n    \"opp115_ambiguous_third_party_dropped\": 415,\n    \"opp115_conflicting_polarity_dropped\": 12,\n    \"opp115_segment_too_short\": 34,\n    \"opp115_tracking_cookie_only_dropped\": 305,\n    \"opp115_unannotated_other_trap_dropped\": 1,\n    \"princeton_empty_or_short_dropped\": 564,\n    \"princeton_out_of_context_snippet_dropped\": 24,\n    \"princeton_unannotated_other_trap_dropped\": 6\n  }\n}",
+      "seconds": 1.1
+    },
+    {
+      "id": "files",
+      "level": "must",
+      "type": "exists",
+      "desc": "Splits, data card and sources documented",
+      "ok": true,
+      "detail": "all present",
+      "seconds": 0.0
+    },
+    {
+      "id": "rows",
+      "level": "must",
+      "type": "metric",
+      "desc": "Enough unified rows",
+      "ok": true,
+      "detail": "total_rows = 5340  (need >= 4500)",
+      "seconds": 0.0
+    },
+    {
+      "id": "schema",
+      "level": "must",
+      "type": "metric",
+      "desc": "Every row matches the schema",
+      "ok": true,
+      "detail": "schema_violations = 0  (need == 0)",
+      "seconds": 0.0
+    },
+    {
+      "id": "exact_dupes",
+      "level": "must",
+      "type": "metric",
+      "desc": "No exact duplicates across splits",
+      "ok": true,
+      "detail": "cross_split_exact_duplicates = 0  (need == 0)",
+      "seconds": 0.0
+    },
+    {
+      "id": "near_dupes",
+      "level": "should",
+      "type": "metric",
+      "desc": "No near-duplicates across splits (normalised text)",
+      "ok": true,
+      "detail": "cross_split_near_duplicates = 0  (need == 0)",
+      "seconds": 0.0
+    },
+    {
+      "id": "ratio",
+      "level": "must",
+      "type": "metric",
+      "desc": "Train share is ~80%",
+      "ok": true,
+      "detail": "split_ratio.train = 0.7998  (need between [0.78, 0.82])",
+      "seconds": 0.0
+    },
+    {
+      "id": "hardneg",
+      "level": "must",
+      "type": "metric",
+      "desc": "Enough hard negatives overall",
+      "ok": true,
+      "detail": "hard_negatives.total = 284  (need >= 200)",
+      "seconds": 0.0
+    },
+    {
+      "id": "hardneg_val",
+      "level": "must",
+      "type": "metric",
+      "desc": "Hard negatives present in val",
+      "ok": true,
+      "detail": "hard_negatives.val = 31  (need >= 14)",
+      "seconds": 0.0
+    },
+    {
+      "id": "hardneg_test",
+      "level": "should",
+      "type": "metric",
+      "desc": "Hard negatives present in test",
+      "ok": true,
+      "detail": "hard_negatives.test = 29  (need >= 20)",
+      "seconds": 0.0
+    },
+    {
+      "id": "support_min",
+      "level": "must",
+      "type": "metric_each",
+      "desc": "Each label has >= 8 test positives",
+      "ok": true,
+      "detail": "each label_positives.test >= 8; failing: none",
+      "seconds": 0.0
+    },
+    {
+      "id": "support_good",
+      "level": "should",
+      "type": "metric_each",
+      "desc": "Each label has >= 20 test positives (tighter CIs)",
+      "ok": false,
+      "detail": "each label_positives.test >= 20; failing: auto_renewal_trap=12, forced_arbitration=10, hidden_non_refundable_deposit=13",
+      "seconds": 0.0
+    },
+    {
+      "id": "tests",
+      "level": "must",
+      "type": "pytest",
+      "desc": "Data pipeline tests pass",
+      "ok": true,
+      "detail": "passed 7/7 (need >= 4), failures 0, errors 0, skipped 0 (max 0)",
+      "seconds": 6.03
+    },
+    {
+      "id": "label_audit",
+      "level": "must",
+      "type": "manual",
+      "desc": "Hand-reviewed >= 50 random rows incl. 20 hard negatives; relabels logged in data/relabel_log.csv",
+      "ok": false,
+      "detail": "not signed off (needs ok: true, by, date, evidence) in gates\\signoffs\\phase-1.yaml",
+      "seconds": 0.0
+    },
+    {
+      "id": "licences",
+      "level": "should",
+      "type": "manual",
+      "desc": "Licence terms of OPP-115 and Princeton corpora checked and recorded in data/SOURCES.md",
+      "ok": false,
+      "detail": "not signed off (needs ok: true, by, date, evidence) in gates\\signoffs\\phase-1.yaml",
+      "seconds": 0.0
+    }
+  ]
+}

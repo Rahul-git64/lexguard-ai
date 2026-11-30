@@ -11,16 +11,21 @@ gates already defined.
 
 | Time (IST) | What | Who |
 |---|---|---|
-| 17:15–17:30 | Apply this kit update, re-lock, re-run the Phase 0 gate | You |
-| 17:30–20:30 | **Phase 1** data. Agent builds; you audit 50 rows and check licences (~40 min) | Agent + you |
-| 20:30–21:00 | Upload `data/processed` zip to Google Drive; start Colab training | You |
-| 20:30–23:30 | **Phase 2** Track A (LightGBM + SHAP) locally, while Colab trains Track B | Agent + Colab |
-| 23:30–00:00 | Export ONNX INT8 → `artifacts/transformer/`, run the Phase 2 gate | You + agent |
-| 00:00–03:00 | **Phase 3** statutes, RAG, guardrails, API, demo page. You check every statute against its official source while the agent builds | Agent + you |
-| Morning | Update the proposal with the real numbers (below); rehearse the demo twice | You |
+| now–22:30 | **Phase 1** data (running). Then you audit 50 rows (~30 min) | Agent + you |
+| 22:30 | Upload `data/processed` zip to Drive; Phase 2 notebook can start training on Colab | You |
+| 22:30–01:00 | **Phase 1b** hard test sets: 600+ challenge items + real-world probe from public Indian terms | Agent |
+| 00:00–01:00 | You verify every probe label in `data/audit/probe_audit.csv`, read 5 items per category, then tag `testsets-frozen` | You |
+| 01:00–03:00 | **Phase 2** Track A locally; Colab Track B results come in; `eval_challenge.py` runs once on the final scorer | Agent + Colab |
+| Morning | Update proposal numbers; rehearse the demo | You |
 
-**Stop rule.** If Phase 3 isn't green by 02:00, stop and sleep. Present Phases 1–2 with
-their real reports, and Phase 3 as in progress. A rested demo of real work beats a
+Phase 3 (statute RAG, guardrails, demo page) moves to the roadmap for tomorrow unless the
+night goes much faster than planned.
+
+Colab training only uses train/val, so it can run **in parallel** with Phase 1b. The test
+sets just have to be frozen before anything is scored on them.
+
+**Stop rule.** If Phase 2 isn't green by 03:00, stop and sleep. Present Phase 1 and the
+hard test sets with their real reports, and Phase 2 as in progress. A rested demo of real work beats a
 broken all-nighter.
 
 ---
@@ -41,6 +46,21 @@ Do not edit anything inside gates/. When you finish, run `python gates/gate.py -
 and show me the result table in your Walkthrough.
 ```
 
+### Phase 1b (hard test sets, new conversation, after Phase 1 passes)
+```
+/phase-1b-testsets
+
+Continue building UnTrap. Before doing anything:
+1. Read AGENTS.md, docs/PROPOSAL.md and .agents/skills/phase-1b-testsets/SKILL.md in full.
+   Do NOT open data/custom/ or reuse any Phase 1 template families or sentence frames.
+2. Run `python gates/gate.py --phase 1`. If it is not PASS or PASS_WITH_WARNINGS, stop.
+3. Produce an Implementation Plan for Phase 1b and wait for my approval. List the challenge
+   categories with target counts, and the 20+ public Indian sources (by category and URL)
+   you will open for the real-world probe. No logins, no scraping tools.
+Write docs/ANNOTATION_GUIDE.md first. Do not edit anything inside gates/. When you finish,
+run `python gates/gate.py --phase 1b` and tell me exactly what I need to audit and sign.
+```
+
 ### Phase 2 (the Colab notebook comes first, so training runs in parallel)
 ```
 /phase-2-model
@@ -48,7 +68,10 @@ and show me the result table in your Walkthrough.
 Continue building UnTrap. Before doing anything:
 1. Read AGENTS.md (especially §8 Colab and §9 LLM policy), docs/PROPOSAL.md and
    .agents/skills/phase-2-model/SKILL.md in full.
-2. Run `python gates/gate.py --phase 1`. If it is not PASS or PASS_WITH_WARNINGS, stop.
+2. Run `python gates/gate.py --phase 1b` and check that the git tag testsets-frozen exists.
+   If they do not pass yet, you may ONLY write notebooks/02_train_transformer.ipynb (it
+   reads train/val only), then stop and wait. Never open data/challenge/ or data/probe/
+   except in scripts/eval/eval_challenge.py.
 3. Produce an Implementation Plan for Phase 2 and wait for my approval.
 Order of work: FIRST write notebooks/02_train_transformer.ipynb so I can start training
 on Colab Pro (A100) right away, with clear cells for: mounting Drive, loading the data
@@ -119,5 +142,7 @@ Edit `docs/PROPOSAL.md` (or the copy you present):
    - multi-trap contract → Grade F, SHAP highlights, statute chips (90 s)
    - negated safe contract → Grade A (45 s)
    - prompt injection → REFUSED at Stage 1; then off-topic text → REFUSED at Stage 2 (45 s)
-3. `reports/eval_transformer.json`: LightGBM vs transformer vs ensemble, plus CPU latency (60 s).
+3. `reports/eval_transformer.json` and `reports/eval_challenge.json`: LightGBM vs
+   transformer vs ensemble, on the random test split, the 600+ item challenge suite
+   (per category) and the real-world probe. Show where it fails, not just where it wins (90 s).
 4. The roadmap for Phases 4–7, using their gates as the definition of done (60 s).

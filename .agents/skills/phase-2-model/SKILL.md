@@ -9,7 +9,9 @@ description: Phase 2 of UnTrap. Builds the negation-scoped hybrid features, the 
 accuracy bar without test leakage. Proposal reference: §5.2–5.4, §6.1–6.2.
 
 ## Preconditions
-`python gates/gate.py --phase 1` must be PASS / PASS_WITH_WARNINGS. Otherwise stop.
+`python gates/gate.py --phase 1b` must be PASS / PASS_WITH_WARNINGS, and the git tag
+`testsets-frozen` must exist. Otherwise stop. Never open `data/challenge/` or
+`data/probe/` while building or tuning. Only `eval_challenge.py` reads them.
 
 ## Tasks
 1. `ml_engine/features.py`
@@ -70,6 +72,13 @@ negations) and is compared fairly against Track A.
 11. `scripts/eval/eval_transformer.py` → `reports/eval_transformer.json` (schema in
     `gates/REPORT_SCHEMAS.md`): test metrics for Track A, Track B and the ensemble side by
     side, plus INT8 CPU latency on this laptop.
+
+12. `scripts/eval/eval_challenge.py` → `reports/eval_challenge.json`: score the **final
+    scorer** (and Track A / Track B separately) on `data/challenge/challenge_v1.jsonl` and
+    `data/probe/real_world_in.jsonl` (`final_labels` only). Report macro F1, per-category
+    accuracy, contrast-pair accuracy, invariance consistency, probe false-alarm rate and
+    bootstrap CIs. This script is the only reader of those files. Run it **once per
+    finished model**, never inside a tuning loop.
 
 ## Improving a weak label honestly
 If `data_selling` is below the bar, use SHAP on its false negatives to find the missing

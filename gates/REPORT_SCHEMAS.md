@@ -125,3 +125,37 @@ Claims live in `docs/claims.yaml` (one entry per number in `docs/PROPOSAL.md`).
            "bootstrap_macro_f1_ci95": [0.89, 0.96]}}
 ```
 `int8_val_f1_drop` = FP32 val macro F1 − INT8 val macro F1 (from the run card and a local re-score on val).
+
+## reports/testset_report.json  (scripts/eval/testset_report.py, Phase 1b)
+```json
+{"challenge": {"n": 640, "n_categories": 14, "min_per_category": 42,
+               "by_category": {"<category>": 45},
+               "contrast_pairs": 160, "invariance_groups": 64,
+               "label_positives": {"auto_renewal_trap": 70, "data_selling": 75, "forced_arbitration": 62, "hidden_non_refundable_deposit": 66},
+               "hard_negatives": 270},
+ "probe": {"n": 120, "n_sources": 26, "human_verified_rate": 1.0,
+           "label_positives": {"auto_renewal_trap": 9, "data_selling": 7, "forced_arbitration": 12, "hidden_non_refundable_deposit": 6},
+           "fair_clauses": 86, "cohen_kappa": 0.78},
+ "leakage": {"exact_or_near_overlap": 0, "items_cosine_ge_0_90": 0, "max_cosine_to_train": 0.81,
+             "shared_template_families": 0}}
+```
+`cohen_kappa` is `null` until a second annotator file exists; the gate treats a missing value as a failed SHOULD.
+`hard_negatives` = challenge items with all labels 0.
+
+## reports/eval_challenge.json  (scripts/eval/eval_challenge.py, Phase 2)
+```json
+{"scorer": "ensemble",
+ "challenge": {"n": 640, "coverage": 1.0, "macro_f1": 0.84, "macro_f1_ci95": [0.80, 0.87],
+               "per_label_f1": {"<label>": 0.0},
+               "accuracy_by_category": {"<category>": 0.0},
+               "contrast_pair_accuracy": 0.82, "invariance_consistency": 0.93,
+               "by_scorer": {"lightgbm": {"macro_f1": 0.0}, "transformer": {"macro_f1": 0.0}}},
+ "probe": {"n": 120, "coverage": 1.0, "macro_f1": 0.78, "macro_f1_ci95": [0.66, 0.88],
+           "per_label_f1": {"<label>": 0.0}, "false_alarm_rate": 0.06,
+           "errors": [{"id": "...", "gold": {}, "pred": {}, "source_url": "..."}]}}
+```
+- `coverage` = items scored / items in file.
+- `accuracy_by_category` = exact-match accuracy of the full label vector, per category.
+- `contrast_pair_accuracy` = share of pairs where BOTH items get the full label vector right.
+- `invariance_consistency` = share of groups where every item gets identical predictions.
+- `false_alarm_rate` = fair probe clauses (all gold labels 0) that get any positive prediction.
