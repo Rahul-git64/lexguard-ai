@@ -33,9 +33,9 @@ def health_check() -> dict[str, str]:
 
 @lru_cache(maxsize=1)
 def _predictor():
-    from ml_engine.predict import UnTrapPredictor
+    from ml_engine.hybrid import HybridPredictor
 
-    return UnTrapPredictor()
+    return HybridPredictor()
 
 
 _SPLIT = re.compile(r"(?<!\bRs)(?<!\bNo)(?<!\bSec)(?<![A-Z])\.\s+(?=[A-Z(\"'])|;\s+(?=[A-Z])|\n+")
@@ -68,7 +68,7 @@ def scan(req: ScanRequest) -> dict[str, object]:
         "guardrail": gate,
         "n_clauses": len(clauses),
         **doc,
-        "model": "Track A: LightGBM + exact TreeSHAP (CPU)",
+        "model": _predictor().description,
         "disclaimer": "Informational only, not legal advice. Statute summaries pending human verification.",
         "ml_ms": round(ml_ms, 2),
         "total_ms": round((time.perf_counter() - t0) * 1000, 2),
