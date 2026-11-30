@@ -17,7 +17,7 @@ AUDIT_DIR = ROOT / "data" / "audit"
 
 
 def load_audited_ids(audit_dir: Path = AUDIT_DIR) -> set[str]:
-    """Return all row IDs present in audit CSV files under data/audit/."""
+    """Return row IDs with a recorded human verdict in CSV files under data/audit/."""
     audited: set[str] = set()
     for fname in ("audit_sample.csv", "cuad_spotcheck.csv"):
         fpath = audit_dir / fname
@@ -25,7 +25,8 @@ def load_audited_ids(audit_dir: Path = AUDIT_DIR) -> set[str]:
             with fpath.open(encoding="utf-8", newline="") as fh:
                 for rec in csv.DictReader(fh):
                     rid = (rec.get("id") or "").strip()
-                    if rid:
+                    verdict = (rec.get("my_verdict") or "").strip()
+                    if rid and verdict:
                         audited.add(rid)
     return audited
 

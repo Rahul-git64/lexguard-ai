@@ -261,7 +261,9 @@ def test_audit_sample_and_probe_isolation(repo_root: Path, tmp_path: Path) -> No
     audited_ids: set[str] = set()
     for fname in ("audit_sample.csv", "cuad_spotcheck.csv"):
         with (repo_root / "data" / "audit" / fname).open(encoding="utf-8", newline="") as fh:
-            audited_ids.update(r["id"] for r in csv.DictReader(fh))
+            for rec in csv.DictReader(fh):
+                if (rec.get("my_verdict") or "").strip():
+                    audited_ids.add(rec["id"])
 
     for split_name in ("train", "val", "test"):
         for ln in (processed / f"{split_name}.jsonl").read_text(encoding="utf-8").splitlines():
