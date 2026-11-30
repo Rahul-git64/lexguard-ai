@@ -54,6 +54,11 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
 </div>
 <script>
 const LABELS={auto_renewal_trap:"Auto-renewal trap",data_selling:"Data selling",forced_arbitration:"Forced arbitration",hidden_non_refundable_deposit:"Hidden deposit forfeiture"};
+const PLAIN={
+ auto_renewal_trap:"You may be charged again automatically, and stopping it could be harder than signing up was.",
+ data_selling:"Your personal information may be passed to other companies, for example for advertising, possibly without a clear choice.",
+ forced_arbitration:"If something goes wrong, you may be pushed into a private dispute process the company controls, instead of a consumer court.",
+ hidden_non_refundable_deposit:"Money you paid upfront may be kept, in part or in full, regardless of actual damage or loss."};
 const SAMPLES=[
  ["Gym trial + BNPL terms","Your 7-day free trial converts automatically to a Rs. 2,499 quarterly membership charged through UPI AutoPay, and no reminder will be sent before the debit.\nTo cancel, members must hand-deliver a written letter at the branch office at least 30 days before the renewal date.\nAny dispute shall be referred to a sole arbitrator appointed by the Company, and the member waives the right to approach any Consumer Commission.\nWe may sell your contact list and usage data to marketing partners and lead buyers."],
  ["Chennai rental lease","The Tenant shall pay a security deposit of Rs. 1,50,000 to the Landlord for the flat in Chennai.\nAt the end of the tenancy, the Landlord will deduct a fixed one month's rent as painting and refurbishment charges from the deposit, irrespective of the actual condition of the premises.\nIf the Tenant leaves during the eleven-month lock-in, the entire security deposit shall be forfeited."],
@@ -78,6 +83,12 @@ function render(d){
  <div class="stat"><div class="k">Risk score</div><div class="v">${Number(d.risk_score).toFixed(1)}/100</div></div>
  <div class="stat"><div class="k">Clauses scanned</div><div class="v">${d.n_clauses}</div></div>
  <div class="stat"><div class="k">On-device time</div><div class="v">${Math.round(d.total_ms)} ms</div></div></div>`;
+ const found={};d.flagged_clauses.forEach(c=>c.labels.forEach(l=>found[l]=(found[l]||0)+1));
+ const keys=Object.keys(found);
+ h+=`<div class="card"><h2 style="font-size:16px;margin:0 0 8px">What you're agreeing to, in plain English</h2>`+
+  (keys.length?`<ul style="margin:0;padding-left:20px">${keys.map(l=>`<li style="margin:4px 0"><b>${LABELS[l]}</b> (${found[l]} clause${found[l]>1?"s":""}): ${PLAIN[l]}</li>`).join("")}</ul>`
+   :`<p style="margin:0">None of the four kinds of trap UnTrap checks for were found in these ${d.n_clauses} clauses.</p>`)+
+  `<p class="muted" style="margin:10px 0 0">UnTrap currently checks 4 kinds of trap. It does not yet check other terms, such as the company changing the rules at any time, closing your account, non-refundable virtual currency, or rights over things you create. Read those parts yourself.</p></div>`;
  if(!d.flagged_clauses.length){h+=`<div class="card safe"><b>No predatory clauses found.</b><p style="margin:6px 0 0">Trigger words may appear, but in a fair or negated form.</p></div>`}
  else{h+=`<div class="card">`;d.flagged_clauses.forEach(c=>{const mx=Math.max(1,...c.shap_tokens.map(t=>Math.abs(t.weight)));
   h+=`<div class="clause"><div class="chips">${c.labels.map(l=>`<span class="chip">${LABELS[l]||l} · p=${c.probabilities[l].toFixed(2)}</span>`).join("")}</div>
