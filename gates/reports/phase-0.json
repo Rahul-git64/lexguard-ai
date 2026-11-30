@@ -1,0 +1,73 @@
+{
+  "phase": 0,
+  "name": "Foundation & tooling",
+  "verdict": "PASS",
+  "timestamp": "2026-11-30T16:51:38+05:30",
+  "commit": "e4e47c7",
+  "thresholds_sha": "6987e3534f4d7e2d17432f2b8c7948d82515600e74d476dc54596a6693b949d8",
+  "results": [
+    {
+      "id": "thresholds_locked",
+      "level": "must",
+      "type": "lock",
+      "desc": "thresholds.yaml unchanged since the human lock",
+      "ok": true,
+      "detail": "matches lock",
+      "seconds": 0.0
+    },
+    {
+      "id": "layout",
+      "level": "must",
+      "type": "exists",
+      "desc": "Repo skeleton in place",
+      "ok": true,
+      "detail": "all present",
+      "seconds": 0.0
+    },
+    {
+      "id": "git",
+      "level": "must",
+      "type": "command",
+      "desc": "Project is a git repository",
+      "ok": true,
+      "detail": "exit 0 (want 0)\ntrue",
+      "seconds": 0.09
+    },
+    {
+      "id": "lint",
+      "level": "must",
+      "type": "command",
+      "desc": "ruff lint is clean",
+      "ok": true,
+      "detail": "exit 0 (want 0)\nAll checks passed!",
+      "seconds": 0.16
+    },
+    {
+      "id": "smoke",
+      "level": "must",
+      "type": "pytest",
+      "desc": "Smoke tests pass",
+      "ok": true,
+      "detail": "passed 3/3 (need >= 2), failures 0, errors 0, skipped 0 (max 0)",
+      "seconds": 1.51
+    },
+    {
+      "id": "lockfile",
+      "level": "should",
+      "type": "exists",
+      "desc": "Dependencies pinned",
+      "ok": true,
+      "detail": "all present",
+      "seconds": 0.0
+    },
+    {
+      "id": "review_mode",
+      "level": "should",
+      "type": "manual",
+      "desc": "Antigravity is set to show plans and ask before terminal commands",
+      "ok": true,
+      "detail": "signed by Rahul on 2026-11-30: Antigravity shows plans for review and asks before running commands",
+      "seconds": 0.0
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 
 # [should] Antigravity is set to show plans and ask before terminal commands
 review_mode:
-  ok: false
-  by: ""
-  date: ""
-  evidence: ""
+  ok: true
+  by: "Rahul"
+  date: "2026-11-30"
+  evidence: "Antigravity shows plans for review and asks before running commands"
