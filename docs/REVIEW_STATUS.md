@@ -74,6 +74,39 @@ False alarms on tricky fair clauses are too high on test. The Colab transformer 
 and the val-chosen ensemble are built to close this gap. Their test results will be in
 `reports/eval_transformer.json` once the export is installed.
 
+## 4b. Hard challenge suite (`reports/eval_challenge.json`)
+
+The challenge suite was frozen (tag `testsets-frozen`) and then scored once, with
+Track A only. All 658 items were scored (coverage 1.0). The real-world probe has no
+verified rows yet, so it reports n = 0.
+
+| Measure | Result | Target | Met? |
+|---|---|---|---|
+| Macro F1 (95% bootstrap CI) | 0.5967 [0.5529, 0.6353] | ≥ 0.80 | No |
+| F1 auto_renewal_trap / data_selling | 0.5864 / 0.4348 | — | — |
+| F1 forced_arbitration / hidden_non_refundable_deposit | 0.6893 / 0.6762 | — | — |
+| Contrast-pair accuracy (both items right, 160 pairs) | 0.3125 | ≥ 0.80 | No |
+| Invariance consistency (64 groups) | 0.4688 | ≥ 0.90 | No |
+
+Accuracy by category counts an item as correct only if all four labels are right. The
+target is ≥ 0.60 per category. Eight of the 14 categories miss it:
+multi_label 0.3696, euphemism_data_selling 0.4583, negation_long_scope 0.4783,
+scary_but_fair 0.5400, disguised_unilateral_arbitration 0.5652, indian_register 0.5833,
+exception_flip 0.5870, buried_long_context 0.5909. These six meet it:
+auto_renewal_subtle 0.6087, consent_mechanics 0.6087, definition_indirection 0.6591,
+noise_ocr 0.6667, deposit_forfeiture_subtle 0.6957, numeric_thresholds 0.7292.
+
+**The five worst errors share one pattern:** each misses `auto_renewal_trap` with a
+model probability of about 0.0001. Two are long passages that hide a silent e-NACH
+renewal (ch_v1_0473, ch_v1_0486). Three are multi-label clauses where the other labels
+were caught (ch_v1_0652, ch_v1_0654, ch_v1_0656). Track A does not pick up renewal
+traps phrased as "e-NACH", "pre-debit alerts waived" or "cancel only by post". These
+scores are far too low for any threshold change to catch.
+
+Compared with the in-distribution test split (macro F1 0.6984), the suite exposes
+weaknesses the test split hides: contrast pairs and paraphrase consistency. Nothing was
+changed in response to these results.
+
 ## 5. Known failure mode: fair subscription flagged
 
 In the local demo, the "Fair subscription" sample offers optional arbitration with a
