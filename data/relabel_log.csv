@@ -1,0 +1,2 @@
+id,old_labels,new_labels,reason,reviewer
+opp_115_5e68fa1a1a82,"{""auto_renewal_trap"":0,""data_selling"":0,""forced_arbitration"":0,""hidden_non_refundable_deposit"":0}","{""auto_renewal_trap"":0,""data_selling"":1,""forced_arbitration"":0,""hidden_non_refundable_deposit"":0}","Clause states 'TEN may decide to share your personal information with third parties who purchase leads' — explicit commercial lead selling mislabeled as non-marketing/safe in upstream OPP-115 consolidation.","Rahul (Proposal §6.1 audit)"

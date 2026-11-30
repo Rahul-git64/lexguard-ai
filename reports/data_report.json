@@ -1,0 +1,107 @@
+{
+  "total_rows": 5340,
+  "sources": {
+    "claudette_unfair_tos": 858,
+    "cuad": 128,
+    "custom_indian": 368,
+    "opp115": 2964,
+    "princeton": 1022
+  },
+  "domains": {
+    "b2b": 128,
+    "consumer": 5212
+  },
+  "splits": {
+    "train": 4271,
+    "val": 535,
+    "test": 534
+  },
+  "split_ratio": {
+    "train": 0.7998,
+    "val": 0.1002,
+    "test": 0.1
+  },
+  "schema_violations": 0,
+  "cross_split_exact_duplicates": 0,
+  "cross_split_near_duplicates": 0,
+  "cross_split_template_family_overlaps": 0,
+  "hard_negatives": {
+    "total": 284,
+    "train": 224,
+    "val": 31,
+    "test": 29
+  },
+  "label_positives": {
+    "train": {
+      "auto_renewal_trap": 95,
+      "data_selling": 176,
+      "forced_arbitration": 73,
+      "hidden_non_refundable_deposit": 100
+    },
+    "val": {
+      "auto_renewal_trap": 12,
+      "data_selling": 23,
+      "forced_arbitration": 10,
+      "hidden_non_refundable_deposit": 13
+    },
+    "test": {
+      "auto_renewal_trap": 12,
+      "data_selling": 23,
+      "forced_arbitration": 10,
+      "hidden_non_refundable_deposit": 13
+    }
+  },
+  "label_positives_by_source": {
+    "claudette_unfair_tos": {
+      "auto_renewal_trap": 0,
+      "data_selling": 0,
+      "forced_arbitration": 44,
+      "hidden_non_refundable_deposit": 0
+    },
+    "cuad": {
+      "auto_renewal_trap": 48,
+      "data_selling": 0,
+      "forced_arbitration": 0,
+      "hidden_non_refundable_deposit": 80
+    },
+    "custom_indian": {
+      "auto_renewal_trap": 43,
+      "data_selling": 32,
+      "forced_arbitration": 49,
+      "hidden_non_refundable_deposit": 46
+    },
+    "opp115": {
+      "auto_renewal_trap": 0,
+      "data_selling": 190,
+      "forced_arbitration": 0,
+      "hidden_non_refundable_deposit": 0
+    },
+    "princeton": {
+      "auto_renewal_trap": 28,
+      "data_selling": 0,
+      "forced_arbitration": 0,
+      "hidden_non_refundable_deposit": 0
+    }
+  },
+  "dropped_by_rule": {
+    "claudette_ambiguous_termination_change_dropped": 27,
+    "claudette_ambiguous_unlabelled_arbitration_dropped": 486,
+    "claudette_neutral_subsample_capped": 7263,
+    "claudette_other_unfair_category_dropped": 496,
+    "claudette_too_short_dropped": 99,
+    "claudette_unannotated_other_trap_dropped": 48,
+    "cuad_ambiguous_liquidated_damages_dropped": 39,
+    "cuad_irrelevant_b2b_category_qas_skipped": 19380,
+    "cuad_routine_renewal_dropped": 178,
+    "cuad_span_length_out_of_bounds_dropped": 8,
+    "exact_duplicates_dropped_pre_split": 263,
+    "opp115_ambiguous_third_party_dropped": 415,
+    "opp115_conflicting_polarity_dropped": 12,
+    "opp115_segment_too_short": 34,
+    "opp115_tracking_cookie_only_dropped": 305,
+    "opp115_unannotated_other_trap_dropped": 1,
+    "princeton_empty_or_short_dropped": 564,
+    "princeton_out_of_context_snippet_dropped": 24,
+    "princeton_unannotated_other_trap_dropped": 6
+  }
+}

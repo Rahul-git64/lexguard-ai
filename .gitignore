@@ -1,5 +1,7 @@
-# Raw datasets and serialized model artifacts
+# Raw datasets, generated splits, and serialized model artifacts
 data/raw/
+data/processed/*.jsonl
+data/processed/*.zip
 artifacts/
 
 # Virtual environment and JS dependencies

@@ -1,0 +1,48 @@
+{
+  "seed": 42,
+  "total_rows": 5340,
+  "exact_duplicates_dropped_pre_split": 263,
+  "relabels_applied": 1,
+  "dropped_by_rule": {
+    "claudette_ambiguous_termination_change_dropped": 27,
+    "claudette_ambiguous_unlabelled_arbitration_dropped": 486,
+    "claudette_neutral_subsample_capped": 7263,
+    "claudette_other_unfair_category_dropped": 496,
+    "claudette_too_short_dropped": 99,
+    "claudette_unannotated_other_trap_dropped": 48,
+    "cuad_ambiguous_liquidated_damages_dropped": 39,
+    "cuad_irrelevant_b2b_category_qas_skipped": 19380,
+    "cuad_routine_renewal_dropped": 178,
+    "cuad_span_length_out_of_bounds_dropped": 8,
+    "opp115_ambiguous_third_party_dropped": 415,
+    "opp115_conflicting_polarity_dropped": 12,
+    "opp115_segment_too_short": 34,
+    "opp115_tracking_cookie_only_dropped": 305,
+    "opp115_unannotated_other_trap_dropped": 1,
+    "princeton_empty_or_short_dropped": 564,
+    "princeton_out_of_context_snippet_dropped": 24,
+    "princeton_unannotated_other_trap_dropped": 6
+  },
+  "files": {
+    "train.jsonl": {
+      "rows": 4271,
+      "bytes": 3252492,
+      "sha256": "3b54f12ebbd6d1c43d9001caf38aca101ebd2abe9252e6080a96a59a83f3e393"
+    },
+    "val.jsonl": {
+      "rows": 535,
+      "bytes": 421574,
+      "sha256": "e7aa8c585b6cf442621e9fb60a20b670c9a120a73fc8f88232813019e209719d"
+    },
+    "test.jsonl": {
+      "rows": 534,
+      "bytes": 404106,
+      "sha256": "dc09c517ce7d7ab997d9f93dfcb759f54212248354446993e7c407e3f21f8815"
+    }
+  },
+  "archive": {
+    "filename": "untrap_splits.zip",
+    "bytes": 978644,
+    "sha256": "cbd6f3ecc7d3c09b99355cf3d214431d21b19a0387099f988366cd0fc048414d"
+  }
+}
