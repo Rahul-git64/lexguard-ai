@@ -10,7 +10,7 @@ import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from data_pipeline.indian_corpus import load_audited_ids
+from data_pipeline.indian_corpus import load_audit_sample_ids
 from data_pipeline.schema import (
     LABELS,
     ClauseRow,
@@ -280,10 +280,10 @@ def build_and_export_splits(
     deduped_rows, dedup_stats = deduplicate_and_relabel(raw_rows, overrides)
     splits = stratified_group_split(deduped_rows, seed=seed)
 
-    audited_ids = load_audited_ids()
+    audited_ids = load_audit_sample_ids()
     for split_name in ("train", "val", "test"):
         for row in splits[split_name]:
-            row.human_reviewed = True if row.id in audited_ids else None
+            row.audited_in_sample = True if row.id in audited_ids else None
 
     processed_dir.mkdir(parents=True, exist_ok=True)
     file_hashes: dict[str, dict[str, object]] = {}

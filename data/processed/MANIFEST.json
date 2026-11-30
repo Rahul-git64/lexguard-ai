@@ -1,6 +1,6 @@
 {
   "seed": 42,
-  "total_rows": 5340,
+  "total_rows": 5347,
   "exact_duplicates_dropped_pre_split": 263,
   "relabels_applied": 1,
   "dropped_by_rule": {
@@ -11,6 +11,7 @@
     "claudette_too_short_dropped": 99,
     "claudette_unannotated_other_trap_dropped": 48,
     "cuad_ambiguous_liquidated_damages_dropped": 39,
+    "cuad_excluded_after_audit": 128,
     "cuad_irrelevant_b2b_category_qas_skipped": 19380,
     "cuad_routine_renewal_dropped": 178,
     "cuad_span_length_out_of_bounds_dropped": 8,
@@ -25,24 +26,24 @@
   },
   "files": {
     "train.jsonl": {
-      "rows": 4271,
-      "bytes": 3384460,
-      "sha256": "0efb8f8dd5c4546c8d4f6e81c74dc755f8a6e74aad97a3c9397e0932e74cf74a"
+      "rows": 4275,
+      "bytes": 3387482,
+      "sha256": "2bd4c3010dfaac694635c117f6226beb0e3ad24ae5394d89202efbd19e117f0c"
     },
     "val.jsonl": {
-      "rows": 535,
-      "bytes": 438102,
-      "sha256": "6ccc4d94a805ba469da1e963f4fdd56ae2ff662a2e344e90861dd00966dcec8d"
+      "rows": 536,
+      "bytes": 415745,
+      "sha256": "8449cc18ad029f35fa63926903611525bcdbae150ecdc313fb5f8813335edb08"
     },
     "test.jsonl": {
-      "rows": 534,
-      "bytes": 420602,
-      "sha256": "f6431c91d6309a19a9487d603d33b016c36f5964596220173b36b7c2df75f114"
+      "rows": 536,
+      "bytes": 416805,
+      "sha256": "033de24c534eb6c59f95314eeb71fd789fb7bc5be0a54bae2c5efe39c838ade2"
     }
   },
   "archive": {
     "filename": "untrap_splits.zip",
-    "bytes": 991742,
-    "sha256": "8eae6d4e8c68d57f1bd499ef9d8f1b4c2963b8be3713bacd4b10c00ee2d560eb"
+    "bytes": 980782,
+    "sha256": "258a25380eca78cb0ef22bf0a39e07855af2ebb431a32f65986cf17b45f3a929"
   }
 }

@@ -75,14 +75,14 @@ class ClauseRow(BaseModel):
     mapping_confidence: ConfidenceType = "high"
     template_family: str | None = None
     authorship: str | None = None
-    human_reviewed: Literal[True] | None = None
+    audited_in_sample: Literal[True] | None = None
     raw_source_id: str | None = None
 
     def to_json_line(self) -> str:
-        """Serialize row to a single JSON line, emitting human_reviewed only when True."""
+        """Serialize row to a single JSON line, emitting audited_in_sample only when True."""
         payload = self.model_dump()
-        if payload.get("human_reviewed") is None:
-            payload.pop("human_reviewed", None)
+        if payload.get("audited_in_sample") is None:
+            payload.pop("audited_in_sample", None)
         return json.dumps(payload, ensure_ascii=False)
 
     @model_validator(mode="after")

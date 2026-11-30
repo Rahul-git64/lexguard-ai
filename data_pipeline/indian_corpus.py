@@ -7,6 +7,10 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from data_pipeline._indian_audit_expansion import (
+    EXPANSION_FAIR_CLAUSES,
+    EXPANSION_PREDATORY_CLAUSES,
+)
 from data_pipeline._indian_hard_negatives import HARD_NEGATIVE_INDIAN_CLAUSES
 from data_pipeline._indian_predatory import PREDATORY_INDIAN_CLAUSES
 from data_pipeline.schema import ClauseRow, empty_labels, normalize_text, sha256_text
@@ -16,29 +20,39 @@ DEFAULT_OUT = ROOT / "data" / "custom" / "indian_clauses.jsonl"
 AUDIT_DIR = ROOT / "data" / "audit"
 
 
-def load_audited_ids(audit_dir: Path = AUDIT_DIR) -> set[str]:
-    """Return row IDs with a recorded human verdict in CSV files under data/audit/."""
+def load_audit_sample_ids(audit_dir: Path = AUDIT_DIR) -> set[str]:
+    """Return all row IDs present in data/audit/audit_sample.csv."""
     audited: set[str] = set()
-    for fname in ("audit_sample.csv", "cuad_spotcheck.csv"):
-        fpath = audit_dir / fname
-        if fpath.exists():
-            with fpath.open(encoding="utf-8", newline="") as fh:
-                for rec in csv.DictReader(fh):
-                    rid = (rec.get("id") or "").strip()
-                    verdict = (rec.get("my_verdict") or "").strip()
-                    if rid and verdict:
-                        audited.add(rid)
+    fpath = audit_dir / "audit_sample.csv"
+    if fpath.exists():
+        with fpath.open(encoding="utf-8", newline="") as fh:
+            for rec in csv.DictReader(fh):
+                rid = (rec.get("id") or "").strip()
+                if rid:
+                    audited.add(rid)
     return audited
 
 
 def build_indian_rows(audited_ids: set[str] | None = None) -> list[ClauseRow]:
     """Construct validated ClauseRow instances for all authored Indian clauses."""
-    reviewed = audited_ids if audited_ids is not None else load_audited_ids()
+    reviewed = audited_ids if audited_ids is not None else load_audit_sample_ids()
+    base_families = {fam for _, fam, _, _, _ in PREDATORY_INDIAN_CLAUSES} | {
+        fam for _, fam, _, _, _ in HARD_NEGATIVE_INDIAN_CLAUSES
+    }
+    exp_families = {fam for _, fam, _, _, _ in EXPANSION_PREDATORY_CLAUSES} | {
+        fam for _, fam, _, _, _ in EXPANSION_FAIR_CLAUSES
+    }
+    overlap = base_families & exp_families
+    if overlap:
+        raise ValueError(f"Expansion families must be strictly disjoint from base: {overlap}")
+
     rows: list[ClauseRow] = []
     seen_ids: set[str] = set()
     seen_hashes: set[str] = set()
 
-    for cid, family, active_labels, hint, raw_text in PREDATORY_INDIAN_CLAUSES:
+    for cid, family, active_labels, hint, raw_text in (
+        PREDATORY_INDIAN_CLAUSES + EXPANSION_PREDATORY_CLAUSES
+    ):
         if cid in seen_ids:
             raise ValueError(f"Duplicate Indian clause id: {cid}")
         seen_ids.add(cid)
@@ -67,12 +81,14 @@ def build_indian_rows(audited_ids: set[str] | None = None) -> list[ClauseRow]:
                 mapping_confidence="high",
                 template_family=family,
                 authorship="ai-drafted",
-                human_reviewed=True if cid in reviewed else None,
+                audited_in_sample=True if cid in reviewed else None,
                 raw_source_id=cid,
             )
         )
 
-    for cid, family, is_negated, hint, raw_text in HARD_NEGATIVE_INDIAN_CLAUSES:
+    for cid, family, is_negated, hint, raw_text in (
+        HARD_NEGATIVE_INDIAN_CLAUSES + EXPANSION_FAIR_CLAUSES
+    ):
         if cid in seen_ids:
             raise ValueError(f"Duplicate Indian clause id: {cid}")
         seen_ids.add(cid)
@@ -97,7 +113,7 @@ def build_indian_rows(audited_ids: set[str] | None = None) -> list[ClauseRow]:
                 mapping_confidence="high",
                 template_family=family,
                 authorship="ai-drafted",
-                human_reviewed=True if cid in reviewed else None,
+                audited_in_sample=True if cid in reviewed else None,
                 raw_source_id=cid,
             )
         )

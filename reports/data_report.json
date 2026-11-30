@@ -1,54 +1,52 @@
 {
-  "total_rows": 5340,
+  "total_rows": 5347,
   "sources": {
     "claudette_unfair_tos": 858,
-    "cuad": 128,
-    "custom_indian": 368,
+    "custom_indian": 503,
     "opp115": 2964,
     "princeton": 1022
   },
   "domains": {
-    "b2b": 128,
-    "consumer": 5212
+    "consumer": 5347
   },
   "splits": {
-    "train": 4271,
-    "val": 535,
-    "test": 534
+    "train": 4275,
+    "val": 536,
+    "test": 536
   },
   "split_ratio": {
-    "train": 0.7998,
+    "train": 0.7995,
     "val": 0.1002,
-    "test": 0.1
+    "test": 0.1002
   },
   "schema_violations": 0,
   "cross_split_exact_duplicates": 0,
   "cross_split_near_duplicates": 0,
   "cross_split_template_family_overlaps": 0,
   "hard_negatives": {
-    "total": 284,
-    "train": 224,
-    "val": 31,
-    "test": 29
+    "total": 329,
+    "train": 260,
+    "val": 33,
+    "test": 36
   },
   "label_positives": {
     "train": {
-      "auto_renewal_trap": 95,
+      "auto_renewal_trap": 85,
       "data_selling": 176,
       "forced_arbitration": 73,
-      "hidden_non_refundable_deposit": 100
+      "hidden_non_refundable_deposit": 80
     },
     "val": {
-      "auto_renewal_trap": 12,
+      "auto_renewal_trap": 11,
       "data_selling": 23,
       "forced_arbitration": 10,
-      "hidden_non_refundable_deposit": 13
+      "hidden_non_refundable_deposit": 10
     },
     "test": {
-      "auto_renewal_trap": 12,
+      "auto_renewal_trap": 11,
       "data_selling": 23,
       "forced_arbitration": 10,
-      "hidden_non_refundable_deposit": 13
+      "hidden_non_refundable_deposit": 10
     }
   },
   "label_positives_by_source": {
@@ -58,17 +56,11 @@
       "forced_arbitration": 44,
       "hidden_non_refundable_deposit": 0
     },
-    "cuad": {
-      "auto_renewal_trap": 48,
-      "data_selling": 0,
-      "forced_arbitration": 0,
-      "hidden_non_refundable_deposit": 80
-    },
     "custom_indian": {
-      "auto_renewal_trap": 43,
+      "auto_renewal_trap": 79,
       "data_selling": 32,
       "forced_arbitration": 49,
-      "hidden_non_refundable_deposit": 46
+      "hidden_non_refundable_deposit": 100
     },
     "opp115": {
       "auto_renewal_trap": 0,
@@ -91,6 +83,7 @@
     "claudette_too_short_dropped": 99,
     "claudette_unannotated_other_trap_dropped": 48,
     "cuad_ambiguous_liquidated_damages_dropped": 39,
+    "cuad_excluded_after_audit": 128,
     "cuad_irrelevant_b2b_category_qas_skipped": 19380,
     "cuad_routine_renewal_dropped": 178,
     "cuad_span_length_out_of_bounds_dropped": 8,

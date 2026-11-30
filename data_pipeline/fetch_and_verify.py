@@ -661,7 +661,9 @@ def parse_cuad(cuad_json_path: Path, drops: Counter[str]) -> list[ClauseRow]:
         else:
             drops["cuad_ambiguous_liquidated_damages_dropped"] += 1
 
-    return rows
+    # Audit decision (2026-11-30): exclude all CUAD B2B rows from consumer training/eval splits
+    drops["cuad_excluded_after_audit"] += len(rows)
+    return []
 
 
 def load_indian_corpus(indian_path: Path = INDIAN_PATH) -> list[ClauseRow]:

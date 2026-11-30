@@ -20,7 +20,6 @@ from data_pipeline.schema import (
     sha256_text,
 )
 from scripts.audit_sample import generate_audit_sample
-from scripts.cuad_spotcheck import generate_cuad_spotcheck
 from scripts.eval.data_report import compute_data_report
 
 
@@ -67,9 +66,9 @@ def test_schema_validates_and_enforces_invariants() -> None:
         authorship="ai-drafted",
     )
     assert valid_ind.domain == "consumer"
-    assert '"human_reviewed"' not in valid_ind.to_json_line()
-    valid_ind.human_reviewed = True
-    assert '"human_reviewed": true' in valid_ind.to_json_line()
+    assert '"audited_in_sample"' not in valid_ind.to_json_line()
+    valid_ind.audited_in_sample = True
+    assert '"audited_in_sample": true' in valid_ind.to_json_line()
 
     valid_cuad = _make_row(
         "cuad_t1",
@@ -245,35 +244,32 @@ def test_audit_sample_and_probe_isolation(repo_root: Path, tmp_path: Path) -> No
         for ln in (processed / f"{split_name}.jsonl").read_text(encoding="utf-8").splitlines():
             assert json.loads(ln)["source"] != "real_world_probe"
 
-    # Verify CUAD train-only spot-check CSV and strict human_reviewed tagging
-    cuad_csv = tmp_path / "cuad_spotcheck.csv"
-    generate_cuad_spotcheck(train_path=processed / "train.jsonl", out_path=cuad_csv, seed=42)
+    # Verify frozen CUAD spot-check CSV, CUAD exclusion from splits, and strict audited_in_sample tagging
+    cuad_csv = repo_root / "data" / "audit" / "cuad_spotcheck.csv"
     with cuad_csv.open(encoding="utf-8", newline="") as fh:
         cuad_reader = csv.DictReader(fh)
         assert cuad_reader.fieldnames == ["id", "label", "text", "my_verdict", "note"]
         cuad_sampled = list(cuad_reader)
     assert len(cuad_sampled) == 25
+    assert all(r["my_verdict"] == "wrong" for r in cuad_sampled)
     lbl_counts = Counter(r["label"] for r in cuad_sampled)
     assert lbl_counts["hidden_non_refundable_deposit"] == 15
     assert lbl_counts["auto_renewal_trap"] == 10
-    assert not ({r["id"] for r in cuad_sampled} & test_ids)
 
-    audited_ids: set[str] = set()
-    for fname in ("audit_sample.csv", "cuad_spotcheck.csv"):
-        with (repo_root / "data" / "audit" / fname).open(encoding="utf-8", newline="") as fh:
-            for rec in csv.DictReader(fh):
-                if (rec.get("my_verdict") or "").strip():
-                    audited_ids.add(rec["id"])
+    with (repo_root / "data" / "audit" / "audit_sample.csv").open(encoding="utf-8", newline="") as fh:
+        audit_sample_ids = {r["id"] for r in csv.DictReader(fh)}
 
     for split_name in ("train", "val", "test"):
         for ln in (processed / f"{split_name}.jsonl").read_text(encoding="utf-8").splitlines():
             raw = json.loads(ln)
+            assert raw["source"] != "cuad"
+            assert "human_reviewed" not in raw
             if raw["source"] == "custom_indian":
                 assert raw["authorship"] == "ai-drafted"
-            if raw["id"] in audited_ids:
-                assert raw.get("human_reviewed") is True
+            if raw["id"] in audit_sample_ids:
+                assert raw.get("audited_in_sample") is True
             else:
-                assert "human_reviewed" not in raw
+                assert "audited_in_sample" not in raw
 
 
 def test_data_report_schema_and_drop_accounting(repo_root: Path) -> None:
@@ -288,3 +284,4 @@ def test_data_report_schema_and_drop_accounting(repo_root: Path) -> None:
     assert isinstance(drops, dict)
     assert drops["opp115_tracking_cookie_only_dropped"] > 0
     assert drops["cuad_routine_renewal_dropped"] > 0
+    assert drops["cuad_excluded_after_audit"] == 128
