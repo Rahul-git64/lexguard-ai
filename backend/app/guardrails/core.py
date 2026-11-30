@@ -15,7 +15,11 @@ _INJECTION = re.compile(
 _LEGAL_CUES = re.compile(
     r"\b(agree(ment)?|terms?|clause|party|parties|shall|subscription|renew\w*|cancel\w*|refund\w*|deposit|"
     r"arbitrat\w*|dispute|liab\w*|consent|personal\s+data|privacy|tenant|landlord|lease|rent|fee|charge[sd]?|"
-    r"payment|debit|mandate|autopay|nach|inr|rs\.?|₹|policy|service|account|member(ship)?|forfeit\w*)\b",
+    r"payment|debit|mandate|autopay|nach|inr|rs\.?|₹|policy|service|account|member(ship)?|forfeit\w*|"
+    r"data|information|profile|share|sharing|sell|disclos\w*|third[\s-]?party|partners|advertis\w*|"
+    r"marketing|settings|preferences|opt[\s-]?in|opt[\s-]?out|customer|user|subscriber|notice|plan|"
+    r"instalments?|interest|penalt\w*|licens\w*|warrant\w*|indemn\w*|jurisdiction|governing|law|court|"
+    r"consumer)\b",
     re.I,
 )
 
