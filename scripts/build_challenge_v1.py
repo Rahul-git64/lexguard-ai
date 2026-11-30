@@ -1,5 +1,7 @@
 """Assemble, validate, leakage-audit, and write data/challenge/challenge_v1.jsonl + README.md."""
 
+# ruff: noqa: E501  (long lines are Markdown prose inside the README template string)
+
 from __future__ import annotations
 
 import json

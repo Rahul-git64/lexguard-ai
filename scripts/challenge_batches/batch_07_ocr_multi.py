@@ -429,7 +429,8 @@ def get_items() -> list[dict[str, Any]]:
             "Tenants pay a compulsory ₹30,000 painting forfeiture from their deposit, allow "
             "the broker portal to sell their PAN/salary leads to insurers, and waive Rent Courts "
             "in favour of the portal's legal officer.",
-            L(DS, FA, HD), "Three-way tenancy portal trap: painting cut (HD) + lead sale (DS) + officer arb (FA).",
+            L(DS, FA, HD), "Three-way tenancy portal trap: painting cut (HD) + lead sale (DS) "
+            "+ officer arb (FA).",
         ),
         make_mft(
             cat14, 3,
@@ -443,28 +444,32 @@ def get_items() -> list[dict[str, Any]]:
             "EV scooter leases auto-debit revised monthly tariffs with pre-debit SMS disabled, "
             "confiscate 100% of the ₹20,000 battery deposit on 9-month exit, and refer claims "
             "exclusively to an arbitrator named by the Lessor's Board.",
-            L(AR, FA, HD), "Three-way EV lease trap: silent escalation (AR) + deposit confiscation (HD) + Board arb (FA).",
+            L(AR, FA, HD), "Three-way EV lease trap: silent escalation (AR) + deposit "
+            "confiscation (HD) + Board arb (FA).",
         ),
         make_mft(
             cat14, 3,
             "Matrimonial VIP packs re-bill ₹5,999 quarterly unless cancelled by notarised post "
             "45 days ahead, sell biodata and income proofs to wedding-loan brokers, and mandate "
             "sole arbitration by the Company Secretary.",
-            L(AR, DS, FA), "Three-way matrimony trap: notarised 45d cancel (AR) + biodata sale (DS) + CS arb (FA).",
+            L(AR, DS, FA), "Three-way matrimony trap: notarised 45d cancel (AR) + biodata "
+            "sale (DS) + CS arb (FA).",
         ),
         make_mft(
             cat14, 3,
             "Coworking memberships silently roll over via saved card at +20% tariff, retain "
             "₹15,000 non-refundable desk deposit, license member directories to B2B cold-call "
             "brokers, and bar Consumer Commissions via Director-appointed arbitration.",
-            L(AR, DS, FA, HD), "Four-label trap across coworking renewal, deposit, directory sale, and arbitration.",
+            L(AR, DS, FA, HD), "Four-label trap across coworking renewal, deposit, directory "
+            "sale, and arbitration.",
         ),
         make_mft(
             cat14, 3,
             "Diagnostic health clubs auto-charge ₹2,999 annually without 24h alert, share "
             "cholesterol panels with pharma marketers as bundled consent, and force claims "
             "before the Lab Chain's Chief Counsel.",
-            L(AR, DS, FA), "Silent annual charge (AR) + bundled pharma sharing (DS) + Chief Counsel arb (FA).",
+            L(AR, DS, FA), "Silent annual charge (AR) + bundled pharma sharing (DS) + Chief "
+            "Counsel arb (FA).",
         ),
         make_mft(
             cat14, 3,

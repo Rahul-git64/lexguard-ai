@@ -268,7 +268,8 @@ def get_items() -> list[dict[str, Any]]:
         "Under no circumstances during or after your subscription tenure will our platform "
         "collect, warehouse, cross-reference, package, rent, auction, license, or commercially "
         "transfer your browsing history, address book, or payment metadata to external ad brokers.",
-        FAIR, "Long-scope 'Under no circumstances ... will' governs 'transfer ... to ad brokers' (28 tokens).",
+        FAIR, "Long-scope 'Under no circumstances ... will' governs "
+        "'transfer ... to ad brokers' (28 tokens).",
         "At any point during or after your subscription tenure, our platform may collect, "
         "warehouse, cross-reference, package, rent, auction, license, or commercially transfer "
         "your browsing history, address book, or payment metadata to external ad brokers.",
