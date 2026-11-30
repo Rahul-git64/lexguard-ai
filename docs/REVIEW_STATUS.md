@@ -61,8 +61,12 @@ Thresholds were tuned on val. All results are on the held-out test split (536 ro
 | Negation stress pass rate | 0.6667 (4/6) | ≥ 0.80 | No |
 | Length-proxy features present | false | false | Yes |
 | SHAP additivity error (max) | 5.29e-11 | ≤ 1e-9 | Yes |
-| Predict + SHAP mean / p95 (ms) | 31.395 / 34.986 | ≤ 20 / ≤ 20 | No |
-| Predict only mean / p95 (ms) | 2.013 / 3.485 | (no target) | — |
+| Predict + SHAP mean / p95 (ms) | 30.164 / 36.144 | ≤ 20 / ≤ 20 | No |
+| Predict only mean / p95 (ms) | 1.636 / 3.019 | (no target) | — |
+
+Track A was retrained (seed 42) so the saved featurizer matches the installed
+scikit-learn. Every test metric above came out exactly the same as before the retrain.
+Only latency changed, because it is re-measured on each run.
 
 **Summary:** the explanation machinery works: SHAP additivity is exact and predictions
 need no length shortcuts. Accuracy is well short of target, especially for data selling.
@@ -81,11 +85,11 @@ this failure, not tuning around it: the demo samples and thresholds were left un
 
 ## 6. What is still needed
 
-- **1b:** make `build_challenge_v1` pass. It currently stops on a length check for one
-  long-context item. Then freeze `data/challenge/` (human tag `testsets-frozen`). Also:
-  add `scripts/eval/testset_report.py` and `tests/test_testsets.py`; collect and
-  human-verify ≥ 80 real-world probe clauses from ≥ 20 public sources; get the human
-  sign-offs.
+- **1b:** the challenge suite now builds and passes its own structural and leakage
+  checks. It is committed at `5bc00f6`, ready for the human `testsets-frozen` tag. Still
+  needed: `scripts/eval/testset_report.py` and `tests/test_testsets.py`; ≥ 80
+  real-world probe clauses from ≥ 20 public sources, each verified by a human; and the
+  human sign-offs.
 - **2:** install the transformer export and run `ml_engine.ensemble` (val only). Run
   `eval_model`, `eval_challenge` and `eval_transformer`. Cut SHAP latency to ≤ 20 ms.
   Complete the manual SHAP review (10 TP / 10 FP / 10 FN).
