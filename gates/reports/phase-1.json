@@ -2,8 +2,8 @@
   "phase": "1",
   "name": "Dataset construction & leakage prevention",
   "verdict": "PASS_WITH_WARNINGS",
-  "timestamp": "2026-11-30T21:34:01+05:30",
-  "commit": "fbccb36",
+  "timestamp": "2026-11-30T22:37:04+05:30",
+  "commit": "d485623",
   "thresholds_sha": "00b04ef9d797b227975221aef396e14f17515ff51ba6584b21409a23425fea4b",
   "results": [
     {
@@ -31,7 +31,7 @@
       "desc": "Regenerate data report",
       "ok": true,
       "detail": "exit 0 (want 0)\n    \"cuad_span_length_out_of_bounds_dropped\": 8,\n    \"exact_duplicates_dropped_pre_split\": 263,\n    \"opp115_ambiguous_third_party_dropped\": 415,\n    \"opp115_conflicting_polarity_dropped\": 12,\n    \"opp115_segment_too_short\": 34,\n    \"opp115_tracking_cookie_only_dropped\": 305,\n    \"opp115_unannotated_other_trap_dropped\": 1,\n    \"princeton_empty_or_short_dropped\": 564,\n    \"princeton_out_of_context_snippet_dropped\": 24,\n    \"princeton_unannotated_other_trap_dropped\": 6\n  }\n}",
-      "seconds": 0.97
+      "seconds": 0.73
     },
     {
       "id": "files",
@@ -48,7 +48,7 @@
       "type": "metric",
       "desc": "Enough unified rows",
       "ok": true,
-      "detail": "total_rows = 5340  (need >= 4500)",
+      "detail": "total_rows = 5347  (need >= 4500)",
       "seconds": 0.0
     },
     {
@@ -84,7 +84,7 @@
       "type": "metric",
       "desc": "Train share is ~80%",
       "ok": true,
-      "detail": "split_ratio.train = 0.7998  (need between [0.78, 0.82])",
+      "detail": "split_ratio.train = 0.7995  (need between [0.78, 0.82])",
       "seconds": 0.0
     },
     {
@@ -93,7 +93,7 @@
       "type": "metric",
       "desc": "Enough hard negatives overall",
       "ok": true,
-      "detail": "hard_negatives.total = 284  (need >= 200)",
+      "detail": "hard_negatives.total = 329  (need >= 200)",
       "seconds": 0.0
     },
     {
@@ -102,7 +102,7 @@
       "type": "metric",
       "desc": "Hard negatives present in val",
       "ok": true,
-      "detail": "hard_negatives.val = 31  (need >= 14)",
+      "detail": "hard_negatives.val = 33  (need >= 14)",
       "seconds": 0.0
     },
     {
@@ -111,7 +111,7 @@
       "type": "metric",
       "desc": "Hard negatives present in test",
       "ok": true,
-      "detail": "hard_negatives.test = 29  (need >= 20)",
+      "detail": "hard_negatives.test = 36  (need >= 20)",
       "seconds": 0.0
     },
     {
@@ -129,7 +129,7 @@
       "type": "metric_each",
       "desc": "Each label has >= 20 test positives (tighter CIs)",
       "ok": false,
-      "detail": "each label_positives.test >= 20; failing: auto_renewal_trap=12, forced_arbitration=10, hidden_non_refundable_deposit=13",
+      "detail": "each label_positives.test >= 20; failing: auto_renewal_trap=11, forced_arbitration=10, hidden_non_refundable_deposit=10",
       "seconds": 0.0
     },
     {
@@ -139,7 +139,7 @@
       "desc": "Data pipeline tests pass",
       "ok": true,
       "detail": "passed 7/7 (need >= 4), failures 0, errors 0, skipped 0 (max 0)",
-      "seconds": 2.41
+      "seconds": 2.78
     },
     {
       "id": "label_audit",
