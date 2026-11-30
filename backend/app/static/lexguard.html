@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LexGuard AI — understand what you're signing</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1c1a;--muted:#6a6963;--line:#e3e1da;--accent:#3c3489;--accent-bg:#eeedfe;
+--bad:#a32d2d;--bad-bg:#fcebeb;--warn:#854f0b;--warn-bg:#faeeda;--ok:#27500a;--ok-bg:#eaf3de;
+--mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1d;--ink:#eeede8;--muted:#a3a29c;--line:#33322f;--accent:#afa9ec;--accent-bg:#26215c;
+--bad:#f09595;--bad-bg:#3a1616;--warn:#fac775;--warn-bg:#3a2a0c;--ok:#c0dd97;--ok-bg:#1d2a10}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans)}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px 72px}
+header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+h1{font-size:26px;font-weight:600;margin:0;letter-spacing:-.01em}h1 span{color:var(--accent)}
+.tag{font-size:13px;color:var(--muted)}h2{font-size:17px;font-weight:600;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{border-radius:999px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--muted)}button:focus-visible,textarea:focus-visible,.drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600;padding:10px 18px}
+@media (prefers-color-scheme:dark){.primary{color:#141413}}
+textarea{width:100%;min-height:180px;font:14px/1.6 var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:30px;text-align:center;color:var(--muted);cursor:pointer;background:var(--bg)}
+.drop.over{border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}.muted{color:var(--muted);font-size:13px}
+.hidden{display:none}
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.dial{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:700}
+.dial small{display:block;font-size:12px;font-weight:500;text-align:center;margin-top:-6px}
+.lv-proceed .dial{background:var(--ok-bg);color:var(--ok)}.lv-caution .dial{background:var(--warn-bg);color:var(--warn)}.lv-stop .dial{background:var(--bad-bg);color:var(--bad)}
+.lv-proceed .vt{color:var(--ok)}.lv-caution .vt{color:var(--warn)}.lv-stop .vt{color:var(--bad)}
+.vt{font-size:22px;font-weight:600;margin:0}
+ul.clean{margin:0;padding-left:20px}ul.clean li{margin:5px 0}
+.finding{border-top:1px solid var(--line);padding:14px 0}.finding:first-of-type{border-top:0;padding-top:4px}
+.ft{font-weight:600}.sev{font-size:12px;padding:2px 9px;border-radius:999px;margin-left:8px;background:var(--bad-bg);color:var(--bad)}
+.sev.m{background:var(--warn-bg);color:var(--warn)}
+.quote{font:13.5px/1.6 var(--mono);background:var(--bg);border-left:3px solid var(--line);padding:8px 12px;margin:8px 0;border-radius:0}
+.meta{font-size:12.5px;color:var(--muted)}.law{display:inline-block;font-size:12px;margin:4px 6px 0 0;padding:3px 10px;border-radius:999px;background:var(--accent-bg);color:var(--accent);text-decoration:none}
+.status{display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}.dot.on{background:#3b9a3b}
+.spinner{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 0.8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.spinner{animation:none}}
+details summary{cursor:pointer;color:var(--muted);font-size:13px}
+footer{font-size:12px;color:var(--muted);margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>LexGuard <span>AI</span></h1>
+  <div class="tag status"><span class="dot" id="llmdot"></span><span id="llmtxt">Checking local AI…</span> · runs on this laptop, nothing is uploaded</div>
+</header>
+
+<section class="card" aria-labelledby="h-in">
+  <h2 id="h-in">What are you about to sign?</h2>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" id="t-paste">Paste text</button>
+    <button role="tab" aria-selected="false" id="t-file">Upload PDF or photo</button>
+  </div>
+  <div id="p-paste">
+    <label for="txt" class="muted">Paste terms and conditions, a rental agreement, a loan or subscription document</label>
+    <textarea id="txt" placeholder="Paste the document here"></textarea>
+  </div>
+  <div id="p-file" class="hidden">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a PDF or photo">
+      <strong>Drop a PDF or photo here</strong><br><span class="muted">or click to choose · PDF, JPG, PNG</span>
+      <div id="fname" style="margin-top:8px"></div>
+    </div>
+    <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" class="hidden">
+  </div>
+  <div class="row">
+    <button class="primary" id="go">Explain it to me</button>
+    <label class="muted"><input type="checkbox" id="usellm" checked> Plain-English summary (local AI)</label>
+    <span class="muted status" id="status" role="status"></span>
+  </div>
+</section>
+
+<section id="out" aria-live="polite"></section>
+<footer>LexGuard AI gives information, not legal advice. Findings are quoted from your document so you can check them yourself.</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let fileData=null;
+function tab(which){const p=which==="paste";$("#t-paste").setAttribute("aria-selected",p);$("#t-file").setAttribute("aria-selected",!p);
+ $("#p-paste").classList.toggle("hidden",!p);$("#p-file").classList.toggle("hidden",p)}
+$("#t-paste").onclick=()=>tab("paste");$("#t-file").onclick=()=>tab("file");
+const drop=$("#drop"),fin=$("#file");
+drop.onclick=()=>fin.click();drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")fin.click()};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};drop.ondragleave=()=>drop.classList.remove("over");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");if(e.dataTransfer.files[0])readFile(e.dataTransfer.files[0])};
+fin.onchange=()=>{if(fin.files[0])readFile(fin.files[0])};
+function readFile(f){const r=new FileReader();r.onload=()=>{fileData={name:f.name,b64:r.result};$("#fname").innerHTML=`Selected: <b>${esc(f.name)}</b> (${Math.round(f.size/1024)} KB)`};r.readAsDataURL(f)}
+fetch("/api/v1/llm-status").then(r=>r.json()).then(d=>{$("#llmdot").classList.toggle("on",d.available);
+ $("#llmtxt").textContent=d.available?`Local AI ready (${d.model})`:"Local AI off: findings and score only"}).catch(()=>{$("#llmtxt").textContent="Server not reachable"});
+async function go(){
+ const usingFile=$("#p-paste").classList.contains("hidden");const body={use_llm:$("#usellm").checked};
+ if(usingFile){if(!fileData){$("#status").textContent="Choose a file first.";return}body.filename=fileData.name;body.file_b64=fileData.b64}
+ else{const t=$("#txt").value.trim();if(!t){$("#status").textContent="Paste some text first.";return}body.text=t}
+ $("#status").innerHTML=`<span class="spinner"></span> Reading${body.use_llm?" and writing a plain-English summary (can take up to a minute)":""}…`;$("#out").innerHTML="";$("#go").disabled=true;
+ try{const r=await fetch("/api/v1/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});render(await r.json())}
+ catch(e){$("#out").innerHTML=`<div class="card">Couldn't reach the local server. Is it running?</div>`}
+ finally{$("#status").textContent="";$("#go").disabled=false}}
+$("#go").onclick=go;
+function render(d){
+ if(d.status==="ERROR"){$("#out").innerHTML=`<div class="card" style="background:var(--warn-bg);color:var(--warn)">${esc(d.message)}</div>`;return}
+ if(d.status==="REFUSED"){$("#out").innerHTML=`<div class="card" style="background:var(--warn-bg);color:var(--warn)"><b>Not analysed.</b> ${esc(d.guardrail.reason)}</div>`;return}
+ const L=d.llm||{};let h="";
+ h+=`<section class="card lv-${d.level}"><div class="verdict"><div class="dial">${d.score}<small>risk / 100</small></div><div>
+  <p class="vt">${esc(d.verdict)}</p><p style="margin:4px 0 0">${d.findings.length?`We found <b>${d.findings.length}</b> thing${d.findings.length>1?"s":""} worth your attention in ${d.n_clauses} clauses.`:`Nothing concerning found in ${d.n_clauses} clauses.`}</p>
+  <p class="muted" style="margin:4px 0 0">${esc(d.source.source)}${d.source.pages>1?` · ${d.source.pages} pages`:""}${d.source.ocr?" · text read from image":""} · ${(d.total_ms/1000).toFixed(1)} s</p></div></div></section>`;
+ h+=`<section class="card"><h2>In plain English</h2>`;
+ if(L.available){h+=`${L.what_it_is?`<p style="margin:0 0 8px"><b>${esc(L.what_it_is)}</b></p>`:""}<p style="margin:0">${esc(L.summary)}</p>`;
+  if((L.key_points||[]).length)h+=`<h2 style="margin-top:16px">What you're agreeing to</h2><ul class="clean">${L.key_points.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>`}
+ else{h+=`<p class="muted" style="margin:0 0 8px">${esc(L.reason||"")} Here is what the findings mean:</p>`+
+  (d.agreeing_to_fallback.length?`<ul class="clean">${d.agreeing_to_fallback.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>`:`<p style="margin:0">No specific risks were detected.</p>`)}
+ h+=`</section>`;
+ if(d.findings.length){h+=`<section class="card"><h2>Watch out for</h2>`;
+  d.findings.forEach(f=>{const hi=f.weight>=15;h+=`<div class="finding"><span class="ft">${esc(f.title)}</span><span class="sev ${hi?"":"m"}">${hi?"high":"medium"}</span>
+   <p style="margin:6px 0 0">${esc(f.plain)}</p><div class="quote">“${esc(f.quote)}”</div>
+   <div class="meta">Found by: ${esc(f.source)}${f.probability!=null?` · confidence ${Math.round(f.probability*100)}%`:""}${(f.evidence||[]).length?` · key words: ${f.evidence.map(e=>esc(String(e).replace(/^NEG_/,"not ").replace(/_/g," "))).join(", ")}`:""}</div>
+   ${(f.laws||[]).map(l=>`<a class="law" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join("")}</div>`});h+=`</section>`}
+ if(d.questions.length)h+=`<section class="card"><h2>Ask before you sign</h2><ul class="clean">${d.questions.map(q=>`<li>${esc(q)}</li>`).join("")}</ul></section>`;
+ h+=`<section class="card"><details><summary>How was this decided?</summary><p class="muted">${esc(d.score_explained)} Findings come from a trained classifier (${esc(d.model)}), fixed rules for common one-sided terms, and${L.available?` the local AI (${esc(L.model)}), whose concerns are kept only when their quote is found word-for-word in your document${L.concerns_dropped_unverified?` (${L.concerns_dropped_unverified} unverifiable concern${L.concerns_dropped_unverified>1?"s were":" was"} discarded)`:""}`:" no AI summary this time"}. ${esc(d.disclaimer)}</p></details></section>`;
+ $("#out").innerHTML=h;$("#out").scrollIntoView({behavior:"smooth"})}
+</script>
+</body>
+</html>
