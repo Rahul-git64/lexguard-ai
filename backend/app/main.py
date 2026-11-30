@@ -75,6 +75,14 @@ def scan(req: ScanRequest) -> dict[str, object]:
     }
 
 
+@app.on_event("startup")
+def _warm_up() -> None:
+    """Load the model and SHAP explainer once at startup so the first request is fast."""
+    _predictor().predict_document(
+        ["The subscription renews automatically each month until cancelled."], include_shap=True
+    )
+
+
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
