@@ -10,6 +10,7 @@ import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from data_pipeline.indian_corpus import load_audited_ids
 from data_pipeline.schema import (
     LABELS,
     ClauseRow,
@@ -279,6 +280,11 @@ def build_and_export_splits(
     deduped_rows, dedup_stats = deduplicate_and_relabel(raw_rows, overrides)
     splits = stratified_group_split(deduped_rows, seed=seed)
 
+    audited_ids = load_audited_ids()
+    for split_name in ("train", "val", "test"):
+        for row in splits[split_name]:
+            row.human_reviewed = True if row.id in audited_ids else None
+
     processed_dir.mkdir(parents=True, exist_ok=True)
     file_hashes: dict[str, dict[str, object]] = {}
 
@@ -286,7 +292,7 @@ def build_and_export_splits(
         out_file = processed_dir / f"{split_name}.jsonl"
         with out_file.open("w", encoding="utf-8", newline="\n") as fh:
             for row in splits[split_name]:
-                fh.write(row.model_dump_json() + "\n")
+                fh.write(row.to_json_line() + "\n")
         digest = hashlib.sha256(out_file.read_bytes()).hexdigest()
         file_hashes[f"{split_name}.jsonl"] = {
             "rows": len(splits[split_name]),

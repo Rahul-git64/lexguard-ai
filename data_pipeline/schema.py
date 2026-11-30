@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import unicodedata
 from typing import Literal
@@ -74,7 +75,15 @@ class ClauseRow(BaseModel):
     mapping_confidence: ConfidenceType = "high"
     template_family: str | None = None
     authorship: str | None = None
+    human_reviewed: Literal[True] | None = None
     raw_source_id: str | None = None
+
+    def to_json_line(self) -> str:
+        """Serialize row to a single JSON line, emitting human_reviewed only when True."""
+        payload = self.model_dump()
+        if payload.get("human_reviewed") is None:
+            payload.pop("human_reviewed", None)
+        return json.dumps(payload, ensure_ascii=False)
 
     @model_validator(mode="after")
     def _validate_invariants(self) -> ClauseRow:
@@ -101,8 +110,8 @@ class ClauseRow(BaseModel):
             raise ValueError("is_negated_safe=True row must have all labels == 0")
 
         if self.source == "custom_indian":
-            if self.authorship != "ai-drafted, human-reviewed":
-                raise ValueError("custom_indian rows must set authorship='ai-drafted, human-reviewed'")
+            if self.authorship != "ai-drafted":
+                raise ValueError("custom_indian rows must set authorship='ai-drafted'")
             if not self.template_family:
                 raise ValueError("custom_indian rows must set a non-empty template_family")
 

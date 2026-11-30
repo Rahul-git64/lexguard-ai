@@ -701,7 +701,7 @@ def run_fetch_and_verify(raw_dir: Path = RAW_DIR) -> dict[str, object]:
     OUT_CANDIDATES.parent.mkdir(parents=True, exist_ok=True)
     with OUT_CANDIDATES.open("w", encoding="utf-8", newline="\n") as fh:
         for row in all_rows:
-            fh.write(row.model_dump_json() + "\n")
+            fh.write(row.to_json_line() + "\n")
 
     drop_payload = {
         "dropped_by_rule": dict(sorted(drops.items())),

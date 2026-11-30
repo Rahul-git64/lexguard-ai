@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 from collections import Counter
 from pathlib import Path
@@ -12,10 +13,26 @@ from data_pipeline.schema import ClauseRow, empty_labels, normalize_text, sha256
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = ROOT / "data" / "custom" / "indian_clauses.jsonl"
+AUDIT_DIR = ROOT / "data" / "audit"
 
 
-def build_indian_rows() -> list[ClauseRow]:
+def load_audited_ids(audit_dir: Path = AUDIT_DIR) -> set[str]:
+    """Return all row IDs present in audit CSV files under data/audit/."""
+    audited: set[str] = set()
+    for fname in ("audit_sample.csv", "cuad_spotcheck.csv"):
+        fpath = audit_dir / fname
+        if fpath.exists():
+            with fpath.open(encoding="utf-8", newline="") as fh:
+                for rec in csv.DictReader(fh):
+                    rid = (rec.get("id") or "").strip()
+                    if rid:
+                        audited.add(rid)
+    return audited
+
+
+def build_indian_rows(audited_ids: set[str] | None = None) -> list[ClauseRow]:
     """Construct validated ClauseRow instances for all authored Indian clauses."""
+    reviewed = audited_ids if audited_ids is not None else load_audited_ids()
     rows: list[ClauseRow] = []
     seen_ids: set[str] = set()
     seen_hashes: set[str] = set()
@@ -48,7 +65,8 @@ def build_indian_rows() -> list[ClauseRow]:
                 sha256=digest,
                 mapping_confidence="high",
                 template_family=family,
-                authorship="ai-drafted, human-reviewed",
+                authorship="ai-drafted",
+                human_reviewed=True if cid in reviewed else None,
                 raw_source_id=cid,
             )
         )
@@ -77,7 +95,8 @@ def build_indian_rows() -> list[ClauseRow]:
                 sha256=digest,
                 mapping_confidence="high",
                 template_family=family,
-                authorship="ai-drafted, human-reviewed",
+                authorship="ai-drafted",
+                human_reviewed=True if cid in reviewed else None,
                 raw_source_id=cid,
             )
         )
@@ -99,7 +118,7 @@ def write_indian_corpus(out_path: Path = DEFAULT_OUT) -> dict[str, object]:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("w", encoding="utf-8", newline="\n") as fh:
         for row in rows:
-            fh.write(row.model_dump_json() + "\n")
+            fh.write(row.to_json_line() + "\n")
 
     families = {r.template_family for r in rows}
     pos_counts = {

@@ -20,6 +20,7 @@ from data_pipeline.schema import (
     sha256_text,
 )
 from scripts.audit_sample import generate_audit_sample
+from scripts.cuad_spotcheck import generate_cuad_spotcheck
 from scripts.eval.data_report import compute_data_report
 
 
@@ -63,9 +64,12 @@ def test_schema_validates_and_enforces_invariants() -> None:
         is_hn=True,
         is_neg=True,
         family="fam_test_1",
-        authorship="ai-drafted, human-reviewed",
+        authorship="ai-drafted",
     )
     assert valid_ind.domain == "consumer"
+    assert '"human_reviewed"' not in valid_ind.to_json_line()
+    valid_ind.human_reviewed = True
+    assert '"human_reviewed": true' in valid_ind.to_json_line()
 
     valid_cuad = _make_row(
         "cuad_t1",
@@ -240,6 +244,34 @@ def test_audit_sample_and_probe_isolation(repo_root: Path, tmp_path: Path) -> No
     for split_name in ("train", "val", "test"):
         for ln in (processed / f"{split_name}.jsonl").read_text(encoding="utf-8").splitlines():
             assert json.loads(ln)["source"] != "real_world_probe"
+
+    # Verify CUAD train-only spot-check CSV and strict human_reviewed tagging
+    cuad_csv = tmp_path / "cuad_spotcheck.csv"
+    generate_cuad_spotcheck(train_path=processed / "train.jsonl", out_path=cuad_csv, seed=42)
+    with cuad_csv.open(encoding="utf-8", newline="") as fh:
+        cuad_reader = csv.DictReader(fh)
+        assert cuad_reader.fieldnames == ["id", "label", "text", "my_verdict", "note"]
+        cuad_sampled = list(cuad_reader)
+    assert len(cuad_sampled) == 25
+    lbl_counts = Counter(r["label"] for r in cuad_sampled)
+    assert lbl_counts["hidden_non_refundable_deposit"] == 15
+    assert lbl_counts["auto_renewal_trap"] == 10
+    assert not ({r["id"] for r in cuad_sampled} & test_ids)
+
+    audited_ids: set[str] = set()
+    for fname in ("audit_sample.csv", "cuad_spotcheck.csv"):
+        with (repo_root / "data" / "audit" / fname).open(encoding="utf-8", newline="") as fh:
+            audited_ids.update(r["id"] for r in csv.DictReader(fh))
+
+    for split_name in ("train", "val", "test"):
+        for ln in (processed / f"{split_name}.jsonl").read_text(encoding="utf-8").splitlines():
+            raw = json.loads(ln)
+            if raw["source"] == "custom_indian":
+                assert raw["authorship"] == "ai-drafted"
+            if raw["id"] in audited_ids:
+                assert raw.get("human_reviewed") is True
+            else:
+                assert "human_reviewed" not in raw
 
 
 def test_data_report_schema_and_drop_accounting(repo_root: Path) -> None:
