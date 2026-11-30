@@ -1,12 +1,60 @@
-# Demo spectrum: three contracts, fair to predatory
+# Demo spectrum: five contracts, fair to predatory
 
-Each PDF in `demo_docs/` was sent to the local server (`POST /api/v1/analyze`,
-`use_llm=false`, sending `filename` and base64 `file_b64`) on 2026-12-01. All three were
-digital PDFs with one page each, so no OCR was needed. Model: Track A (LightGBM + exact
-TreeSHAP, CPU). Nothing was changed to alter these scores.
+Each PDF was sent to the local server (`POST /api/v1/analyze`, `use_llm=false`, sending
+`filename` and base64 `file_b64`) on 2026-12-01, after the server was restarted with the
+safeguard check. All five were digital PDFs, so no OCR was needed. Model: Track A
+(LightGBM + exact TreeSHAP, CPU). Nothing was changed to alter these scores.
 
 The score is 100 × (1 − ∏(1 − weight/100)) over all findings. Model findings carry more
 weight the more confident the model is. Rule findings have fixed weights.
+
+## Current results (with safeguard check)
+
+| File | Pages | Score | Verdict | Findings | Finding titles | total_ms |
+|---|---|---|---|---|---|---|
+| 1_fair_streaming_terms.pdf | 1 | 4 | Looks okay | 1 | Auto-renewal trap (safeguards found) | 167.5 |
+| 2_moderate_gym_membership.pdf | 1 | 43 | Read carefully before you agree | 3 | Auto-renewal trap; Price can go up on renewal; Payments are final | 44.2 |
+| sample_chennai_lease.pdf | 2 | 48 | Read carefully before you agree | 3 | Deposit forfeiture; Forced arbitration; Payments are final | 48.1 |
+| roblox t&c.pdf | 57 | 78 | Think twice before signing | 9 | Auto-renewal trap; Data selling; Forced arbitration; You can't join group complaints; They can close your account; Payments are final; They get rights over your content; Their responsibility is limited; Using it means you agreed | 918.9 |
+| 3_predatory_bnpl_loan.pdf | 1 | 80 | Think twice before signing | 9 | Data selling; Auto-renewal trap; Forced arbitration; They can change the rules; They can close your account; You can't join group complaints; Payments are final; Penalties or extra charges; Using it means you agreed | 42.6 |
+
+The fair document's 167.5 ms was the first request after the restart. The other demo
+documents took 43–48 ms each.
+
+## Why each document scored that way
+
+- **Fair streaming terms (4).** The model still flags "You may pay through UPI AutoPay"
+  (probability 0.94). This time the safeguard check finds a 24-hour alert before
+  each debit and online cancellation elsewhere in the same document, and no
+  "no reminder / branch only" wording. So the finding drops to weight 4 and is labelled
+  "(safeguards found)".
+- **Moderate gym membership (43).** The model flags the e-NACH instalment sentence (weight
+  30). Two rules now also fire: "renew … at the then-current price" (Price can go up on
+  renewal) and "fees already paid … are not refundable" (Payments are final). This
+  matches what the contract actually contains.
+- **Chennai lease (48).** Both model findings fire on a page-heading line, "SPECIAL DEPOSIT
+  FORFEITURE & DISPUTE CLAUSES … Compulsory Arbitration 4". The text extractor merged it
+  with the start of clause 4. The real clause 4 (a compulsory one-month painting
+  deduction and 100% forfeiture) is quoted only by the "Payments are final" rule. Clause 5
+  (a sole arbitrator appointed by the landlord, with Rent Court and Consumer Commission
+  waived) is not quoted by any finding. The score band is reasonable, but the evidence
+  shown to the user is weak, and the arbitration clause deserves a stronger finding than
+  it gets.
+- **Roblox terms (78).** 57 pages, 692 clauses, scored in under a second.
+  - Correct findings: auto-renewing Developer Subscriptions, binding individual
+    arbitration with a class-action waiver, revoking Robux without refund, a perpetual
+    licence over uploaded content, and agreement by use.
+  - False positive: the model's "Data selling" (0.76) quotes a clause about selling a
+    creator asset on the Creator Store, not personal data.
+  - Weak quote: the "Their responsibility is limited" quote comes from the
+    table-of-contents text.
+  - PDF text extraction drops some words, such as the company name, so a few quotes read
+    with gaps.
+- **Predatory BNPL loan (80).** Unchanged from before. Three confident model findings
+  (data sale to lead buyers, silent e-NACH with branch-only cancellation, a
+  company-appointed arbitrator with no consumer-forum access) plus six rule findings.
+
+## Before safeguard check (first run, same day)
 
 | File | Score | Verdict | Findings | Finding titles | total_ms |
 |---|---|---|---|---|---|
@@ -14,36 +62,13 @@ weight the more confident the model is. Rule findings have fixed weights.
 | 2_moderate_gym_membership.pdf | 30 | Read carefully before you agree | 1 | Auto-renewal trap | 28.9 |
 | 3_predatory_bnpl_loan.pdf | 80 | Think twice before signing | 9 | Data selling; Auto-renewal trap; Forced arbitration; They can change the rules; They can close your account; You can't join group complaints; Payments are final; Penalties or extra charges; Using it means you agreed | 26.3 |
 
-Chennai lease and Roblox terms: not run, because no PDFs for them were found on this
-computer.
-
-## Why each document scored that way
-
-- **Fair streaming terms, score 29 (a false positive).** The only finding is the sentence
-  "You may pay through UPI AutoPay", flagged as an auto-renewal trap with probability 0.94.
-  The document splits into clauses before scoring, so this sentence is judged on its own.
-  The protections that make it fair are in the next sentences: a 24-hour SMS and email
-  before each debit, and two-tap cancellation. So a fair contract lands in the same band
-  as the gym contract.
-- **Moderate gym membership, score 30.** One finding: the e-NACH instalment sentence,
-  flagged as an auto-renewal trap with probability 1.0. The clause that actually renews
-  ("renew automatically for another year at the then-current price") was not flagged.
-  Nor were "fees already paid ... are not refundable" or "non-refundable once booked".
-  The score sits in the right band, but for the wrong reason.
-- **Predatory BNPL loan, score 80.** Three model findings plus six rule findings:
-  - Model, data selling (0.99): sharing contacts, location and purchases with lead buyers.
-  - Model, auto-renewal trap (0.89): e-NACH debits with no reminder and branch-only
-    cancellation.
-  - Model, forced arbitration (0.75): a company-appointed sole arbitrator, plus giving up
-    the right to go to a consumer forum or court.
-  - Rules: one-sided changes, account closure for any reason, class-action waiver,
-    non-refundable fees, a monthly fee even if the limit is unused, and agreement by use.
-  - These clearly separate it from the other two documents.
-
-**Takeaway:** the predatory document stands out clearly. The fair and moderate documents
-do not separate (29 vs 30), because the model treats any affirmative AutoPay or e-NACH
-mention as an auto-renewal trap, whatever protections sit in the neighbouring sentences.
-This is the same weakness the challenge suite measured: auto_renewal_trap F1 0.5864 and
-contrast-pair accuracy 0.3125 in `reports/eval_challenge.json`.
+**What changed and why:** the new safeguard check down-weights a model finding to 4 when
+the same document also contains the matching consumer protections and none of the
+damning wording. That fixed the fair document's false positive (29 → 4). The same
+restart also added rule coverage in `backend/app/lexguard.py`: a "Price can go up on
+renewal" rule, and "not refundable" now triggers "Payments are final". That rule change,
+not the safeguard check, is why the gym rose from 30 to 43. The BNPL loan was unaffected.
+The fair and moderate documents now separate clearly (4 vs 43), where before they did not
+(29 vs 30).
 
 *Informational only, not legal advice.*
