@@ -1,0 +1,226 @@
+{
+  "phase": "1b",
+  "name": "Hard test sets (challenge suite + real-world probe), frozen before modelling",
+  "verdict": "FAIL",
+  "timestamp": "2026-11-30T21:35:54+05:30",
+  "commit": "68c6f04",
+  "thresholds_sha": "00b04ef9d797b227975221aef396e14f17515ff51ba6584b21409a23425fea4b",
+  "results": [
+    {
+      "id": "thresholds_locked",
+      "level": "must",
+      "type": "lock",
+      "desc": "thresholds.yaml unchanged since the human lock",
+      "ok": true,
+      "detail": "matches lock",
+      "seconds": 0.0
+    },
+    {
+      "id": "prev",
+      "level": "must",
+      "type": "phase_passed",
+      "desc": "Phases 0-1 passed",
+      "ok": true,
+      "detail": "phases ['0', '1'] passed",
+      "seconds": 0.0
+    },
+    {
+      "id": "regen",
+      "level": "must",
+      "type": "command",
+      "desc": "Regenerate test-set report",
+      "ok": false,
+      "detail": "exit 2 (want 0)\nC:\\Users\\rahul\\AppData\\Local\\Programs\\Python\\Python313\\python.exe: can't open file 'C:\\\\Untrap-main\\\\scripts\\\\eval\\\\testset_report.py': [Errno 2] No such file or directory",
+      "seconds": 0.14
+    },
+    {
+      "id": "files",
+      "level": "must",
+      "type": "exists",
+      "desc": "Guide, challenge suite and probe set present",
+      "ok": false,
+      "detail": "missing: docs/ANNOTATION_GUIDE.md, data/challenge/challenge_v1.jsonl, data/challenge/README.md, data/probe/SOURCES.csv, data/audit/probe_audit.csv",
+      "seconds": 0.0
+    },
+    {
+      "id": "ch_n",
+      "level": "must",
+      "type": "metric",
+      "desc": "Challenge suite has >= 600 items",
+      "ok": false,
+      "detail": "FileNotFoundError: reports/testset_report.json does not exist (did the regenerate step run?)",
+      "seconds": 0.0
+    },
+    {
+      "id": "ch_cats",
+      "level": "must",
+      "type": "metric",
+      "desc": ">= 12 difficulty categories",
+      "ok": false,
+      "detail": "FileNotFoundError: reports/testset_report.json does not exist (did the regenerate step run?)",
+      "seconds": 0.0
+    },
+    {
+      "id": "ch_min_cat",
+      "level": "must",
+      "type": "metric",
+      "desc": "Every category has >= 40 items",
+      "ok": false,
+      "detail": "FileNotFoundError: reports/testset_report.json does not exist (did the regenerate step run?)",
+      "seconds": 0.0
+    },
+    {
+      "id": "ch_pairs",
+      "level": "must",
+      "type": "metric",
+      "desc": ">= 150 minimal contrast pairs (one edit flips the label)",
+      "ok": false,
+      "detail": "FileNotFoundError: reports/testset_report.json does not exist (did the regenerate step run?)",
+      "seconds": 0.0
+    },
+    {
+      "id": "ch_inv",
+      "level": "must",
+      "type": "metric",
+      "desc": ">= 60 invariance groups (paraphrase/noise, same label)",
+      "ok": false,
+      "detail": "FileNotFoundError: reports/testset_report.json does not exist (did the regenerate step run?)",
+      "seconds": 0.0
+    },
+    {
+      "id": "ch_labels",
+      "level": "must",
+      "type": "metric_each",
+      "desc": "Each label has >= 60 positives in the challenge suite",
+      "ok": false,
+      "detail": "FileNotFoundError: reports/testset_report.json does not exist (did the regenerate step run?)",
+      "seconds": 0.0
+    },
+    {
+      "id": "ch_negs",
+      "level": "must",
+      "type": "metric",
+      "desc": ">= 250 hard-negative items (scary but fair)",
+      "ok": false,
+      "detail": "FileNotFoundError: reports/testset_report.json does not exist (did the regenerate step run?)",
+      "seconds": 0.0
+    },
+    {
+      "id": "leak_exact",
+      "level": "must",
+      "type": "metric",
+      "desc": "No exact/near overlap with train or val",
+      "ok": false,
+      "detail": "FileNotFoundError: reports/testset_report.json does not exist (did the regenerate step run?)",
+      "seconds": 0.0
+    },
+    {
+      "id": "leak_sim",
+      "level": "must",
+      "type": "metric",
+      "desc": "No item with TF-IDF cosine >= 0.90 to any train/val row",
+      "ok": false,
+      "detail": "FileNotFoundError: reports/testset_report.json does not exist (did the regenerate step run?)",
+      "seconds": 0.0
+    },
+    {
+      "id": "leak_family",
+      "level": "must",
+      "type": "metric",
+      "desc": "No Phase 1 template_family reused",
+      "ok": false,
+      "detail": "FileNotFoundError: reports/testset_report.json does not exist (did the regenerate step run?)",
+      "seconds": 0.0
+    },
+    {
+      "id": "pr_n",
+      "level": "must",
+      "type": "metric",
+      "desc": "Real-world probe has >= 80 clauses",
+      "ok": false,
+      "detail": "FileNotFoundError: reports/testset_report.json does not exist (did the regenerate step run?)",
+      "seconds": 0.0
+    },
+    {
+      "id": "pr_n_good",
+      "level": "should",
+      "type": "metric",
+      "desc": "Real-world probe has >= 150 clauses",
+      "ok": false,
+      "detail": "FileNotFoundError: reports/testset_report.json does not exist (did the regenerate step run?)",
+      "seconds": 0.0
+    },
+    {
+      "id": "pr_src",
+      "level": "must",
+      "type": "metric",
+      "desc": "Probe drawn from >= 20 distinct public sources",
+      "ok": false,
+      "detail": "FileNotFoundError: reports/testset_report.json does not exist (did the regenerate step run?)",
+      "seconds": 0.0
+    },
+    {
+      "id": "pr_verified",
+      "level": "must",
+      "type": "metric",
+      "desc": "Every probe label verified by a human",
+      "ok": false,
+      "detail": "FileNotFoundError: reports/testset_report.json does not exist (did the regenerate step run?)",
+      "seconds": 0.0
+    },
+    {
+      "id": "pr_pos",
+      "level": "should",
+      "type": "metric_each",
+      "desc": "Probe has >= 5 real positives per label",
+      "ok": false,
+      "detail": "FileNotFoundError: reports/testset_report.json does not exist (did the regenerate step run?)",
+      "seconds": 0.0
+    },
+    {
+      "id": "pr_kappa",
+      "level": "should",
+      "type": "metric",
+      "desc": "Second annotator agreement (Cohen's kappa) >= 0.70",
+      "ok": false,
+      "detail": "FileNotFoundError: reports/testset_report.json does not exist (did the regenerate step run?)",
+      "seconds": 0.0
+    },
+    {
+      "id": "tests",
+      "level": "must",
+      "type": "pytest",
+      "desc": "Test-set integrity tests",
+      "ok": false,
+      "detail": "passed 0/0 (need >= 5), failures 0, errors 0, skipped 0 (max 0)\nno tests ran in 0.00s\nERROR: file or directory not found: tests/test_testsets.py",
+      "seconds": 5.38
+    },
+    {
+      "id": "probe_labels",
+      "level": "must",
+      "type": "manual",
+      "desc": "I verified the label of every probe clause in data/audit/probe_audit.csv",
+      "ok": false,
+      "detail": "not signed off (needs ok: true, by, date, evidence) in gates\\signoffs\\phase-1b.yaml",
+      "seconds": 0.0
+    },
+    {
+      "id": "challenge_review",
+      "level": "must",
+      "type": "manual",
+      "desc": "I read >= 5 items from every challenge category; they are hard and correctly labelled",
+      "ok": false,
+      "detail": "not signed off (needs ok: true, by, date, evidence) in gates\\signoffs\\phase-1b.yaml",
+      "seconds": 0.0
+    },
+    {
+      "id": "second_annotator",
+      "level": "should",
+      "type": "manual",
+      "desc": "A second person labelled >= 50 probe clauses blind; kappa recorded",
+      "ok": false,
+      "detail": "not signed off (needs ok: true, by, date, evidence) in gates\\signoffs\\phase-1b.yaml",
+      "seconds": 0.0
+    }
+  ]
+}

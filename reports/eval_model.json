@@ -1,0 +1,126 @@
+{
+  "split_evaluated": "test",
+  "thresholds_tuned_on": "val",
+  "n_test": 536,
+  "per_label": {
+    "auto_renewal_trap": {
+      "threshold": 0.87,
+      "precision": 0.7,
+      "recall": 0.6364,
+      "f1": 0.6667,
+      "pr_auc": 0.8132,
+      "support": 11
+    },
+    "data_selling": {
+      "threshold": 0.49,
+      "precision": 0.6316,
+      "recall": 0.5217,
+      "f1": 0.5714,
+      "pr_auc": 0.6246,
+      "support": 23
+    },
+    "forced_arbitration": {
+      "threshold": 0.46,
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.8889,
+      "pr_auc": 0.82,
+      "support": 10
+    },
+    "hidden_non_refundable_deposit": {
+      "threshold": 0.73,
+      "precision": 0.75,
+      "recall": 0.6,
+      "f1": 0.6667,
+      "pr_auc": 0.7539,
+      "support": 10
+    }
+  },
+  "per_label_f1": {
+    "auto_renewal_trap": 0.6667,
+    "data_selling": 0.5714,
+    "forced_arbitration": 0.8889,
+    "hidden_non_refundable_deposit": 0.6667
+  },
+  "macro": {
+    "precision": 0.7704,
+    "recall": 0.6395,
+    "f1": 0.6984,
+    "pr_auc": 0.7529
+  },
+  "micro_f1": 0.6667,
+  "bootstrap": {
+    "n_resamples": 1000,
+    "macro_f1_ci95": [
+      0.5625,
+      0.791
+    ]
+  },
+  "hard_negative_fpr": {
+    "val": 0.0303,
+    "val_n": 33,
+    "test": 0.1111,
+    "test_n": 36
+  },
+  "negated_safe_fpr": {
+    "val": 0.037,
+    "val_n": 27,
+    "test": 0.037,
+    "test_n": 27
+  },
+  "feature_audit": {
+    "n_features": 6022,
+    "length_features_present": false
+  },
+  "negation_stress": {
+    "passed": 4,
+    "total": 6,
+    "pass_rate": 0.6667,
+    "details": [
+      {
+        "id": "neg_stress_01_stacked_data_safe",
+        "expected": [],
+        "predicted": [],
+        "passed": true
+      },
+      {
+        "id": "neg_stress_02_autopay_safe",
+        "expected": [],
+        "predicted": [],
+        "passed": true
+      },
+      {
+        "id": "neg_stress_03_arbitration_safe",
+        "expected": [],
+        "predicted": [],
+        "passed": true
+      },
+      {
+        "id": "neg_stress_04_deposit_safe",
+        "expected": [],
+        "predicted": [
+          "hidden_non_refundable_deposit"
+        ],
+        "passed": false
+      },
+      {
+        "id": "neg_stress_05_exception_flip_trap",
+        "expected": [
+          "data_selling"
+        ],
+        "predicted": [
+          "data_selling"
+        ],
+        "passed": true
+      },
+      {
+        "id": "neg_stress_06_long_7verb_window_limit",
+        "expected": [],
+        "predicted": [
+          "data_selling"
+        ],
+        "passed": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "n_checked": 536,
+  "labels_checked": [
+    "auto_renewal_trap",
+    "data_selling",
+    "forced_arbitration",
+    "hidden_non_refundable_deposit"
+  ],
+  "max_additivity_error": 5.2874149503168155e-11,
+  "per_label_max_additivity_error": {
+    "auto_renewal_trap": 4.1879388845700305e-11,
+    "data_selling": 5.2874149503168155e-11,
+    "forced_arbitration": 4.440892098500626e-15,
+    "hidden_non_refundable_deposit": 3.774758283725532e-15
+  }
+}
