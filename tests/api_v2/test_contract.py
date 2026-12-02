@@ -102,12 +102,12 @@ def test_analyze_unreadable_file(client, check) -> None:
     assert r.json()["reason"] == "unreadable"
 
 
-def test_guidance_stub(client, check) -> None:
+def test_guidance_is_real(client, check) -> None:
     r = client.post("/api/v2/findings/guidance", json={"finding": _finding(), "signed": "unsure"})
     check("/api/v2/findings/guidance", "post", r)
     body = r.json()
-    assert body["stub"] is True and body["finding_id"] == "f_test"
-    assert "SAMPLE" in json.dumps(body)
+    assert body["stub"] is False and body["finding_id"] == "f_test"
+    assert "SAMPLE" not in json.dumps(body)
 
 
 def test_cases_search_stub(client, check) -> None:

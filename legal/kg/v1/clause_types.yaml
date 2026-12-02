@@ -1,0 +1,239 @@
+# Clause types and plain-English guidance templates (hand-maintained; reviewed by a human before use).
+# Rule: no legal fact inside a template unless it is a [NODE-ID] reference to a node in this graph.
+# The loader fails if a referenced id does not exist. Law links (MAY_ENGAGE) live in edges.yaml.
+kg_version: 1.0.0
+general_templates:
+  note: General consumer steps. Clause-specific guidance for this kind of term is not written yet.
+  steps:
+    - Read the clause again and write down, in your own words, what it lets the business do.
+    - Ask the business in writing what the clause means for you, and keep the reply.
+    - Raise a complaint with the business's grievance officer if the clause has already hurt you.
+  before_signing:
+    - Ask the business to explain or remove the clause before you agree.
+    - Save a copy of the terms exactly as they are today.
+  if_signed:
+    immediate_steps:
+      - Save a copy of the terms you agreed to, with the date.
+      - Write to the business's grievance officer describing the problem and what you want.
+    evidence_to_keep:
+      - The terms and any later versions you were shown.
+      - Receipts, bank or card statements, and screenshots.
+      - Emails, chats and call records with the business.
+  negotiation_tips:
+    - Ask for the specific change you want in writing, not a general promise.
+nodes:
+  - type: ClauseType
+    id: auto_renewal_trap
+    name: Subscription renews and charges you automatically
+    description: You are charged again automatically, and stopping it may be harder than signing up was.
+    detectors: [{kind: model_label, ref: auto_renewal_trap}]
+    severity_default: high
+    doc_types: [consumer_online]
+    search_terms: [auto renewal, automatic renewal, subscription, recurring payment, auto debit, free trial, cancel subscription]
+    steps:
+      - Check your bank, card or UPI app for the recurring payment and note each date and amount.
+      - Cancel the subscription in the app or account settings, and take a screenshot of the confirmation.
+      - Also cancel the payment mandate or autopay from your bank or UPI app.
+      - Ask the business in writing to refund charges you did not knowingly agree to.
+    before_signing:
+      - Find out how and when you will be charged, and how much.
+      - Find the cancel option before you pay, and check that it is as easy as signing up.
+      - Look for boxes that are ticked for you before you pay; consent must come from your own action [ECOM-2020-R4-9].
+    if_signed:
+      immediate_steps:
+        - Turn off auto-renewal and cancel the payment mandate now, before the next charge.
+        - Write to the grievance officer asking for a refund of any charge you did not agree to.
+      evidence_to_keep:
+        - Screenshots of the sign-up and cancel screens.
+        - Every renewal reminder you received, or note that none came.
+        - Bank, card or UPI statements showing each charge.
+      can_be_avoided: Consent recorded through a pre-ticked box is not valid consent under the e-commerce rules [ECOM-2020-R4-9]. Whether a charge can be reversed depends on the facts.
+      can_be_avoided_provision_ids: [ECOM-2020-R4-9]
+    negotiation_tips:
+      - Ask for a reminder before every renewal charge and a one-step cancel option.
+      - Ask that a free trial ends on its own unless you choose a paid plan.
+    template_reviewed_by: PENDING
+  - type: ClauseType
+    id: price_increase_on_renewal
+    name: Price can go up on renewal
+    description: When the plan renews you may be charged a new, higher price instead of what you agreed to today.
+    detectors: [{kind: rule, ref: price_increase}]
+    severity_default: medium
+    doc_types: [consumer_online]
+    search_terms: [renewal price, price increase, revised tariff, then-current price]
+    steps:
+      - Compare the price you agreed to with the price charged at renewal.
+      - Check whether you were told about the new price before the charge.
+      - Ask the business in writing to honour the old price or refund the difference.
+    before_signing:
+      - Ask whether the price is fixed for later renewals, and how much notice you get before it changes.
+    if_signed:
+      immediate_steps:
+        - Turn off auto-renewal until you know the new price.
+        - Ask for written notice of any price change before the next renewal.
+      evidence_to_keep:
+        - The price shown when you signed up.
+        - Any message announcing the new price, and the charge itself.
+      can_be_avoided: A Consumer Commission can look at whether a charge is unreasonable and declare unfair contract terms void [CPA-2019-S2-46-vi] [CPA-2019-S49-2]. The outcome depends on the facts.
+      can_be_avoided_provision_ids: [CPA-2019-S2-46-vi, CPA-2019-S49-2]
+    negotiation_tips:
+      - Ask for the current price to be locked for a set period.
+      - Ask for at least a few weeks' notice before any price change, with the option to leave free of charge.
+    template_reviewed_by: PENDING
+  - type: ClauseType
+    id: data_selling
+    name: Your data may be shared or sold
+    description: Your personal information may be passed to other companies, for example for advertising.
+    detectors: [{kind: model_label, ref: data_selling}]
+    severity_default: high
+    doc_types: [consumer_online]
+    search_terms: [personal data, share data, third parties, marketing partners, data broker, consent]
+    steps:
+      - Check the privacy settings in the app and turn off sharing and marketing where you can.
+      - Ask the business in writing which companies receive your data and for what purpose.
+      - Ask the business to stop sharing your data and to delete what it does not need.
+    before_signing:
+      - Find out exactly who receives your data and whether you can say no and still use the service.
+    if_signed:
+      immediate_steps:
+        - Withdraw any marketing or sharing permission in the app settings.
+        - Write to the business asking it to stop sharing your data.
+      evidence_to_keep:
+        - The privacy policy and terms as they were when you agreed.
+        - Any marketing calls or messages you received after signing up.
+    negotiation_tips:
+      - Ask to use the service without agreeing to marketing or data sharing.
+    template_reviewed_by: PENDING
+  - type: ClauseType
+    id: forced_arbitration
+    name: Disputes may be forced into private arbitration
+    description: You may be pushed into a private dispute process instead of a consumer court.
+    detectors: [{kind: model_label, ref: forced_arbitration}]
+    severity_default: high
+    doc_types: [consumer_online]
+    search_terms: [arbitration, arbitrator, dispute resolution, consumer commission, waive]
+    steps:
+      - Keep every record of the dispute, as you would for any complaint.
+      - Write to the grievance officer first and give the business a chance to fix the problem.
+      - The Act gives consumers the right to file a complaint with a Consumer Commission [CPA-2019-S35-1-a]; get advice on how the arbitration clause affects that in your case.
+    before_signing:
+      - Ask whether you can still go to a Consumer Commission if there is a dispute.
+    if_signed:
+      immediate_steps:
+        - Do not agree to start arbitration before you understand your options.
+        - Write down when the problem started, because complaint time limits run from then [DL-COMPLAINT-2Y].
+      evidence_to_keep:
+        - The terms containing the arbitration clause.
+        - All letters about the dispute.
+      can_be_avoided: The Consumer Protection Act adds to other laws rather than replacing them [CPA-2019-S100]. How an arbitration clause affects a consumer complaint is a question for the Commission or a lawyer.
+      can_be_avoided_provision_ids: [CPA-2019-S100]
+    negotiation_tips:
+      - Ask that arbitration be optional and that consumer complaints stay possible.
+    template_reviewed_by: PENDING
+  - type: ClauseType
+    id: one_sided_arbitrator
+    name: The other side picks the judge
+    description: Disputes go to an arbitrator chosen by the company, not by both sides.
+    detectors: [{kind: rule, ref: one_sided_arbitrator}]
+    severity_default: high
+    doc_types: [consumer_online]
+    search_terms: [sole arbitrator, appointed by the company, arbitrator nominated, unilateral appointment]
+    steps:
+      - Keep every record of the dispute.
+      - Do not accept an arbitrator chosen only by the business without getting advice.
+      - The Act gives consumers the right to file a complaint with a Consumer Commission [CPA-2019-S35-1-a].
+    before_signing:
+      - Ask that any arbitrator be chosen jointly, or that the clause be removed.
+    if_signed:
+      immediate_steps:
+        - Reply in writing that you do not agree to an arbitrator chosen only by the business.
+        - Note when the problem started, because complaint time limits run from then [DL-COMPLAINT-2Y].
+      evidence_to_keep:
+        - The clause naming who appoints the arbitrator.
+        - Any notice of arbitration you receive.
+      can_be_avoided: The Consumer Protection Act adds to other laws [CPA-2019-S100]. The rules on who may act as an arbitrator are in a law we have not collected yet.
+      can_be_avoided_provision_ids: [CPA-2019-S100]
+    negotiation_tips:
+      - Ask for an arbitrator appointed by both sides or by an independent institution.
+    template_reviewed_by: PENDING
+  - type: ClauseType
+    id: class_action_waiver
+    name: You can't join group complaints
+    description: You give up the right to join other users in a group case against the company.
+    detectors: [{kind: rule, ref: class_waiver}]
+    severity_default: medium
+    doc_types: [consumer_online]
+    search_terms: [class action, representative action, group complaint, numerous consumers]
+    steps:
+      - Find out whether other users have the same problem (forums, reviews, social media).
+      - The Act lets one or more consumers file for all consumers with the same interest, with the Commission's permission [CPA-2019-S35-1-c].
+    before_signing:
+      - Ask whether the clause stops you from joining other consumers in a complaint.
+    if_signed:
+      immediate_steps:
+        - Keep your own records so you can join or start a group complaint later.
+      evidence_to_keep:
+        - Your contract and payment records.
+        - Contact details of others affected, if they agree.
+      can_be_avoided: The Act provides for complaints by consumers with the same interest [CPA-2019-S35-1-c]. Whether the waiver can stop that is a question for the Commission.
+      can_be_avoided_provision_ids: [CPA-2019-S35-1-c]
+    negotiation_tips:
+      - Ask that the waiver be removed.
+    template_reviewed_by: PENDING
+  - type: ClauseType
+    id: unilateral_change
+    name: They can change the rules
+    description: The company can change these terms whenever it wants, and you may be bound by the new version.
+    detectors: [{kind: rule, ref: unilateral_change}]
+    severity_default: medium
+    doc_types: [consumer_online]
+    search_terms: [change these terms, modify, amend, sole discretion, without notice]
+    steps:
+      - Save the version of the terms you agreed to, with the date.
+      - When the terms change, compare the old and new versions and note what got worse for you.
+      - Write to the business if a change hurts you, and ask to leave without penalty.
+    before_signing:
+      - Ask how you will be told about changes and whether you can leave without penalty if you disagree.
+    if_signed:
+      immediate_steps:
+        - Save the current terms now, so you can show what you agreed to.
+      evidence_to_keep:
+        - Each version of the terms and the date you saw it.
+        - Any notice of changes you received.
+      can_be_avoided: A State or National Consumer Commission can declare unfair contract terms void [CPA-2019-S49-2] [CPA-2019-S59-2]. Whether a change is unfair depends on the facts [CPA-2019-S2-46].
+      can_be_avoided_provision_ids: [CPA-2019-S49-2, CPA-2019-S59-2, CPA-2019-S2-46]
+    negotiation_tips:
+      - Ask for advance notice of changes and the right to cancel with a refund if you disagree.
+    template_reviewed_by: PENDING
+  - type: ClauseType
+    id: no_refunds
+    name: Payments are final
+    description: Money you pay may not be refunded, and access or purchases can be taken away without compensation.
+    detectors: [{kind: rule, ref: no_refunds}]
+    severity_default: medium
+    doc_types: [consumer_online]
+    search_terms: [non-refundable, no refund, refund policy, payments are final]
+    steps:
+      - Ask the business for a refund in writing and say why (service not given, not as described, or cancelled).
+      - If the business accepted your refund, note the date and chase it [ECOM-2020-R4-10].
+      - Raise a complaint with the grievance officer if the refund is refused or delayed.
+    before_signing:
+      - Ask when you can get your money back, for example if the service is not delivered.
+    if_signed:
+      immediate_steps:
+        - Request the refund in writing and keep the reference number.
+      evidence_to_keep:
+        - The refund policy as it was when you paid.
+        - Payment proof and any message accepting or refusing the refund.
+      can_be_avoided: Not getting what you paid for can be a deficiency in service [CPA-2019-S2-11], and a Commission can order the price returned [REM-RETURN-PRICE]. It depends on the facts.
+      can_be_avoided_provision_ids: [CPA-2019-S2-11]
+    negotiation_tips:
+      - Ask for a refund window, or a refund for any part of the service not delivered.
+    template_reviewed_by: PENDING
+  - {type: ClauseType, id: account_termination, name: They can close your account, description: "Your account or access can be suspended or closed at the company's discretion.", detectors: [{kind: rule, ref: account_termination}], severity_default: medium, doc_types: [consumer_online], fallback: true, search_terms: [terminate account, suspend, sole discretion]}
+  - {type: ClauseType, id: virtual_currency_forfeiture, name: Virtual money is not refundable, description: "Money spent on in-app coins, credits or virtual items is usually not refundable.", detectors: [{kind: rule, ref: virtual_currency}], severity_default: medium, doc_types: [consumer_online], fallback: true, search_terms: [virtual currency, coins, credits, in-app purchase]}
+  - {type: ClauseType, id: content_licence_grab, name: They get rights over your content, description: "Things you upload or create can be used by the company, often for free and permanently.", detectors: [{kind: rule, ref: content_license}], severity_default: low, doc_types: [consumer_online], fallback: true, search_terms: [licence, perpetual, royalty-free, user content]}
+  - {type: ClauseType, id: liability_limitation, name: Their responsibility is limited, description: "If something goes wrong, the company limits how much it is responsible for.", detectors: [{kind: rule, ref: liability_limit}], severity_default: low, doc_types: [consumer_online], fallback: true, search_terms: [limitation of liability, not liable]}
+  - {type: ClauseType, id: agree_by_use, name: Using it means you agreed, description: "Simply using the service counts as accepting everything in the document.", detectors: [{kind: rule, ref: agree_by_using}], severity_default: low, doc_types: [consumer_online], fallback: true, search_terms: [by using, you agree]}
+  - {type: ClauseType, id: penalty_fee, name: Penalties or extra charges, description: "There are fees or penalties you may have to pay, for example for late payment or leaving early.", detectors: [{kind: rule, ref: penalty_fee}], severity_default: low, doc_types: [consumer_online], fallback: true, search_terms: [late fee, penalty, cancellation charge]}
+  - {type: ClauseType, id: hidden_non_refundable_deposit, name: Deposit can be kept, description: "Money paid upfront may be kept, in part or in full, regardless of actual loss.", detectors: [{kind: model_label, ref: hidden_non_refundable_deposit}, {kind: rule, ref: deposit_forfeit}], severity_default: high, doc_types: [consumer_online], fallback: true, search_terms: [security deposit, forfeit, non-refundable deposit]}
