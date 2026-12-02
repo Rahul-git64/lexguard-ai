@@ -14,8 +14,8 @@ Status: todo · in_progress · blocked · review · done
 | CC-7 | Claude Code | Drafter (`/draft`) — after dean confirms | Claude Opus 5.5 · Medium | CC-4, dean | todo | |
 | CC-8 | Claude Code | Evaluation: retrieval relevance, citation validity, chat red-team, drafts review sheet | Claude Sonnet 5.5 · Medium | CC-5, CC-6 | todo | |
 | AG-1 | Antigravity | Next.js app in `web/`: design system + all pages on stub data from the contract | Orchestrator (Neon) | contract | review | Built 8 routes, DESIGN_SYSTEM.md, OpenAPI 2.0.0-draft.2 client + fixtures, 16 screens; typecheck/lint/build pass |
-| AG-2 | Antigravity | Page polish: responsive, accessible, loading/streaming states, empty/error states | Gemini 4 Neon · Medium | AG-1 | todo | |
-| AG-3 | Antigravity | Wire pages to the real API as endpoints go live; remove sample badges only when `stub` is false | Gemini 4 Neon · Medium | AG-1, CC-2 | todo | |
+| AG-2 | Antigravity | Page polish: responsive, accessible, loading/streaming states, empty/error states | Gemini 4 Neon · Medium | AG-1 | review | Honest fixtures scrubbed; finding sticky section nav; two-step analyze; 422 refusals; E2E smoke suite + real-API screenshots |
+| AG-3 | Antigravity | Wire pages to the real API as endpoints go live; remove sample badges only when `stub` is false | Gemini 4 Neon · Medium | AG-1, CC-2 | review | Wired `/health`, `/config`, `/knowledge/clause-types` (16), `/analyze` (text/PDF/photo); response-driven `stub` badges verified live |
 | AG-4 | Antigravity | Deploy: Dockerfiles, web on Vercel, API on a free host; env config; staging URL | Gemini 4 Hydrogen · Medium | AG-3 | todo | |
 | AG-5 | Antigravity | Fixes from initial review; Playwright smoke tests | Gemini 4 Hydrogen · Low/Medium | AG-4 | todo | |
 
