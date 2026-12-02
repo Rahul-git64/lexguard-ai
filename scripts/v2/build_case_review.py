@@ -20,11 +20,13 @@ import json
 import re
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parent.parent.parent
 CASES = ROOT / "data" / "cases"
 OUT = ROOT / "docs" / "v2" / "CASE_REVIEW.csv"
-COLUMNS = ["case_id", "title", "date", "in_scope", "proposed_clause_types", "operative_quote", "penalty_quote",
-           "penalty_corrected", "approve", "notes", "reviewer_note"]
+COLUMNS = ["case_id", "title", "date", "in_scope", "proposed_clause_types", "proposed_dark_patterns",
+           "operative_quote", "penalty_quote", "penalty_corrected", "approve", "notes", "reviewer_note"]
 
 NO_PEN = ""  # no penalty in this order
 
@@ -122,6 +124,41 @@ REVIEW: dict[str, tuple[str, str, tuple[str, str], str, str]] = {
         "Rapido app prompts ('Higher the price, higher the chance of getting a ride') nudging riders to pay above the upfront fare. No existing clause type matches. The quote includes a page number ('30') as printed in the OCR text."),
 }
 
+# Dark patterns (ids from legal/kg/v1/dark_patterns.yaml). Only patterns the ORDER ITSELF finds or names as
+# its basis are proposed. Each has a verbatim evidence span (start, end) from the order; shown flattened in notes.
+Q = "“"  # opening curly quote, as printed in the orders
+DARK: dict[str, tuple[list[str], list[tuple[str, str]], str]] = {
+    "ccpa-2025-axelia-pharmeasy": (["basket_sneaking"], [(
+        "The automatic inclusion of this membership without any affirmative action", "fits the definition of Basket Sneaking")], ""),
+    "ccpa-2025-bookmyshow": (["basket_sneaking"], [("This amounts to", "Dark Patterns, 2023.")], ""),
+    "ccpa-2025-zepto": (["basket_sneaking", "drip_pricing"], [("Drip Pricing: Misleading consumers", "without consumer consent.")],
+                        "Interface Interference is mentioned in the DG report but the penalty cites only clauses (2) and (8), so it is not tagged."),
+    "ccpa-2025-firstcry": (["drip_pricing"], [(
+        "such conduct falls within the category of", "disclosed only at a later stage in the transaction flow.")], ""),
+    "ccpa-2026-mcafee": (["confirm_shaming", "interface_interference", "trick_question", "forced_action"], [(
+        "constituted multiple dark patterns prohibited under the Guidelines for Prevention and Regulation of Dark Patterns, 2023, including",
+        "and “Forced Action’,")], ""),
+    "ccpa-2026-dark-pattern-2026-07": (["trick_question", "interface_interference", "forced_action"], [(
+        "constituted multiple dark patterns prohibited under the Guidelines for Prevention and Regulation of Dark Patterns, 2023, including",
+        "and “Forced Action’,")], ""),
+    "ccpa-2026-physicswallah": (["basket_sneaking", "confirm_shaming", "forced_action"], [
+        ("The CCPA also finds that the pre-selected donation checkbox amounts to", "“Basket Sneaking”."),
+        ("and therefore falls within the prohibited category of", "“Confirm Shaming” under the Guidelines."),
+        ("Such practice impaired consumer autonomy and falls within the prohibited category of", "“Forced Action” under the Guidelines.")],
+        "Interface Interference appears only in the allegations, so it is not tagged."),
+    "ccpa-2026-ola-ani-technologies": (["confirm_shaming"], [(
+        "CCPA finds that the impugned interface constitutes a dark pattern", "specified in Clause 3 of Annexure 1 thereto")], ""),
+    "ccpa-2026-roppen-rapido": (["confirm_shaming", "interface_interference"], [(
+        "constitutes an additional and independent form of dark pattern, namely, Interface Interference,", "textual content of the prompts,")], ""),
+}
+NO_FINDING_NOTES = {
+    "ccpa-2024-indigo-interglobe": "The notice raised 'Confirm Shaming'; the order states no finding on it, so no dark pattern is tagged.",
+    "ccpa-2026-namma-yatri": "The order cites Confirm Shaming (clause 3) as the relevant definition but I found no sentence stating a finding, so none is tagged. Add it if you read it differently.",
+    "ccpa-2026-amazon-inflated-price": "Drip pricing is quoted from the Guidelines only; the allegation was not established, so none is tagged.",
+    "ccpa-2026-flipkart-inflated-price": "False Urgency and Drip pricing are quoted from the Guidelines only; the allegation was not established, so none is tagged.",
+}
+KNOWN_DARK = {n["id"] for n in yaml.safe_load((ROOT / "legal" / "kg" / "v1" / "dark_patterns.yaml").read_text(encoding="utf-8"))["nodes"]}
+
 
 def _rx(phrase: str) -> str:
     return r"\s+".join(re.escape(tok) for tok in phrase.split())
@@ -159,8 +196,24 @@ def build() -> list[dict[str, str]]:
             if not m:
                 raise SystemExit(f"{cid}: penalty quote not found: {pen!r}")
             pen_quote = text[m.start():m.end()]
+        pats, spans, extra_note = DARK.get(cid, ([], [], ""))
+        unknown = [x for x in pats if x not in KNOWN_DARK]
+        if unknown:
+            raise SystemExit(f"{cid}: unknown dark pattern id(s) {unknown}")
+        evidence = []
+        for a, b in spans:
+            ev = raw_span(text, a, b)
+            if ev is None:
+                raise SystemExit(f"{cid}: dark-pattern evidence not found: {a!r} ... {b!r}")
+            evidence.append(re.sub(r"\s+", " ", ev))
+        if evidence:
+            notes += " Dark-pattern evidence (verbatim from the order, line breaks shown as spaces): " + " | ".join(f"\"{e}\"" for e in evidence)
+        for extra in (extra_note, NO_FINDING_NOTES.get(cid, "")):
+            if extra:
+                notes += " " + extra
         rows.append({"case_id": cid, "title": info["title"], "date": info["date"], "in_scope": scope,
-                     "proposed_clause_types": types, "operative_quote": quote, "penalty_quote": pen_quote,
+                     "proposed_clause_types": types, "proposed_dark_patterns": ",".join(pats),
+                     "operative_quote": quote, "penalty_quote": pen_quote,
                      "penalty_corrected": "", "approve": "", "notes": notes, "reviewer_note": ""})
     return rows
 
