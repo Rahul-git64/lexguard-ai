@@ -1,51 +1,43 @@
 # STATUS — Claude Code
 
-## Current: CC-3b — case review sheet (2026-12-03) · status: review
+## CC-2 — API skeleton (done, merged)
+- All 10 `/api/v2` endpoints exist. Real: `/analyze`, `/health`, `/config`, `/knowledge/clause-types`.
+  Stubs (`"stub": true`, text starts `SAMPLE`): guidance, cases, chat, chat stream, draft.
+- Every response is validated against `api/openapi.yaml` in tests. See `docs/v2/API_RUN.md`.
+- Memory: 217.5 MB after start-up, 220.4 MB after one `/analyze` (`reports/v2_api_rss.json`, Windows;
+  re-measure in the Linux image in AG-4).
+- Open: the warm-up uses the deprecated `on_event`; `llm_mode: "api"` returns a failed summary until CC-6.
 
-- `docs/v2/CASE_REVIEW.csv`: one row for each of the 25 CCPA orders in `data/cases/`: `in_scope`,
-  `proposed_clause_types`, `operative_quote`, `penalty_quote`, `notes`, plus your empty columns
-  `penalty_corrected`, `approve` and `reviewer_note` (an extra column so a "no" can carry a reason).
-  UTF-8 with a BOM, so Excel opens it correctly.
-- Every quote is copied from the raw `text.txt`, OCR errors included. A test checks all 25 operative
-  quotes and all 13 penalty quotes are exact substrings.
-- `scripts/v2/build_case_review.py` builds the sheet (it will not overwrite once you have typed in it).
-  `scripts/v2/apply_case_review.py` applies your decisions: dry run by default, `--apply` to write.
-  `yes` → `verified` (`verified_by` "N. Rahul", `verification` checked_by_team, penalty =
-  `penalty_corrected` if filled, else the OCR quote). `no` → `withdrawn` + your note. Blank = untouched.
-  One bad row blocks all writes.
-- `data/cases/schema.json` gained `verification` and `withdrawn_reason`; withdrawn cases need no
-  outcome or clause type. `docs/v2/CASE_REVIEW_HOWTO.md` has the Excel steps.
+## CC-3 — real data collection (review)
+- 11 official instruments in `legal/sources/` (all `current_version: unknown`) and 25 CCPA orders in
+  `data/cases/` (26 requested; Flinto is an empty file on the portal). 23 of the 25 texts are OCR.
+- Tools in `scripts/v2/` (polite downloader, ingest, inventory); counts in `reports/v2_data_inventory.json`.
+- PDF originals are git-ignored (site terms unconfirmed); text, hashes and URLs are tracked.
+- Blocked or portal-only sources (indiacode, meity, rbi, e-Jagriti, courts) are in `HUMAN_DOWNLOADS.md`.
+- Grahak-Nyay not used: no licence, and no judgment corpus in its public repo.
 
-**Triage (counted from the CSV):** in_scope 10 yes, 9 partial, 6 no (misleading-ad or product-listing orders).
-- 3 rows propose a clause type, all `auto_renewal_trap`: PharmEasy, McAfee, Zepto (Zepto is a weak match).
-- 7 in-scope rows have no matching clause type: IndiGo, BookMyShow, PhysicsWallah, SpiceJet,
-  Namma Yatri, Ola, Rapido 2026. `approve=yes` is refused on them until a clause type exists.
-- File problems: the 2025 Rapido text ends at paragraph 54 with no directions or amount; Ola's amount
-  reads "710,00,000" in OCR beside "Rupees Ten Lakh only". Check both in the PDF.
+## CC-3b — case review sheet (review)
+- `docs/v2/CASE_REVIEW.csv`: 25 rows with in_scope, proposed tags, verbatim `operative_quote` and
+  `penalty_quote`, notes, and your empty columns (`penalty_corrected`, `approve`, `reviewer_note`).
+- `scripts/v2/apply_case_review.py`: dry run by default, `--apply` writes. yes → `verified`
+  ("N. Rahul", `checked_by_team`); no → `withdrawn` + your note; blank → untouched. Steps: `CASE_REVIEW_HOWTO.md`.
+- in_scope: 10 yes, 9 partial, 6 no. Check in the PDF: the 2025 Rapido text has no directions or amount;
+  Ola's amount reads "710,00,000" beside "Rupees Ten Lakh only".
 
-**Tests:** `pytest tests` → **134 passed**. ruff clean.
+## CC-3c — dark-pattern tags (review)
+- `legal/kg/v1/dark_patterns.yaml`: **13** specified dark patterns, counted from Annexure 1 of the
+  Guidelines text. Name, definition and illustrations are verbatim (Gazette page headers removed);
+  provenance has URL, date, sha256 and a verbatim quote; `verified: pending`.
+- KG schema: new `DarkPattern` node and `RELATED_TO` edge (`status`, `rationale` required). 4 proposed
+  links, all to `auto_renewal_trap`: subscription_trap, saas_billing, basket_sneaking, confirm_shaming.
+- Case schema: new `dark_patterns`; a case can be approved with at least one clause type OR one dark pattern.
+- Sheet: new `proposed_dark_patterns` column on 9 rows, each with a verbatim evidence quote in `notes`.
+  Only patterns the order itself finds are tagged. 2 in-scope rows still have no tag (IndiGo, Namma Yatri).
+- Tests: `pytest tests` → 163 passed; ruff clean.
 
-## Earlier tasks (details in git history)
-- **CC-2, API skeleton (done, merged).** All 10 `/api/v2` endpoints exist: `/analyze`, `/health`,
-  `/config`, `/knowledge/clause-types` are real; guidance, cases, chat, chat stream and draft are
-  stubs (`"stub": true`, text starts `SAMPLE`). Tests validate every response against
-  `api/openapi.yaml`. Memory: **217.5 MB** after start-up, **220.4 MB** after one `/analyze`
-  (`reports/v2_api_rss.json`, Windows; re-measure in the Linux image in AG-4).
-- **CC-3, real data collection (review).** From `reports/v2_data_inventory.json`: 11 official
-  instruments (`current_version` unknown), 25 CCPA orders stored of 26 requested (Flinto is an empty
-  file on the portal), 2 with `meta.json`, 23 drafts. PDF originals are git-ignored; text, hashes and
-  URLs are tracked. Blocked or portal-only sources are listed in `docs/v2/HUMAN_DOWNLOADS.md`.
-
-## Open problems
-- The FastAPI warm-up uses `on_event`, which is deprecated (a warning only).
-- `llm_mode: "api"` returns `summary.status: "failed"` until CC-6.
-- v1 model weaknesses in `docs/DEMO_SPECTRUM.md` still apply (e.g. Roblox "data selling").
-- Clause types and notes in the sheet are my proposals; originals exist only on this computer;
-  the terms of use of consumeraffairs.gov.in and ccpa.doca.gov.in are still unread.
-
-## What you must do
+## What the human must do
 1. Merge `v2/backend` into master.
-2. Review the sheet (`CASE_REVIEW_HOWTO.md`): dry run, then `--apply`.
-3. Decide how dark patterns without a contract clause (pre-ticked add-ons, tip nudges, confirm
-   shaming) are represented: new clause types in CC-4, or leave those cases as `partial`.
-4. Do the manual downloads in `HUMAN_DOWNLOADS.md`; read the two sites' terms of use.
+2. Review the sheet (`CASE_REVIEW_HOWTO.md`): dry run, then `--apply`. Confirm or reject the 4 proposed links.
+3. Decide the two untagged in-scope rows (IndiGo, Namma Yatri), or answer no for now.
+4. Do the manual downloads in `HUMAN_DOWNLOADS.md`; read the terms of use of consumeraffairs.gov.in
+   and ccpa.doca.gov.in so the originals can be committed.

@@ -8,7 +8,8 @@ Per row (column `approve`):
   yes   -> meta.json with status "verified", verified_by = reviewer, verification "checked_by_team".
            outcome_quote = the sheet's operative_quote (OCR text kept exactly as it is in text.txt).
            penalty = penalty_corrected if you filled it in, else the OCR penalty_quote.
-           Needs at least one proposed_clause_types id (a known id); otherwise the row is refused.
+           Needs at least one id in proposed_clause_types OR proposed_dark_patterns (known ids); otherwise
+           the row is refused.
   no    -> status "withdrawn", withdrawn_reason = your reviewer_note (or a default text).
   blank -> untouched.
 Anything else in `approve` is an error. Nothing is written if any row has an error.
@@ -24,6 +25,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import yaml
 from jsonschema import Draft202012Validator, FormatChecker
 
 from backend.app.api.v2.mapping import CLAUSE_TYPES
@@ -33,6 +35,8 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_PATH = ROOT / "docs" / "v2" / "CASE_REVIEW.csv"
 CASES_DIR = ROOT / "data" / "cases"
 KNOWN_TYPES = {cid for cid, _, _ in CLAUSE_TYPES} - {"other_concern"}
+DARK_YAML = ROOT / "legal" / "kg" / "v1" / "dark_patterns.yaml"
+KNOWN_DARK = {n["id"] for n in yaml.safe_load(DARK_YAML.read_text(encoding="utf-8"))["nodes"]}
 DEFAULT_NO_NOTE = "Rejected by the reviewer (no note given)."
 
 
@@ -79,12 +83,16 @@ def plan_row(row: dict[str, str], cases_dir: Path, reviewer: str, today: str) ->
     if not quote or len(quote) < 10:
         return "error", None, "operative_quote is empty or not found in text.txt; fix the sheet or answer no"
     types = [t.strip() for t in re.split(r"[;,]", row.get("proposed_clause_types", "")) if t.strip()]
-    if not types:
-        return "error", None, ("approve=yes needs at least one id in proposed_clause_types; none of the existing "
-                               "clause types fits this order. Answer no, or ask for a new clause type")
+    darks = [t.strip() for t in re.split(r"[;,]", row.get("proposed_dark_patterns", "")) if t.strip()]
+    if not types and not darks:
+        return "error", None, ("approve=yes needs at least one id in proposed_clause_types or proposed_dark_patterns; "
+                               "none fits this order. Answer no, or ask for a new tag")
     bad = [t for t in types if t not in KNOWN_TYPES]
     if bad:
         return "error", None, f"unknown clause type id(s): {bad}"
+    bad = [t for t in darks if t not in KNOWN_DARK]
+    if bad:
+        return "error", None, f"unknown dark pattern id(s): {bad}"
     penalty_q = verbatim(row.get("penalty_quote", ""), text) if row.get("penalty_quote", "").strip() else None
     if row.get("penalty_quote", "").strip() and penalty_q is None:
         return "error", None, "penalty_quote not found in text.txt"
@@ -98,6 +106,7 @@ def plan_row(row: dict[str, str], cases_dir: Path, reviewer: str, today: str) ->
         outcome=("The order directs the respondent to pay a penalty (see penalty and outcome_quote)." if penalty
                  else "The order issues directions or closes the matter without a penalty (see outcome_quote)."),
         outcome_quote=quote, penalty=penalty, statute_ids=base.get("statute_ids", []), clause_types=types,
+        **({"dark_patterns": darks} if darks else {}),
         status="verified", verified_by=reviewer, verified_on=today, verification="checked_by_team")
     return "verified", meta, "verified"
 
