@@ -1,28 +1,28 @@
-import {
-  Building2,
-  CalendarClock,
-  ExternalLink,
-  IndianRupee,
-} from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import type { GuidanceAction } from "@/lib/api/types";
 
-export function ActionCard({ action }: { action: GuidanceAction }) {
+export function ActionCard({
+  action,
+  animate = false,
+}: {
+  action: GuidanceAction;
+  animate?: boolean;
+}) {
   return (
     <Card>
-      <CardContent className="p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <CardContent className="p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div className="space-y-1">
-            <h3 className="text-base font-semibold text-ink">
+            <h3 className="font-serif text-base font-bold text-[var(--ink)]">
               {action.action}
             </h3>
-            <div className="flex items-center gap-1.5 text-sm font-medium text-accent">
-              <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{action.forum_name}</span>
-            </div>
+            <p className="text-sm font-medium text-[var(--ink-muted)]">
+              {action.forum_name}
+            </p>
             {action.how_to_file && (
-              <p className="text-xs text-ink-muted">
+              <p className="text-xs text-[var(--ink-faint)]">
                 How to file: {action.how_to_file}
               </p>
             )}
@@ -33,7 +33,7 @@ export function ActionCard({ action }: { action: GuidanceAction }) {
               href={action.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-fg hover:opacity-90 shrink-0"
+              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--pen)] underline underline-offset-4 hover:text-[var(--pen-hover)] shrink-0"
             >
               Open portal
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -41,58 +41,71 @@ export function ActionCard({ action }: { action: GuidanceAction }) {
           )}
         </div>
 
-        {(action.deadline || action.cost_note) && (
-          <div className="grid gap-2.5 rounded-lg bg-surface-muted/70 p-3.5 text-xs sm:grid-cols-2">
-            {action.deadline && (
-              <div className="flex items-start gap-2">
-                <CalendarClock
-                  className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+        {action.steps.length > 0 && (
+          <ul className="space-y-2.5">
+            {action.steps.map((step, idx) => (
+              <li
+                key={idx}
+                className="flex items-start gap-3 text-sm leading-relaxed text-[var(--ink)]"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 20 20"
                   aria-hidden="true"
-                />
-                <div className="space-y-1">
-                  <span className="font-semibold text-ink block">Deadline</span>
-                  <span className="text-ink-muted">{action.deadline}</span>
-                  {action.deadline_provision_id && (
-                    <div>
-                      <Badge
-                        variant="outline"
-                        className="mt-1 font-mono text-[10px]"
-                      >
-                        {action.deadline_provision_id}
-                      </Badge>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {action.cost_note && (
-              <div className="flex items-start gap-2">
-                <IndianRupee
-                  className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                  aria-hidden="true"
-                />
-                <div>
-                  <span className="font-semibold text-ink block">Fee / Cost</span>
-                  <span className="text-ink-muted">{action.cost_note}</span>
-                </div>
-              </div>
-            )}
-          </div>
+                  className="mt-0.5 shrink-0"
+                >
+                  <rect
+                    x="1.5"
+                    y="1.5"
+                    width="17"
+                    height="17"
+                    fill="none"
+                    stroke="var(--ink)"
+                    strokeWidth="1.5"
+                  />
+                  <path
+                    d="M5 10.5l3.5 3.5L15 6"
+                    fill="none"
+                    stroke="var(--pen)"
+                    strokeWidth="2.2"
+                    className={animate ? "animate-tick" : undefined}
+                    style={
+                      animate
+                        ? { animationDelay: `${(0.2 + idx * 0.25).toFixed(2)}s` }
+                        : undefined
+                    }
+                  />
+                </svg>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ul>
         )}
 
-        {action.steps.length > 0 && (
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
-              Steps
-            </p>
-            <ol className="space-y-1.5 pl-4 text-sm text-ink list-decimal">
-              {action.steps.map((step, idx) => (
-                <li key={idx} className="leading-relaxed">
-                  {step}
-                </li>
-              ))}
-            </ol>
+        {(action.deadline || action.cost_note) && (
+          <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-dashed border-[var(--rule)] pt-3 text-[13px] text-[var(--ink-faint)]">
+            {action.deadline && (
+              <span className="inline-flex flex-wrap items-center gap-1.5">
+                <strong className="font-medium text-[var(--ink-muted)]">
+                  Deadline:
+                </strong>
+                {action.deadline}
+                {action.deadline_provision_id && (
+                  <Badge variant="outline" className="font-mono text-[10px]">
+                    {action.deadline_provision_id}
+                  </Badge>
+                )}
+              </span>
+            )}
+            {action.cost_note && (
+              <span>
+                <strong className="font-medium text-[var(--ink-muted)]">
+                  Cost:
+                </strong>{" "}
+                {action.cost_note}
+              </span>
+            )}
           </div>
         )}
       </CardContent>

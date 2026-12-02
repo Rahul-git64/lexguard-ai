@@ -8,7 +8,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-border bg-surface text-ink shadow-xs",
+        "rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] shadow-[var(--paper-shadow)]",
         className
       )}
       {...props}
@@ -34,7 +34,10 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn("text-lg font-semibold leading-snug tracking-tight", className)}
+      className={cn(
+        "font-serif text-lg font-bold leading-snug tracking-tight text-[var(--ink)]",
+        className
+      )}
       {...props}
     />
   );
@@ -45,7 +48,10 @@ export function CardDescription({
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn("text-sm text-ink-muted leading-relaxed", className)} {...props} />
+    <p
+      className={cn("text-sm text-[var(--ink-muted)] leading-relaxed", className)}
+      {...props}
+    />
   );
 }
 

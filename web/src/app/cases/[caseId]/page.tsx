@@ -3,10 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { ArrowLeft, Calendar, ExternalLink, Gavel } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/input";
 import { SampleDataBadge } from "@/components/layout/SampleDataBadge";
 import { getCaseDetail } from "@/lib/api/client";
@@ -36,8 +36,8 @@ export default function CaseDetailPage() {
   if (detail === undefined) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-32 w-full rounded-xl" />
-        <Skeleton className="h-48 w-full rounded-xl" />
+        <Skeleton className="h-36 w-full" />
+        <Skeleton className="h-48 w-full" />
       </div>
     );
   }
@@ -46,10 +46,10 @@ export default function CaseDetailPage() {
     return (
       <Card className="mx-auto max-w-lg">
         <CardContent className="p-8 text-center space-y-4">
-          <h1 className="font-heading text-2xl font-bold text-ink">
+          <h1 className="font-serif text-2xl font-bold text-[var(--ink)]">
             Case not found
           </h1>
-          <p className="text-sm text-ink-muted">
+          <p className="text-sm text-[var(--ink-muted)]">
             We couldn&apos;t find a record for case ID &ldquo;{caseId}&rdquo;.
           </p>
           <Button asChild>
@@ -65,126 +65,113 @@ export default function CaseDetailPage() {
   const isSample = detail.title.startsWith("SAMPLE CASE");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-4xl">
       <div>
         <Link
           href={fromReport ? `/report/${fromReport}/cases` : "/"}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--pen)] underline underline-offset-4 hover:text-[var(--pen-hover)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {fromReport ? "Back to similar cases" : "Back to Home"}
         </Link>
       </div>
 
-      <Card>
-        <CardContent className="p-6 space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            {isSample && <SampleDataBadge />}
-            {detail.citation && (
-              <Badge variant="outline" className="font-mono text-xs">
-                {detail.citation}
-              </Badge>
-            )}
-            <Badge variant="default" className="font-mono text-xs">
-              {Math.round(detail.relevance * 100)}% relevance
+      {/* Main taped paper case sheet */}
+      <div className="paper-sheet relative border border-[var(--rule)] p-6 pt-8 sm:p-10 space-y-5">
+        <span
+          aria-hidden="true"
+          className="absolute left-8 -top-2.5 h-4 w-12 rounded-[2px] bg-[var(--tape)]"
+        />
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {isSample && <SampleDataBadge />}
+          {detail.citation && (
+            <Badge variant="outline" className="font-mono text-xs">
+              {detail.citation}
             </Badge>
-          </div>
-
-          <h1 className="font-heading text-2xl font-bold text-ink sm:text-3xl">
-            {detail.title}
-          </h1>
-
-          <div className="flex flex-wrap items-center gap-4 text-sm text-ink-muted">
-            <span className="inline-flex items-center gap-1.5 text-ink font-medium">
-              <Gavel className="h-4 w-4 text-accent" aria-hidden="true" />
-              {detail.forum}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Calendar className="h-4 w-4" aria-hidden="true" />
-              {formatDate(detail.date)}
-            </span>
-          </div>
-
-          {(detail.outcome || detail.penalty) && (
-            <div className="grid gap-3 rounded-xl bg-surface-muted/60 p-4 sm:grid-cols-2">
-              {detail.outcome && (
-                <div>
-                  <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted block">
-                    Outcome
-                  </span>
-                  <p className="mt-1 text-sm text-ink">{detail.outcome}</p>
-                </div>
-              )}
-              {detail.penalty && (
-                <div>
-                  <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted block">
-                    Order / Penalty
-                  </span>
-                  <p className="mt-1 text-sm text-ink">{detail.penalty}</p>
-                </div>
-              )}
-            </div>
           )}
+          <span className="text-xs font-medium text-[var(--ink-faint)]">
+            {Math.round(detail.relevance * 100)}% relevance
+          </span>
+        </div>
 
-          {detail.source_url && (
-            <div>
-              <a
-                href={detail.source_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
-              >
-                View official order / judgment source
-                <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              </a>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+        <h1 className="font-serif text-2xl font-bold text-[var(--ink)] sm:text-3xl leading-snug">
+          {detail.title}
+        </h1>
 
-      {detail.summary && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="font-heading text-lg">Case Summary</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="max-w-prose text-sm sm:text-base text-ink leading-relaxed">
+        <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--ink-muted)]">
+          <span className="font-medium text-[var(--ink)]">{detail.forum}</span>
+          <span>·</span>
+          <span>{formatDate(detail.date)}</span>
+        </div>
+
+        {(detail.outcome || detail.penalty) && (
+          <div className="grid gap-4 border border-[var(--rule)] bg-[var(--paper-warm)] p-4 sm:grid-cols-2">
+            {detail.outcome && (
+              <div>
+                <span className="label-caps block">OUTCOME</span>
+                <p className="mt-1 text-sm text-[var(--ink)] leading-relaxed">
+                  {detail.outcome}
+                </p>
+              </div>
+            )}
+            {detail.penalty && (
+              <div>
+                <span className="label-caps block">ORDER / PENALTY</span>
+                <p className="mt-1 text-sm text-[var(--ink)] leading-relaxed">
+                  {detail.penalty}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {detail.summary && (
+          <div className="space-y-1.5 border-t border-dashed border-[var(--rule)] pt-4">
+            <span className="label-caps block">CASE SUMMARY</span>
+            <p className="max-w-prose text-sm sm:text-base text-[var(--ink)] leading-relaxed">
               {detail.summary}
             </p>
-          </CardContent>
-        </Card>
-      )}
+          </div>
+        )}
 
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="font-heading text-lg">
-            Key Verbatim Passages
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
+        <div className="space-y-3 border-t border-dashed border-[var(--rule)] pt-4">
+          <span className="label-caps block">KEY VERBATIM PASSAGES</span>
           {(detail.key_passages && detail.key_passages.length > 0
             ? detail.key_passages
             : [detail.matched_passage]
           ).map((passage, i) => (
             <blockquote
               key={i}
-              className="rounded-lg border-l-3 border-accent bg-surface-muted/60 px-4 py-3 text-sm text-ink leading-relaxed"
+              className="border-y border-dashed border-[var(--rule)] bg-[var(--paper-warm)] px-4 py-3 font-serif text-sm text-[var(--ink)] leading-relaxed"
             >
               &ldquo;{passage}&rdquo;
             </blockquote>
           ))}
-        </CardContent>
-      </Card>
+        </div>
 
-      {((detail.statute_ids && detail.statute_ids.length > 0) ||
-        (detail.clause_types && detail.clause_types.length > 0)) && (
-        <Card>
-          <CardContent className="p-5 flex flex-wrap gap-6">
+        {detail.source_url && (
+          <div className="pt-2">
+            <a
+              href={detail.source_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--pen)] underline underline-offset-4 hover:text-[var(--pen-hover)]"
+            >
+              View official order / judgment source
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+        )}
+
+        {((detail.statute_ids && detail.statute_ids.length > 0) ||
+          (detail.clause_types && detail.clause_types.length > 0)) && (
+          <div className="flex flex-wrap gap-6 border-t border-dashed border-[var(--rule)] pt-4">
             {detail.statute_ids && detail.statute_ids.length > 0 && (
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                  Statutes referenced
-                </p>
+                <span className="label-caps mb-2 block">
+                  STATUTES REFERENCED
+                </span>
                 <div className="flex flex-wrap gap-1.5">
                   {detail.statute_ids.map((s) => (
                     <Badge key={s} variant="outline" className="font-mono text-xs">
@@ -196,21 +183,23 @@ export default function CaseDetailPage() {
             )}
             {detail.clause_types && detail.clause_types.length > 0 && (
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                  Related clause categories
-                </p>
+                <span className="label-caps mb-2 block">CLAUSE CATEGORIES</span>
                 <div className="flex flex-wrap gap-1.5">
                   {detail.clause_types.map((ct) => (
-                    <Badge key={ct} variant="secondary" className="font-mono text-xs">
+                    <Badge
+                      key={ct}
+                      variant="secondary"
+                      className="font-mono text-xs"
+                    >
                       {ct}
                     </Badge>
                   ))}
                 </div>
               </div>
             )}
-          </CardContent>
-        </Card>
-      )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -16,10 +16,10 @@ export function DialogContent({
 }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px]" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/55" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-surface p-6 text-ink shadow-xl max-h-[85vh] overflow-y-auto",
+          "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] p-6 text-[var(--ink)] shadow-[var(--sheet-shadow)] max-h-[85vh] overflow-y-auto",
           className
         )}
         {...props}
@@ -27,7 +27,7 @@ export function DialogContent({
         {children}
         <DialogPrimitive.Close
           aria-label="Close panel"
-          className="absolute right-4 top-4 rounded-md p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
+          className="absolute right-4 top-4 rounded-[2px] p-1.5 text-[var(--ink-muted)] hover:bg-[var(--paper-muted)] hover:text-[var(--ink)] cursor-pointer"
         >
           <X className="h-4 w-4" />
         </DialogPrimitive.Close>
@@ -42,7 +42,10 @@ export function DialogTitle({
 }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
-      className={cn("font-heading text-xl font-semibold text-ink pr-8", className)}
+      className={cn(
+        "font-serif text-xl font-bold text-[var(--ink)] pr-8",
+        className
+      )}
       {...props}
     />
   );
@@ -54,7 +57,7 @@ export function DialogDescription({
 }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>) {
   return (
     <DialogPrimitive.Description
-      className={cn("mt-1 text-sm text-ink-muted", className)}
+      className={cn("mt-1 text-sm text-[var(--ink-muted)]", className)}
       {...props}
     />
   );

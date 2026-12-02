@@ -75,7 +75,7 @@ async function run() {
 
     // 3. 422 refusal check (not_a_contract)
     await page.fill("#contract-text", "Hello there, what is the weather like in Chennai today?");
-    await page.getByRole("button", { name: /Check these terms/i }).click();
+    await page.getByRole("button", { name: /Mark it up/i }).click();
     await page.waitForSelector('main [role="alert"]', { timeout: 10000 });
     const alertText = await page.locator('main [role="alert"]').textContent();
     assert.ok(
@@ -87,7 +87,7 @@ async function run() {
     // 4. Smoke test: analyze demo_docs/3_predatory_bnpl_loan.txt -> Report -> Finding -> Chat -> Draft
     const bnplTxt = readFileSync(join(REPO_ROOT, "demo_docs", "3_predatory_bnpl_loan.txt"), "utf-8");
     await page.fill("#contract-text", bnplTxt);
-    await page.getByRole("button", { name: /Check these terms/i }).click();
+    await page.getByRole("button", { name: /Mark it up/i }).click();
     await page.waitForURL(/\/report\/.+/, { timeout: 15000 });
     await page.waitForSelector('[aria-label^="Risk score"]', { timeout: 10000 });
 
@@ -100,7 +100,7 @@ async function run() {
     console.log(`[PASS] Predatory BNPL .txt analyzed -> ${scoreLabel} (no Sample data badge)`);
 
     // Open first finding
-    const firstFindingLink = page.getByRole("link", { name: /Law, actions/i }).first();
+    const firstFindingLink = page.getByRole("link", { name: /Law & action/i }).first();
     await firstFindingLink.click();
     await page.waitForURL(/\/report\/.+\/finding\/.+/, { timeout: 10000 });
     await page.waitForSelector('nav[aria-label="Finding sections"]', { timeout: 10000 });
@@ -113,7 +113,7 @@ async function run() {
     console.log("[PASS] Finding page loaded with section nav and stub Sample data badge");
 
     // Open Chat (stub SSE)
-    await page.getByRole("link", { name: /Ask about this clause/i }).click();
+    await page.getByRole("link", { name: /Ask about this/i }).click();
     await page.waitForURL(/\/report\/.+\/chat/, { timeout: 10000 });
     await page.fill("#chat-input", "Can I cancel this agreement?");
     await page.getByRole("button", { name: /Send/i }).click();
@@ -134,7 +134,7 @@ async function run() {
       const content = readFileSync(join(REPO_ROOT, "demo_docs", name), "utf-8");
       await page.goto(`${WEB_URL}/`, { waitUntil: "networkidle" });
       await page.fill("#contract-text", content);
-      await page.getByRole("button", { name: /Check these terms/i }).click();
+      await page.getByRole("button", { name: /Mark it up/i }).click();
       await page.waitForURL(/\/report\/.+/, { timeout: 15000 });
       await page.waitForSelector('[aria-label^="Risk score"]', { timeout: 10000 });
       const lbl = await page.locator('[aria-label^="Risk score"]').getAttribute("aria-label");
@@ -149,7 +149,7 @@ async function run() {
       await page.goto(`${WEB_URL}/`, { waitUntil: "networkidle" });
       await page.getByRole("tab", { name: /PDF/i }).click();
       await page.setInputFiles("#pdf-upload", join(REPO_ROOT, "demo_docs", pdfName));
-      await page.getByRole("button", { name: /Check these terms/i }).click();
+      await page.getByRole("button", { name: /Mark it up/i }).click();
       await page.waitForURL(/\/report\/.+/, { timeout: 20000 });
       await page.waitForSelector('[aria-label^="Risk score"]', { timeout: 10000 });
       const lbl = await page.locator('[aria-label^="Risk score"]').getAttribute("aria-label");
@@ -162,7 +162,7 @@ async function run() {
     await page.goto(`${WEB_URL}/`, { waitUntil: "networkidle" });
     await page.getByRole("tab", { name: /Photo/i }).click();
     await page.setInputFiles("#photo-upload", photoPath);
-    await page.getByRole("button", { name: /Check these terms/i }).click();
+    await page.getByRole("button", { name: /Mark it up/i }).click();
     await page.waitForURL(/\/report\/.+/, { timeout: 30000 });
     await page.waitForSelector('[aria-label^="Risk score"]', { timeout: 10000 });
     const photoScore = await page.locator('[aria-label^="Risk score"]').getAttribute("aria-label");

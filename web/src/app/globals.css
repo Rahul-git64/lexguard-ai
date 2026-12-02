@@ -1,78 +1,122 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-serif: "Source Serif 4", ui-serif, Georgia, Cambria, serif;
+  --font-sans: "Work Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Libre Baskerville", ui-serif, Georgia, Cambria, serif;
+  --font-hand: "Caveat", ui-sans-serif, cursive;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-muted: var(--surface-muted);
-  --color-border: var(--border);
+  --color-desk: var(--desk);
+  --color-paper: var(--paper);
+  --color-paper-warm: var(--paper-warm);
+  --color-paper-tab: var(--paper-tab);
+  --color-paper-muted: var(--paper-muted);
+  --color-rule: var(--rule);
+  --color-tape: var(--tape);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
-  --color-accent: var(--accent);
-  --color-accent-fg: var(--accent-fg);
-  --color-accent-soft: var(--accent-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-pen: var(--pen);
+  --color-pen-hover: var(--pen-hover);
+  --color-pen-fg: var(--pen-fg);
+  --color-amber-ink: var(--amber-ink);
+  --color-green-ink: var(--green-ink);
+
+  /* Semantic aliases preserved for consistent component theming */
+  --color-bg: var(--desk);
+  --color-surface: var(--paper);
+  --color-surface-muted: var(--paper-muted);
+  --color-border: var(--rule);
+  --color-accent: var(--pen);
+  --color-accent-fg: var(--pen-fg);
+  --color-accent-soft: var(--paper-warm);
 }
 
 :root {
-  --bg: #FAF9F6;
-  --surface: #FFFFFF;
-  --surface-muted: #F2EFE9;
-  --border: #DFDBD2;
-  --ink: #181C24;
-  --ink-muted: #525A69;
-  --accent: #1E3A5F;
-  --accent-fg: #FFFFFF;
-  --accent-soft: #EBF1F7;
+  --desk: #E9E4DA;
+  --paper: #FFFEFB;
+  --paper-warm: #FBF6EA;
+  --paper-tab: #F1E7CF;
+  --paper-muted: #F3EEE5;
+  --ink: #1F1B16;
+  --ink-muted: #4E463C;
+  --ink-faint: #6B6052;
+  --rule: #D5CCBC;
+  --tape: #C9C1B2;
 
-  --risk-low-ink: #14532D;
-  --risk-low-bg: #ECFDF5;
-  --risk-low-border: #86EFAC;
+  --pen: #9F1D1D;
+  --pen-hover: #7A1414;
+  --pen-fg: #FFFFFF;
+  --amber-ink: #8A6D1F;
+  --amber-bg: #FBF3DC;
+  --amber-text: #6E5414;
+  --green-ink: #2F5D3A;
+  --green-bg: #EEF6F0;
+  --highlight: #F6E3A8;
 
-  --risk-medium-ink: #92400E;
-  --risk-medium-bg: #FFFBEB;
-  --risk-medium-border: #FCD34D;
+  --paper-shadow: 0 2px 0 var(--rule);
+  --sheet-shadow: 0 10px 24px rgba(60, 45, 20, 0.12);
 
-  --risk-high-ink: #991B1B;
-  --risk-high-bg: #FEF2F2;
-  --risk-high-border: #FCA5A5;
+  --risk-low-ink: var(--green-ink);
+  --risk-low-bg: var(--green-bg);
+  --risk-low-border: var(--green-ink);
+
+  --risk-medium-ink: var(--amber-ink);
+  --risk-medium-bg: var(--amber-bg);
+  --risk-medium-border: var(--amber-ink);
+
+  --risk-high-ink: var(--pen);
+  --risk-high-bg: #FDF2F2;
+  --risk-high-border: var(--pen);
 }
 
 .dark {
-  --bg: #0F131A;
-  --surface: #161B24;
-  --surface-muted: #1E2532;
-  --border: #2B3547;
-  --ink: #F1F3F7;
-  --ink-muted: #9CA6B8;
-  --accent: #60A5FA;
-  --accent-fg: #0B1220;
-  --accent-soft: #1B2A42;
+  --desk: #1C1915;
+  --paper: #2A2621;
+  --paper-warm: #322D27;
+  --paper-tab: #3D3730;
+  --paper-muted: #24201B;
+  --ink: #F4EDE1;
+  --ink-muted: #D9D0C1;
+  --ink-faint: #A99F90;
+  --rule: #4A433A;
+  --tape: #5B5348;
 
-  --risk-low-ink: #86EFAC;
-  --risk-low-bg: #0D2818;
-  --risk-low-border: #166534;
+  --pen: #F27C6B;
+  --pen-hover: #F59586;
+  --pen-fg: #1C1915;
+  --amber-ink: #E2B857;
+  --amber-bg: #362E1F;
+  --amber-text: #E2B857;
+  --green-ink: #8CC79A;
+  --green-bg: #223026;
+  --highlight: rgba(226, 184, 87, 0.30);
 
-  --risk-medium-ink: #FCD34D;
-  --risk-medium-bg: #2A1D0B;
-  --risk-medium-border: #92400E;
+  --paper-shadow: 0 2px 0 var(--rule);
+  --sheet-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
 
-  --risk-high-ink: #FCA5A5;
-  --risk-high-bg: #2D1215;
-  --risk-high-border: #991B1B;
+  --risk-low-ink: var(--green-ink);
+  --risk-low-bg: var(--green-bg);
+  --risk-low-border: var(--green-ink);
+
+  --risk-medium-ink: var(--amber-ink);
+  --risk-medium-bg: var(--amber-bg);
+  --risk-medium-border: var(--amber-ink);
+
+  --risk-high-ink: var(--pen);
+  --risk-high-bg: #382220;
+  --risk-high-border: var(--pen);
 }
 
 html {
-  background-color: var(--bg);
+  background-color: var(--desk);
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
 body {
-  background-color: var(--bg);
+  background-color: var(--desk);
   color: var(--ink);
   min-height: 100vh;
 }
@@ -81,15 +125,102 @@ h1, h2, .font-heading {
   font-family: var(--font-serif);
 }
 
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+.label-caps {
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+
+.paper-card {
+  background-color: var(--paper);
+  border-radius: 2px;
+  box-shadow: var(--paper-shadow);
+}
+
+.paper-sheet {
+  background-color: var(--paper);
+  border-radius: 2px;
+  box-shadow: var(--sheet-shadow);
+}
+
 *:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* First-view Paper & Stamp animations */
+@keyframes lg-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.1) rotate(-14deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-8deg);
+  }
+  100% {
+    opacity: 0.92;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+
+@keyframes lg-draw {
+  from {
+    stroke-dashoffset: 500;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes lg-note {
+  from {
+    opacity: 0.99;
+    transform: translateY(6px) rotate(-2deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(-2deg);
+  }
+}
+
+@keyframes lg-tick {
+  from {
+    stroke-dashoffset: 30;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-stamp {
+  animation: lg-stamp 0.55s 0.25s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.animate-draw {
+  stroke-dasharray: 500;
+  animation: lg-draw 1s 0.2s ease-out both;
+}
+
+.animate-note {
+  animation: lg-note 0.5s ease-out both;
+}
+
+.animate-tick {
+  stroke-dasharray: 30;
+  animation: lg-tick 0.4s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+    animation: none !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
