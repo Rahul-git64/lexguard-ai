@@ -3,16 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import {
-  ArrowRight,
-  FilePenLine,
-  Lightbulb,
-  MessageSquare,
-  Scale,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input, Skeleton } from "@/components/ui/input";
 import { SampleDataBadge } from "@/components/layout/SampleDataBadge";
 import { SeverityBadge } from "@/components/layout/SeverityBadge";
@@ -27,6 +21,7 @@ import type {
   Guidance,
   ReportClause,
 } from "@/lib/api/types";
+import { useFirstView } from "@/lib/useFirstView";
 import { useSessionReport } from "@/lib/useReportSession";
 import { formatDate } from "@/lib/utils";
 
@@ -39,12 +34,22 @@ const SECTION_LINKS = [
   { id: "section-cases", label: "Cases" },
 ] as const;
 
+function shortenForMarginNote(text: string): string {
+  const clean = text.trim();
+  if (!clean) return "";
+  if (clean.length <= 105) return clean;
+  const cut = clean.slice(0, 102);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${lastSpace > 40 ? cut.slice(0, lastSpace) : cut}…`;
+}
+
 export default function FindingDetailPage() {
   const params = useParams<{ reportId: string; findingId: string }>();
   const reportId = params?.reportId ?? "";
   const findingId = params?.findingId ?? "";
 
   const report = useSessionReport(reportId);
+  const firstView = useFirstView(`finding:${reportId}:${findingId}`);
   const [signed, setSigned] = React.useState<
     "not_yet" | "already_signed" | "unsure"
   >("already_signed");
@@ -58,6 +63,7 @@ export default function FindingDetailPage() {
     results: CaseSummary[];
     stub: boolean;
   } | null>(null);
+  const [showContext, setShowContext] = React.useState(false);
 
   const finding: Finding | undefined = React.useMemo(
     () => report?.findings.find((f) => f.finding_id === findingId),
@@ -124,8 +130,8 @@ export default function FindingDetailPage() {
   if (report === undefined) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-36 w-full rounded-xl" />
-        <Skeleton className="h-48 w-full rounded-xl" />
+        <Skeleton className="h-36 w-full" />
+        <Skeleton className="h-48 w-full" />
       </div>
     );
   }
@@ -146,297 +152,332 @@ export default function FindingDetailPage() {
     Math.max(0, clauseIdx - 1),
     clauseIdx >= 0 ? clauseIdx + 2 : 0
   );
+  const marginNoteText = shortenForMarginNote(finding.why);
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <SeverityBadge severity={finding.severity} />
-          <Badge variant="secondary" className="font-mono text-xs">
-            {finding.clause_type}
-          </Badge>
-          {guidance?.stub && <SampleDataBadge />}
-        </div>
-
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <h1 className="font-heading text-2xl font-bold text-ink sm:text-3xl max-w-2xl">
-            {finding.title}
-          </h1>
-          <div className="flex flex-wrap gap-2.5 shrink-0">
-            <Button asChild>
-              <Link
-                href={`/report/${report.report_id}/draft?finding=${finding.finding_id}`}
-              >
-                <FilePenLine className="h-4 w-4" aria-hidden="true" />
-                Draft complaint / notice / email
-              </Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link
-                href={`/report/${report.report_id}/chat?finding=${finding.finding_id}`}
-              >
-                <MessageSquare className="h-4 w-4" aria-hidden="true" />
-                Ask about this clause
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* In-page section navigation: sticky on desktop, compact horizontal strip on mobile */}
+    <div className="grid gap-8 lg:grid-cols-[160px_minmax(0,1fr)] lg:items-start">
+      {/* Left "ON THIS PAGE" index (sticky on desktop, horizontal scroller on mobile) */}
       <nav
         aria-label="Finding sections"
-        className="sticky top-[57px] z-30 -mx-4 border-y border-border bg-bg/95 px-4 py-2 backdrop-blur-sm sm:mx-0 sm:rounded-xl sm:border sm:bg-surface/95 sm:px-3"
+        className="sticky top-[57px] z-30 -mx-4 border-y border-[var(--rule)] bg-[var(--desk)]/95 px-4 py-2 backdrop-blur-sm lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0 lg:sticky lg:top-20"
       >
-        <ul className="flex items-center gap-1 overflow-x-auto text-xs sm:text-sm">
-          {SECTION_LINKS.map((item) => (
+        <span className="label-caps mb-2 hidden lg:block">ON THIS PAGE</span>
+        <ul className="flex items-center gap-3 overflow-x-auto text-sm lg:flex-col lg:items-start lg:gap-2.5">
+          {SECTION_LINKS.map((item, idx) => (
             <li key={item.id} className="shrink-0">
               <a
                 href={`#${item.id}`}
-                className="inline-flex items-center rounded-md px-2.5 py-1.5 font-medium text-ink-muted hover:bg-surface-muted hover:text-accent transition-colors"
+                className={
+                  idx === 0
+                    ? "font-semibold text-[var(--pen)] hover:underline underline-offset-4"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:underline underline-offset-4"
+                }
               >
-                {item.label}
+                {idx === 0 ? `● ${item.label}` : item.label}
               </a>
             </li>
           ))}
         </ul>
       </nav>
 
-      {/* Quote in context + Why + SHAP reasons */}
-      <Card id="section-clause" className="scroll-mt-28">
-        <CardHeader className="pb-3">
-          <CardTitle className="font-heading text-lg">
-            Clause in Context &amp; Why It Matters
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {contextClauses.length > 0 ? (
-            <div className="space-y-2 rounded-xl border border-border bg-surface-muted/50 p-4">
-              {contextClauses.map((c) => {
-                const isTarget = c.clause_id === finding.clause_id;
-                return (
-                  <p
-                    key={c.clause_id}
-                    className={`rounded-md px-3 py-2 font-mono text-xs leading-relaxed ${
-                      isTarget
-                        ? "border-l-4 border-[var(--risk-high-ink)] bg-surface text-ink font-medium shadow-2xs"
-                        : "text-ink-muted"
-                    }`}
-                  >
-                    <span className="mr-2 font-semibold">[{c.clause_id}]</span>
-                    {c.text}
-                  </p>
-                );
-              })}
+      {/* Main Content Column */}
+      <div className="space-y-8 min-w-0">
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <SeverityBadge severity={finding.severity} />
+            <Badge variant="outline" className="font-mono text-xs">
+              {finding.clause_type}
+            </Badge>
+            {guidance?.stub && <SampleDataBadge />}
+          </div>
+
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <h1 className="font-serif text-2xl font-bold leading-[1.2] text-[var(--ink)] sm:text-[32px] max-w-2xl">
+              {finding.title}
+            </h1>
+            <div className="flex flex-wrap gap-2.5 shrink-0">
+              <Button asChild>
+                <Link
+                  href={`/report/${report.report_id}/draft?finding=${finding.finding_id}`}
+                >
+                  Draft a complaint
+                </Link>
+              </Button>
+              <Button variant="outline" asChild>
+                <Link
+                  href={`/report/${report.report_id}/chat?finding=${finding.finding_id}`}
+                >
+                  Ask about this
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* The clause */}
+        <section
+          id="section-clause"
+          aria-labelledby="clause-heading"
+          className="scroll-mt-24 space-y-3"
+        >
+          <span id="clause-heading" className="label-caps block">
+            THE CLAUSE
+          </span>
+          <div className="paper-sheet border border-[var(--rule)] p-5 sm:p-7 space-y-4">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+              <div className="flex-1 font-serif text-[15px] leading-[1.9] text-[var(--ink-muted)]">
+                &ldquo;
+                <span className="border-b-[2.5px] border-[var(--pen)] text-[var(--ink)]">
+                  {finding.quote}
+                </span>
+                &rdquo;{" "}
+                <span className="font-sans text-xs text-[var(--ink-faint)]">
+                  — your document, §{finding.clause_id}
+                </span>
+              </div>
+
+              {/* Caveat margin note strictly from finding.why (non-essential; full why is below) */}
+              {marginNoteText && (
+                <div
+                  aria-hidden="true"
+                  className="font-hand hidden lg:block lg:w-52 shrink-0 text-[21px] leading-[1.15] text-[var(--pen)] -rotate-2"
+                >
+                  {marginNoteText}
+                </div>
+              )}
+            </div>
+
+            <p className="max-w-prose text-sm leading-relaxed text-[var(--ink)]">
+              {finding.why}
+            </p>
+
+            {contextClauses.length > 1 && (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowContext((v) => !v)}
+                  className="text-xs font-medium text-[var(--pen)] underline underline-offset-4 cursor-pointer"
+                >
+                  {showContext
+                    ? "Hide surrounding clauses"
+                    : "Show surrounding clauses"}
+                </button>
+
+                {showContext && (
+                  <div className="mt-3 space-y-2 border-t border-dashed border-[var(--rule)] pt-3 font-serif text-[13.5px] leading-relaxed text-[var(--ink-muted)]">
+                    {contextClauses.map((c) => (
+                      <p
+                        key={c.clause_id}
+                        className={
+                          c.clause_id === finding.clause_id
+                            ? "text-[var(--ink)] font-medium"
+                            : ""
+                        }
+                      >
+                        <span className="mr-2 font-sans text-xs text-[var(--ink-faint)]">
+                          §{c.clause_id}
+                        </span>
+                        {c.text}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {finding.reasons && finding.reasons.length > 0 && (
+              <div className="border-t border-dashed border-[var(--rule)] pt-3">
+                <span className="label-caps mb-2 block">
+                  SIGNALS THAT TRIGGERED THIS MARK
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {finding.reasons.map((r, i) => (
+                    <Badge key={i} variant="secondary" className="font-mono text-xs">
+                      {r.feature}
+                      {r.contribution !== undefined
+                        ? ` (+${r.contribution.toFixed(2)})`
+                        : ""}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* The law */}
+        <section
+          id="section-laws"
+          aria-labelledby="laws-heading"
+          className="scroll-mt-24 space-y-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span id="laws-heading" className="label-caps">
+              THE LAW
+            </span>
+            {guidance?.stub && <SampleDataBadge />}
+          </div>
+
+          {guidanceLoading ? (
+            <div className="grid gap-3.5 md:grid-cols-2">
+              <Skeleton className="h-32 w-full" />
+              <Skeleton className="h-32 w-full" />
             </div>
           ) : (
-            <blockquote className="rounded-lg border-l-4 border-accent bg-surface-muted/60 p-4 font-mono text-xs text-ink leading-relaxed">
-              &ldquo;{finding.quote}&rdquo;
-            </blockquote>
-          )}
-
-          <p className="max-w-prose text-sm sm:text-base text-ink leading-relaxed">
-            {finding.why}
-          </p>
-
-          {finding.reasons && finding.reasons.length > 0 && (
-            <div className="pt-2 border-t border-border/70">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                Signals that triggered this flag
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {finding.reasons.map((r, i) => (
-                  <Badge key={i} variant="outline" className="font-mono text-xs">
-                    {r.feature}
-                    {r.contribution !== undefined
-                      ? ` (+${r.contribution.toFixed(2)})`
-                      : ""}
-                  </Badge>
-                ))}
-              </div>
+            <div className="grid gap-3.5 md:grid-cols-2">
+              {(guidance?.laws ?? []).map((law) => (
+                <LawRefCard key={law.statute_id} law={law} />
+              ))}
             </div>
           )}
-        </CardContent>
-      </Card>
+        </section>
 
-      {/* Laws involved */}
-      <section
-        id="section-laws"
-        aria-labelledby="laws-heading"
-        className="space-y-4 scroll-mt-28"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <h2
-            id="laws-heading"
-            className="font-heading text-xl font-semibold text-ink"
-          >
-            Indian Laws Involved
-          </h2>
-          {guidance?.stub && <SampleDataBadge />}
-        </div>
-
-        {guidanceLoading ? (
-          <div className="space-y-3">
-            <Skeleton className="h-28 w-full rounded-xl" />
-            <Skeleton className="h-28 w-full rounded-xl" />
+        {/* What you can do */}
+        <section
+          id="section-actions"
+          aria-labelledby="actions-heading"
+          className="scroll-mt-24 space-y-3"
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <span id="actions-heading" className="label-caps block">
+                WHAT YOU CAN DO
+              </span>
+              <p className="mt-1 text-sm text-[var(--ink-muted)]">
+                Optional: enter your disputed amount to match the right Consumer
+                Commission level.
+              </p>
+            </div>
+            <div className="w-full sm:w-56">
+              <label
+                htmlFor="claim-value-inr"
+                className="mb-1 block text-xs text-[var(--ink-faint)]"
+              >
+                Claim value (INR, optional)
+              </label>
+              <Input
+                id="claim-value-inr"
+                type="number"
+                min={0}
+                placeholder="e.g. 15000"
+                value={claimValueInput}
+                onChange={(e) => setClaimValueInput(e.target.value)}
+              />
+            </div>
           </div>
-        ) : (
-          <div className="grid gap-3">
-            {(guidance?.laws ?? []).map((law) => (
-              <LawRefCard key={law.statute_id} law={law} />
-            ))}
-          </div>
-        )}
-      </section>
 
-      {/* What you can do */}
-      <section
-        id="section-actions"
-        aria-labelledby="actions-heading"
-        className="space-y-4 scroll-mt-28"
-      >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2
-              id="actions-heading"
-              className="font-heading text-xl font-semibold text-ink"
-            >
-              What You Can Do &amp; Where to File
-            </h2>
-            <p className="text-sm text-ink-muted">
-              Optional: enter your disputed amount to match the right Consumer
-              Commission tier.
-            </p>
-          </div>
-          <div className="w-full sm:w-56">
-            <label
-              htmlFor="claim-value-inr"
-              className="mb-1 block text-xs font-medium text-ink-muted"
-            >
-              Claim value (INR, optional)
-            </label>
-            <Input
-              id="claim-value-inr"
-              type="number"
-              min={0}
-              placeholder="e.g. 15000"
-              value={claimValueInput}
-              onChange={(e) => setClaimValueInput(e.target.value)}
-            />
-          </div>
-        </div>
-
-        {guidanceLoading ? (
-          <Skeleton className="h-48 w-full rounded-xl" />
-        ) : (
-          <div className="space-y-4">
-            {(guidance?.possible_actions ?? []).map((act) => (
-              <ActionCard key={`${act.forum_id}-${act.action}`} action={act} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Have you already signed? */}
-      <div id="section-if-signed" className="scroll-mt-28">
-        <IfSignedSection
-          signed={signed}
-          onSignedChange={setSigned}
-          ifSigned={guidance?.if_signed}
-          loading={guidanceLoading}
-        />
-      </div>
-
-      {/* Negotiation tips */}
-      {guidance?.negotiation_tips && guidance.negotiation_tips.length > 0 && (
-        <Card id="section-tips" className="scroll-mt-28">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 font-heading text-lg">
-              <Lightbulb className="h-5 w-5 text-accent" aria-hidden="true" />
-              Negotiation &amp; Opt-Out Tips
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-2 text-sm text-ink">
-              {guidance.negotiation_tips.map((tip, i) => (
-                <li key={i} className="flex items-start gap-2.5 leading-relaxed">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                  <span>{tip}</span>
-                </li>
+          {guidanceLoading ? (
+            <Skeleton className="h-48 w-full" />
+          ) : (
+            <div className="space-y-4">
+              {(guidance?.possible_actions ?? []).map((act) => (
+                <ActionCard
+                  key={`${act.forum_id}-${act.action}`}
+                  action={act}
+                  animate={firstView}
+                />
               ))}
-            </ul>
-          </CardContent>
-        </Card>
-      )}
+            </div>
+          )}
+        </section>
 
-      {/* 3 Related Cases Preview */}
-      <section
-        id="section-cases"
-        aria-labelledby="related-cases-heading"
-        className="space-y-4 scroll-mt-28"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <h2
-              id="related-cases-heading"
-              className="font-heading text-xl font-semibold text-ink"
-            >
-              Related Cases &amp; Regulator Orders
-            </h2>
-            {casesStub && <SampleDataBadge />}
-          </div>
-          <Link
-            href={`/report/${report.report_id}/cases?finding=${finding.finding_id}`}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline"
-          >
-            See all similar cases
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+        {/* Have you already signed? */}
+        <div id="section-if-signed" className="scroll-mt-24">
+          <IfSignedSection
+            signed={signed}
+            onSignedChange={setSigned}
+            ifSigned={guidance?.if_signed}
+            loading={guidanceLoading}
+          />
         </div>
 
-        {casesLoading ? (
-          <div className="grid gap-4 md:grid-cols-3">
-            <Skeleton className="h-40 rounded-xl" />
-            <Skeleton className="h-40 rounded-xl" />
-            <Skeleton className="h-40 rounded-xl" />
+        {/* Negotiation tips */}
+        {guidance?.negotiation_tips && guidance.negotiation_tips.length > 0 && (
+          <section id="section-tips" className="scroll-mt-24 space-y-3">
+            <span className="label-caps block">NEGOTIATION &amp; OPT-OUT TIPS</span>
+            <Card>
+              <CardContent className="p-5 sm:p-6">
+                <ul className="space-y-2 text-sm text-[var(--ink)]">
+                  {guidance.negotiation_tips.map((tip, i) => (
+                    <li
+                      key={i}
+                      className="flex items-start gap-2.5 leading-relaxed"
+                    >
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--pen)]" />
+                      <span>{tip}</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          </section>
+        )}
+
+        {/* Similar cases */}
+        <section
+          id="section-cases"
+          aria-labelledby="related-cases-heading"
+          className="scroll-mt-24 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span id="related-cases-heading" className="label-caps">
+                SIMILAR CASES
+              </span>
+              {casesStub && <SampleDataBadge />}
+            </div>
+            <Link
+              href={`/report/${report.report_id}/cases?finding=${finding.finding_id}`}
+              className="inline-flex items-center gap-1 text-sm font-medium text-[var(--pen)] underline underline-offset-4 hover:text-[var(--pen-hover)]"
+            >
+              See all similar cases
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
-        ) : cases.length === 0 ? (
-          <Card>
-            <CardContent className="p-5 text-sm text-ink-muted">
-              No close matches in our library for this clause yet.
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-3">
-            {cases.slice(0, 3).map((c) => (
-              <Card key={c.case_id} className="flex flex-col justify-between">
-                <CardContent className="p-4 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
-                    <span className="inline-flex items-center gap-1 font-medium">
-                      <Scale className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                      {formatDate(c.date)}
-                    </span>
-                    <span className="font-mono">
-                      {Math.round(c.relevance * 100)}% match
-                    </span>
-                  </div>
-                  <h3 className="text-sm font-semibold text-ink leading-snug">
+
+          {casesLoading ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              <Skeleton className="h-36" />
+              <Skeleton className="h-36" />
+            </div>
+          ) : cases.length === 0 ? (
+            <Card>
+              <CardContent className="p-5 text-sm text-[var(--ink-muted)]">
+                No close matches in our library for this clause yet.
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-3 pt-2">
+              {cases.slice(0, 3).map((c) => (
+                <div
+                  key={c.case_id}
+                  className="paper-card relative border border-[var(--rule)] p-4 pt-5 flex flex-col gap-1.5"
+                >
+                  {/* Tape strip */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-4 -top-2 h-3.5 w-9 rounded-[2px] bg-[var(--tape)]"
+                  />
+                  <span className="text-xs text-[var(--ink-faint)]">
+                    {formatDate(c.date)} · {Math.round(c.relevance * 100)}% match
+                  </span>
+                  <h3 className="font-serif text-sm font-bold text-[var(--ink)] leading-snug">
                     <Link
                       href={`/cases/${c.case_id}?fromReport=${report.report_id}`}
-                      className="hover:text-accent hover:underline"
+                      className="hover:text-[var(--pen)] hover:underline underline-offset-4"
                     >
                       {c.title}
                     </Link>
                   </h3>
-                  <p className="text-xs text-ink-muted line-clamp-3 leading-relaxed">
+                  <p className="text-xs text-[var(--ink-muted)] line-clamp-3 leading-relaxed">
                     &ldquo;{c.matched_passage}&rdquo;
                   </p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
-      </section>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

@@ -123,21 +123,23 @@ export function CitationDrawer({
                 : citation.ref_id}
           </DialogTitle>
           <DialogDescription>
-            Cited source supporting the assistant&apos;s answer.
+            Cited source supporting the memo answer.
           </DialogDescription>
 
           {citation.kind === "forum" ? (
             loadingForum ? (
-              <p className="text-sm text-ink-muted">Loading forum details...</p>
+              <p className="text-sm text-[var(--ink-muted)]">
+                Loading forum details…
+              </p>
             ) : forumAction ? (
               <ActionCard action={forumAction} />
             ) : (
-              <blockquote className="rounded-lg bg-surface-muted p-4 text-sm text-ink">
+              <blockquote className="border-y border-dashed border-[var(--rule)] bg-[var(--paper-warm)] p-4 font-serif text-sm text-[var(--ink)]">
                 {citation.quote}
               </blockquote>
             )
           ) : (
-            <blockquote className="rounded-lg border-l-3 border-accent bg-surface-muted/70 p-4 font-mono text-xs sm:text-sm text-ink leading-relaxed">
+            <blockquote className="border-y border-dashed border-[var(--rule)] bg-[var(--paper-warm)] p-4 font-serif text-sm leading-relaxed text-[var(--ink)]">
               &ldquo;{matchedClause?.text ?? citation.quote}&rdquo;
             </blockquote>
           )}
@@ -148,7 +150,7 @@ export function CitationDrawer({
                 <Link
                   href={`/report/${report.report_id}?tab=document&clause=${encodeURIComponent(citation.ref_id)}`}
                 >
-                  Open in Document tab
+                  Open in marked-up document
                 </Link>
               </Button>
             )}

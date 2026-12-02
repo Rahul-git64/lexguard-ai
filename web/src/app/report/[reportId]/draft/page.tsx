@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import { FilePenLine, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input, Skeleton, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { SampleDataBadge } from "@/components/layout/SampleDataBadge";
@@ -31,7 +31,8 @@ export default function DraftPage() {
   const typeParam = searchParams.get("type") as DraftType | null;
 
   const report = useSessionReport(reportId);
-  const [selectedFindingOverride, setSelectedFindingOverride] = React.useState("");
+  const [selectedFindingOverride, setSelectedFindingOverride] =
+    React.useState("");
   const [draftType, setDraftType] = React.useState<DraftType>(
     typeParam && DRAFT_LABELS[typeParam] ? typeParam : "legal_notice"
   );
@@ -61,7 +62,6 @@ export default function DraftPage() {
 
   const selectedFindingId = activeFinding?.finding_id ?? "";
 
-  // Generate an initial preview automatically once the finding is ready
   React.useEffect(() => {
     if (!activeFinding || draft !== null) return;
     let active = true;
@@ -81,8 +81,8 @@ export default function DraftPage() {
   if (report === undefined) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-28 w-full rounded-xl" />
-        <Skeleton className="h-64 w-full rounded-xl" />
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-64 w-full" />
       </div>
     );
   }
@@ -129,35 +129,32 @@ export default function DraftPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Badge variant="beta">
             Beta — draft types pending confirmation
           </Badge>
           {draft?.stub && <SampleDataBadge />}
         </div>
-        <h1 className="font-heading text-2xl font-bold text-ink sm:text-3xl">
+        <h1 className="font-serif text-2xl font-bold text-[var(--ink)] sm:text-3xl">
           Draft a Notice, Complaint or Email
         </h1>
-        <p className="text-sm text-ink-muted">
-          Fill in whatever details you have — anything left blank stays as a
-          highlighted <code className="font-mono">[PLACEHOLDER]</code> for you
-          to complete before sending.
+        <p className="text-sm text-[var(--ink-muted)]">
+          Fill in whatever details you have — anything left blank remains as a
+          red-underlined blank for you to complete before sending.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-5 h-fit">
-          <CardHeader className="pb-3">
-            <CardTitle className="font-heading text-lg">
-              Your Details (Optional)
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+          <CardContent className="p-5 sm:p-6">
+            <span className="label-caps mb-4 block">
+              YOUR DETAILS (OPTIONAL)
+            </span>
             <form onSubmit={handleGenerate} className="space-y-4">
               <div>
                 <label
                   htmlFor="draft-type"
-                  className="mb-1 block text-xs font-medium text-ink-muted"
+                  className="mb-1 block text-xs text-[var(--ink-faint)]"
                 >
                   Document type
                 </label>
@@ -178,7 +175,7 @@ export default function DraftPage() {
                 <div>
                   <label
                     htmlFor="draft-finding"
-                    className="mb-1 block text-xs font-medium text-ink-muted"
+                    className="mb-1 block text-xs text-[var(--ink-faint)]"
                   >
                     Flagged clause
                   </label>
@@ -196,11 +193,11 @@ export default function DraftPage() {
                 </div>
               )}
 
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+              <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-1">
                 <div>
                   <label
                     htmlFor="user-name"
-                    className="mb-1 block text-xs font-medium text-ink-muted"
+                    className="mb-1 block text-xs text-[var(--ink-faint)]"
                   >
                     Your full name
                   </label>
@@ -214,7 +211,7 @@ export default function DraftPage() {
                 <div>
                   <label
                     htmlFor="user-address"
-                    className="mb-1 block text-xs font-medium text-ink-muted"
+                    className="mb-1 block text-xs text-[var(--ink-faint)]"
                   >
                     Your city / email / address
                   </label>
@@ -228,7 +225,7 @@ export default function DraftPage() {
                 <div>
                   <label
                     htmlFor="other-party"
-                    className="mb-1 block text-xs font-medium text-ink-muted"
+                    className="mb-1 block text-xs text-[var(--ink-faint)]"
                   >
                     Company / service name
                   </label>
@@ -242,7 +239,7 @@ export default function DraftPage() {
                 <div>
                   <label
                     htmlFor="other-party-address"
-                    className="mb-1 block text-xs font-medium text-ink-muted"
+                    className="mb-1 block text-xs text-[var(--ink-faint)]"
                   >
                     Company grievance email or address
                   </label>
@@ -257,7 +254,7 @@ export default function DraftPage() {
                   <div>
                     <label
                       htmlFor="draft-dates"
-                      className="mb-1 block text-xs font-medium text-ink-muted"
+                      className="mb-1 block text-xs text-[var(--ink-faint)]"
                     >
                       Date(s)
                     </label>
@@ -271,7 +268,7 @@ export default function DraftPage() {
                   <div>
                     <label
                       htmlFor="draft-amount"
-                      className="mb-1 block text-xs font-medium text-ink-muted"
+                      className="mb-1 block text-xs text-[var(--ink-faint)]"
                     >
                       Amount (INR)
                     </label>
@@ -288,14 +285,14 @@ export default function DraftPage() {
                 <div>
                   <label
                     htmlFor="draft-facts"
-                    className="mb-1 block text-xs font-medium text-ink-muted"
+                    className="mb-1 block text-xs text-[var(--ink-faint)]"
                   >
                     Brief facts (what happened)
                   </label>
                   <Textarea
                     id="draft-facts"
                     rows={3}
-                    placeholder="e.g. I tried to cancel 2 days before renewal, but the portal refused cancellation and debited INR 999."
+                    placeholder="e.g. I tried to cancel 2 days before renewal, but the portal refused cancellation."
                     value={facts}
                     onChange={(e) => setFacts(e.target.value)}
                     className="min-h-[84px]"
@@ -307,13 +304,10 @@ export default function DraftPage() {
                 {generating ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    Generating draft...
+                    Generating draft…
                   </>
                 ) : (
-                  <>
-                    <FilePenLine className="h-4 w-4" aria-hidden="true" />
-                    Update draft
-                  </>
+                  "Update draft"
                 )}
               </Button>
             </form>
@@ -322,7 +316,7 @@ export default function DraftPage() {
 
         <div className="lg:col-span-7">
           {!draft ? (
-            <Skeleton className="h-96 w-full rounded-xl" />
+            <Skeleton className="h-96 w-full" />
           ) : (
             <DraftPreview draft={draft} />
           )}

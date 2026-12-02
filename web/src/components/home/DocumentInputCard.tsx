@@ -2,19 +2,8 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import {
-  AlertCircle,
-  Camera,
-  FileText,
-  FileUp,
-  FlaskConical,
-  Loader2,
-  Lock,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { Camera, FileText, FileUp, Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/input";
@@ -130,13 +119,9 @@ export function DocumentInputCard() {
         llm_mode: llmMode,
       };
 
-      // Step 1: fast analyze without LLM summary so the report renders at once
       const report = await analyzeDocument(baseReq);
       saveReport(report);
-
-      // Step 2: fetch plain-English summary in background (persists in sessionStorage even if user navigates away)
       startBackgroundSummary(report.report_id, baseReq);
-
       router.push(`/report/${report.report_id}`);
     } catch (err) {
       if (err instanceof ApiRefusalError) {
@@ -206,217 +191,198 @@ export function DocumentInputCard() {
   }
 
   return (
-    <Card className="border-border shadow-sm">
-      <CardContent className="p-5 sm:p-7">
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <Tabs
-            value={tab}
-            onValueChange={(v) => {
-              setTab(v as "paste" | "pdf" | "photo");
-              setErrorMsg(null);
-            }}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <TabsList aria-label="Document input format">
-                <TabsTrigger value="paste">
-                  <FileText className="h-4 w-4" aria-hidden="true" />
-                  Paste text
-                </TabsTrigger>
-                <TabsTrigger value="pdf">
-                  <FileUp className="h-4 w-4" aria-hidden="true" />
-                  PDF
-                </TabsTrigger>
-                <TabsTrigger value="photo">
-                  <Camera className="h-4 w-4" aria-hidden="true" />
-                  Photo
-                </TabsTrigger>
-              </TabsList>
+    <div className="rounded-[2px] border border-[var(--rule)] bg-[var(--paper-warm)] p-4 sm:p-5 shadow-[var(--paper-shadow)]">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Tabs
+          value={tab}
+          onValueChange={(v) => {
+            setTab(v as "paste" | "pdf" | "photo");
+            setErrorMsg(null);
+          }}
+        >
+          <TabsList aria-label="Document input format">
+            <TabsTrigger value="paste">
+              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              Paste text
+            </TabsTrigger>
+            <TabsTrigger value="pdf">
+              <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
+              PDF
+            </TabsTrigger>
+            <TabsTrigger value="photo">
+              <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+              Photo
+            </TabsTrigger>
+          </TabsList>
 
-              <span className="text-xs text-ink-muted">
-                Scope: App, subscription &amp; e-commerce terms (India)
-              </span>
-            </div>
-
-            <TabsContent value="paste">
-              <label htmlFor="contract-text" className="sr-only">
-                Paste terms and conditions text
-              </label>
-              <Textarea
-                id="contract-text"
-                rows={8}
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder="Paste the app terms, subscription checkout policy, or refund clause you are about to agree to..."
-                className="min-h-[200px] font-sans text-sm"
-              />
-            </TabsContent>
-
-            <TabsContent value="pdf">
-              <label
-                htmlFor="pdf-upload"
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={(e) => handleDrop(e, "pdf")}
-                className={`flex min-h-[200px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
-                  isDragging
-                    ? "border-accent bg-accent-soft/60"
-                    : "border-border bg-surface-muted/50 hover:bg-surface-muted"
-                }`}
-              >
-                <FileUp
-                  className="mb-3 h-8 w-8 text-accent"
-                  aria-hidden="true"
-                />
-                <span className="text-sm font-medium text-ink">
-                  {pdfFile
-                    ? `Selected: ${pdfFile.name}`
-                    : "Drop a PDF here, or tap to choose a file"}
-                </span>
-                <span className="mt-1 text-xs text-ink-muted">
-                  Extracted locally — digital PDFs and scanned pages supported
-                </span>
-                <input
-                  id="pdf-upload"
-                  type="file"
-                  accept="application/pdf,.pdf"
-                  className="sr-only"
-                  onChange={(e) => setPdfFile(e.target.files?.[0] ?? null)}
-                />
-              </label>
-            </TabsContent>
-
-            <TabsContent value="photo">
-              <label
-                htmlFor="photo-upload"
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={(e) => handleDrop(e, "photo")}
-                className={`flex min-h-[200px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
-                  isDragging
-                    ? "border-accent bg-accent-soft/60"
-                    : "border-border bg-surface-muted/50 hover:bg-surface-muted"
-                }`}
-              >
-                <Camera
-                  className="mb-3 h-8 w-8 text-accent"
-                  aria-hidden="true"
-                />
-                <span className="text-sm font-medium text-ink">
-                  {photoFile
-                    ? `Selected: ${photoFile.name}`
-                    : "Take a photo or drop an image / screenshot"}
-                </span>
-                <span className="mt-1 text-xs text-ink-muted">
-                  PNG, JPG, or WEBP — opens camera automatically on mobile
-                </span>
-                <input
-                  id="photo-upload"
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  className="sr-only"
-                  onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
-                />
-              </label>
-            </TabsContent>
-          </Tabs>
-
-          {localAvailable && (
-            <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface-muted/60 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-3">
-                <Lock
-                  className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                  aria-hidden="true"
-                />
-                <div>
-                  <label
-                    htmlFor="private-mode-switch"
-                    className="text-sm font-semibold text-ink cursor-pointer"
-                  >
-                    Private mode (local Ollama)
-                  </label>
-                  <p className="text-xs text-ink-muted">
-                    Runs summaries and chat on your machine&apos;s local Ollama
-                    model — slower (30–100s), zero external calls.
-                  </p>
-                </div>
-              </div>
-              <Switch
-                id="private-mode-switch"
-                checked={llmMode === "local"}
-                onCheckedChange={handleModeChange}
-                aria-label="Toggle Private mode"
-              />
-            </div>
-          )}
-
-          {errorMsg && (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 rounded-lg border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] p-3.5 text-sm text-[var(--risk-high-ink)]"
+          <TabsContent value="paste">
+            <label
+              htmlFor="contract-text"
+              className="mb-1.5 block text-xs font-medium text-[var(--ink-faint)]"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <div className="space-y-1">
-                <p className="font-semibold">{errorMsg.heading}</p>
-                {errorMsg.detail && <p className="text-xs">{errorMsg.detail}</p>}
-                {errorMsg.hint && (
-                  <p className="text-xs opacity-90">{errorMsg.hint}</p>
-                )}
-              </div>
-            </div>
-          )}
+              Paste app terms, subscription checkout rules, or a contract
+            </label>
+            <Textarea
+              id="contract-text"
+              rows={5}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Paste the terms here…"
+              className="min-h-[120px] font-sans text-sm"
+            />
+          </TabsContent>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                type="submit"
-                size="lg"
-                disabled={submitting}
-                className="w-full sm:w-auto"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    Analysing document...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="h-4 w-4" aria-hidden="true" />
-                    Check these terms
-                  </>
-                )}
-              </Button>
-
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                disabled={submitting}
-                onClick={handleTrySample}
-                className="w-full sm:w-auto"
-              >
-                <FlaskConical className="h-4 w-4" aria-hidden="true" />
-                Try a sample document
-                <SampleDataBadge className="ml-1" />
-              </Button>
-            </div>
-
-            <div className="flex items-center gap-1.5 text-xs text-ink-muted">
-              <ShieldCheck
-                className="h-4 w-4 shrink-0 text-[var(--risk-low-ink)]"
+          <TabsContent value="pdf">
+            <label
+              htmlFor="pdf-upload"
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => handleDrop(e, "pdf")}
+              className={`flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-[2px] border border-dashed px-4 py-6 text-center transition-colors ${
+                isDragging
+                  ? "border-[var(--pen)] bg-[var(--paper)]"
+                  : "border-[var(--ink-faint)] bg-[var(--paper)] hover:border-[var(--ink)]"
+              }`}
+            >
+              <FileUp
+                className="mb-2 h-6 w-6 text-[var(--pen)]"
                 aria-hidden="true"
               />
-              <span>We don&apos;t store your document.</span>
+              <span className="text-sm font-medium text-[var(--ink)]">
+                {pdfFile
+                  ? `Selected: ${pdfFile.name}`
+                  : "Drop a PDF here, or tap to choose a file"}
+              </span>
+              <span className="mt-1 text-xs text-[var(--ink-faint)]">
+                Digital PDFs and scanned pages supported
+              </span>
+              <input
+                id="pdf-upload"
+                type="file"
+                accept="application/pdf,.pdf"
+                className="sr-only"
+                onChange={(e) => setPdfFile(e.target.files?.[0] ?? null)}
+              />
+            </label>
+          </TabsContent>
+
+          <TabsContent value="photo">
+            <label
+              htmlFor="photo-upload"
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => handleDrop(e, "photo")}
+              className={`flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-[2px] border border-dashed px-4 py-6 text-center transition-colors ${
+                isDragging
+                  ? "border-[var(--pen)] bg-[var(--paper)]"
+                  : "border-[var(--ink-faint)] bg-[var(--paper)] hover:border-[var(--ink)]"
+              }`}
+            >
+              <Camera
+                className="mb-2 h-6 w-6 text-[var(--pen)]"
+                aria-hidden="true"
+              />
+              <span className="text-sm font-medium text-[var(--ink)]">
+                {photoFile
+                  ? `Selected: ${photoFile.name}`
+                  : "Take a photo or drop a screenshot"}
+              </span>
+              <span className="mt-1 text-xs text-[var(--ink-faint)]">
+                PNG, JPG, or WEBP — opens camera on mobile
+              </span>
+              <input
+                id="photo-upload"
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="sr-only"
+                onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
+              />
+            </label>
+          </TabsContent>
+        </Tabs>
+
+        {localAvailable && (
+          <div className="flex items-center justify-between gap-3 border-t border-dashed border-[var(--rule)] pt-3">
+            <div className="flex items-start gap-2">
+              <Lock
+                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink-muted)]"
+                aria-hidden="true"
+              />
+              <div>
+                <label
+                  htmlFor="private-mode-switch"
+                  className="text-xs font-semibold text-[var(--ink)] cursor-pointer"
+                >
+                  Private mode (local Ollama)
+                </label>
+                <p className="text-xs text-[var(--ink-faint)]">
+                  Runs on your machine&apos;s local model (30–100 s); zero
+                  external calls.
+                </p>
+              </div>
             </div>
+            <Switch
+              id="private-mode-switch"
+              checked={llmMode === "local"}
+              onCheckedChange={handleModeChange}
+              aria-label="Toggle Private mode"
+            />
           </div>
-        </form>
-      </CardContent>
-    </Card>
+        )}
+
+        {errorMsg && (
+          <div
+            role="alert"
+            className="rounded-[2px] border-2 border-[var(--pen)] bg-[var(--paper)] p-3 text-sm text-[var(--pen)]"
+          >
+            <p className="font-semibold">{errorMsg.heading}</p>
+            {errorMsg.detail && (
+              <p className="mt-0.5 text-xs text-[var(--ink)]">{errorMsg.detail}</p>
+            )}
+            {errorMsg.hint && (
+              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                {errorMsg.hint}
+              </p>
+            )}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <Button type="submit" size="lg" disabled={submitting}>
+            {submitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                Marking up…
+              </>
+            ) : (
+              "Mark it up"
+            )}
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            disabled={submitting}
+            onClick={handleTrySample}
+          >
+            Try a sample
+            <SampleDataBadge className="ml-1" />
+          </Button>
+        </div>
+
+        <p className="text-xs text-[var(--ink-faint)]">
+          We don&apos;t store your document. Reports stay only in your browser
+          session.
+        </p>
+      </form>
+    </div>
   );
 }

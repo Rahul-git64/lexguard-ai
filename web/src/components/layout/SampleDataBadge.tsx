@@ -1,4 +1,3 @@
-import { FlaskConical } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function SampleDataBadge({
@@ -10,13 +9,12 @@ export function SampleDataBadge({
 }) {
   return (
     <span
-      title="This section is showing stub / fixture sample data because the live backend endpoint is offline or in fixture mode."
+      title="This section is showing stub / fixture sample data because the live backend endpoint is offline or returns stub: true."
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-dashed border-[var(--risk-medium-border)] bg-[var(--risk-medium-bg)] px-2.5 py-0.5 text-xs font-medium text-[var(--risk-medium-ink)]",
+        "inline-flex items-center gap-1.5 rounded-[2px] border border-dashed border-[var(--amber-ink)] bg-[var(--amber-bg)] px-2.5 py-0.5 text-xs font-medium text-[var(--amber-text)]",
         className
       )}
     >
-      <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       {label}
     </span>
   );
