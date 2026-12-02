@@ -5,7 +5,7 @@ Status: todo · in_progress · blocked · review · done
 
 | ID | Owner | Task | Model · thinking | Depends on | Status | Notes |
 |---|---|---|---|---|---|---|
-| CC-1 | Claude Code | Design doc: KG schema, case-library schema, retrieval, citation checker, LLM provider layer, real-data source registry | Claude Opus 5.5 · High | — | todo | |
+| CC-1 | Claude Code | Design doc: KG schema, case-library schema, retrieval, citation checker, LLM provider layer, real-data source registry | Claude Opus 5.5 · High | — | review | DESIGN.md, SOURCES_V2.md, legal/kg/schema.json, data/cases/schema.json; 5 contract proposals |
 | CC-2 | Claude Code | Backend v2 skeleton: all `/api/v2` endpoints per contract; `/analyze` real, others stub; contract tests | Claude Sonnet 5.5 · Medium | CC-1 | todo | |
 | CC-3 | Claude Code | Collect real data: Indian app terms, CCPA/CCI orders, consumer-commission judgments, with provenance | Claude Sonnet 5.5 · Medium | CC-1 | todo | |
 | CC-4 | Claude Code | Knowledge graph + `/findings/guidance` real | Claude Opus 5.5 · Medium | CC-1, CC-3 | todo | |
