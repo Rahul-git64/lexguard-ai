@@ -22,3 +22,15 @@ export function formatDate(isoDate: string): string {
     year: "numeric",
   }).format(parsed);
 }
+
+export function formatValidCaseDate(isoDate?: string | null): string | null {
+  if (!isoDate || !isoDate.trim()) return null;
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) return null;
+  if (parsed.getUTCFullYear() < 1990) return null;
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(parsed);
+}

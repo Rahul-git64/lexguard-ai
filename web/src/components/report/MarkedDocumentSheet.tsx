@@ -70,9 +70,17 @@ function MarkedSpan({
   markNumber: number;
   animate: boolean;
 }) {
-  if (finding.mitigated || finding.severity === "low") {
+  if (finding.mitigated) {
     return (
       <span className="underline decoration-dotted decoration-[var(--green-ink)] decoration-2 underline-offset-4 text-[var(--ink)]">
+        {text}
+      </span>
+    );
+  }
+
+  if (finding.severity === "low") {
+    return (
+      <span className="underline decoration-dotted decoration-[var(--ink-faint)] decoration-2 underline-offset-4 text-[var(--ink)]">
         {text}
       </span>
     );
@@ -126,8 +134,11 @@ function MarkedSpan({
 }
 
 function circleClasses(finding: Finding): string {
-  if (finding.mitigated || finding.severity === "low") {
+  if (finding.mitigated) {
     return "border-[var(--green-ink)] text-[var(--green-ink)]";
+  }
+  if (finding.severity === "low") {
+    return "border-[var(--ink-faint)] text-[var(--ink-faint)]";
   }
   if (finding.severity === "medium") {
     return "border-[var(--amber-ink)] text-[var(--amber-ink)]";
@@ -239,9 +250,9 @@ export function MarkedDocumentSheet({
       </div>
 
       <div className="border-t border-dashed border-[var(--rule)] pt-3 font-sans text-xs text-[var(--ink-faint)]">
-        Red circle = high risk · amber = read carefully · green dotted =
-        safeguard found / low risk · plain = no concern found. Every mark quotes
-        your document word for word.
+        red = high risk · amber = read carefully · grey dotted = low risk ·
+        green dotted = safeguard found · plain = no concern found. Every mark
+        quotes your document word for word.
       </div>
     </div>
   );

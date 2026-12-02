@@ -22,10 +22,16 @@ function circleStyle(finding: Finding): {
   circle: string;
   link: string;
 } {
-  if (finding.mitigated || finding.severity === "low") {
+  if (finding.mitigated) {
     return {
       circle: "border-[var(--green-ink)] text-[var(--green-ink)]",
       link: "text-[var(--green-ink)]",
+    };
+  }
+  if (finding.severity === "low") {
+    return {
+      circle: "border-[var(--ink-faint)] text-[var(--ink-faint)]",
+      link: "text-[var(--ink-faint)]",
     };
   }
   if (finding.severity === "medium") {
@@ -103,17 +109,19 @@ export default function ReportPage() {
         </div>
       </div>
 
-      {/* E_report two-column split: marked sheet left, stamp + memo + marked list right */}
+      {/* E_report two-column split: on mobile (< md), score/summary appear first; on desktop, marked sheet left + sidebar right */}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         {/* Left: Floating paper sheet */}
-        <div className="paper-sheet border border-[var(--rule)] p-5 sm:p-10">
+        <div className="order-2 md:order-1 paper-sheet border border-[var(--rule)] p-5 sm:p-10">
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
             <h1 className="font-serif text-lg sm:text-xl font-bold text-[var(--ink)]">
               {report.document?.title || "Contract Risk Report"}
             </h1>
             <span className="text-xs text-[var(--ink-faint)]">
-              {clauses.length} clause{clauses.length === 1 ? "" : "s"}
-              {report.meta?.pages ? ` · ${report.meta.pages} pages` : ""}
+              {clauses.length} {clauses.length === 1 ? "clause" : "clauses"}
+              {report.meta?.pages
+                ? ` · ${report.meta.pages} ${report.meta.pages === 1 ? "page" : "pages"}`
+                : ""}
             </span>
           </div>
 
@@ -160,12 +168,12 @@ export default function ReportPage() {
         </div>
 
         {/* Right: Stamp + Plain English memo + What we marked + Margin question */}
-        <aside className="space-y-6">
+        <aside className="order-1 md:order-2 space-y-6">
           <ScoreStamp
             score={report.score}
             band={report.band}
             bandLabel={report.band_label}
-            summaryLine={`${report.findings.length} marked clause${report.findings.length === 1 ? "" : "s"} · ${clauses.length} total clauses`}
+            summaryLine={`${report.findings.length} marked ${report.findings.length === 1 ? "clause" : "clauses"} · ${clauses.length} total ${clauses.length === 1 ? "clause" : "clauses"}`}
             isStub={Boolean(report.meta?.stub)}
             animate={firstView}
           />

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { CaseSummary } from "@/lib/api/types";
-import { formatDate } from "@/lib/utils";
+import { formatValidCaseDate } from "@/lib/utils";
 
 export function CaseCard({
   item,
@@ -14,6 +14,11 @@ export function CaseCard({
   const detailHref = fromReportId
     ? `/cases/${item.case_id}?fromReport=${encodeURIComponent(fromReportId)}`
     : `/cases/${item.case_id}`;
+  const validDate = formatValidCaseDate(item.date);
+  const pct =
+    item.relevance && item.relevance > 0
+      ? Math.round(item.relevance * 100)
+      : null;
 
   return (
     <div className="paper-card relative border border-[var(--rule)] p-5 pt-6 space-y-3.5">
@@ -28,17 +33,23 @@ export function CaseCard({
           <span className="font-medium text-[var(--ink-muted)]">
             {item.forum}
           </span>
-          <span>·</span>
-          <span>{formatDate(item.date)}</span>
+          {validDate && (
+            <>
+              <span>·</span>
+              <span>{validDate}</span>
+            </>
+          )}
           {item.citation && (
             <Badge variant="outline" className="font-mono text-[11px]">
               {item.citation}
             </Badge>
           )}
         </div>
-        <span className="font-medium text-[var(--ink)]">
-          {Math.round(item.relevance * 100)}% match
-        </span>
+        {pct !== null && (
+          <span className="font-medium text-[var(--ink)]">
+            {pct}% match
+          </span>
+        )}
       </div>
 
       <h3 className="font-serif text-lg font-bold text-[var(--ink)] leading-snug">

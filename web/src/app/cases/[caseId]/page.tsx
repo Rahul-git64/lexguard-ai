@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/input";
 import { SampleDataBadge } from "@/components/layout/SampleDataBadge";
 import { getCaseDetail } from "@/lib/api/client";
 import type { CaseDetail } from "@/lib/api/types";
-import { formatDate } from "@/lib/utils";
+import { formatValidCaseDate } from "@/lib/utils";
 
 export default function CaseDetailPage() {
   const params = useParams<{ caseId: string }>();
@@ -63,6 +63,11 @@ export default function CaseDetailPage() {
   }
 
   const isSample = detail.title.startsWith("SAMPLE CASE");
+  const validDate = formatValidCaseDate(detail.date);
+  const pct =
+    detail.relevance && detail.relevance > 0
+      ? Math.round(detail.relevance * 100)
+      : null;
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -90,9 +95,11 @@ export default function CaseDetailPage() {
               {detail.citation}
             </Badge>
           )}
-          <span className="text-xs font-medium text-[var(--ink-faint)]">
-            {Math.round(detail.relevance * 100)}% relevance
-          </span>
+          {pct !== null && (
+            <span className="text-xs font-medium text-[var(--ink-faint)]">
+              {pct}% relevance
+            </span>
+          )}
         </div>
 
         <h1 className="font-serif text-2xl font-bold text-[var(--ink)] sm:text-3xl leading-snug">
@@ -101,8 +108,12 @@ export default function CaseDetailPage() {
 
         <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--ink-muted)]">
           <span className="font-medium text-[var(--ink)]">{detail.forum}</span>
-          <span>·</span>
-          <span>{formatDate(detail.date)}</span>
+          {validDate && (
+            <>
+              <span>·</span>
+              <span>{validDate}</span>
+            </>
+          )}
         </div>
 
         {(detail.outcome || detail.penalty) && (
