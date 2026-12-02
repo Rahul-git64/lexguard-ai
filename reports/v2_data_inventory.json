@@ -1,0 +1,34 @@
+{
+  "statute_instruments": {
+    "count": 11,
+    "current_version": {
+      "unknown": 11
+    },
+    "missing_sha256": []
+  },
+  "cases": {
+    "folders": 25,
+    "by_state": {
+      "draft": 23,
+      "collected": 2
+    },
+    "collected_or_verified_by_clause_type": {
+      "auto_renewal_trap": 2
+    },
+    "collected_or_verified_by_forum_type": {
+      "regulator_order": 2
+    },
+    "with_problems": []
+  },
+  "company_terms": {
+    "count": 0,
+    "missing_sha256": []
+  },
+  "automated_fetches": {
+    "count": 55,
+    "by_http_status": {
+      "200": 54,
+      "404": 1
+    }
+  }
+}

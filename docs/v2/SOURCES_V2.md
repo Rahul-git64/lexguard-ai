@@ -61,7 +61,7 @@ fair dealing for research / criticism under Copyright Act, 1957 s.52 — not ver
 | B4 | **Consumer Commissions via e-Jagriti** — e-jagriti.gov.in (confirm); legacy **CONFONET** judgment search — confonet.nic.in (Judgement Search) | NCDRC, State and District Commission judgments: subscriptions, refunds, e-commerce, online services, arbitration clauses in consumer contracts | Government portal; check terms and robots; judgment search is interactive | **Human searches and downloads** (no automated scraping of the search UI) | 15–25 |
 | B5 | **Supreme Court of India** — sci.gov.in judgments (confirm) | Leading judgments on consumer disputes vs arbitration and on unilateral arbitrator appointment (leads only: Emaar MGF v. Aftab Singh; Perkins Eastman v. HSCC; TRF v. Energo; CORE v. ECI-SPIC-SMO-MCML) | Government publication | Direct PDF download of the official copy | 3–6 |
 | B6 | **High Courts** — judgments.ecourts.gov.in / individual High Court sites (confirm) | Unfair standard-form terms, arbitration clauses in consumer-facing contracts, digital platform terms | Government portals | Human search and download | 2–5 |
-| B7 | **Grahak-Nyay datasets** (JUSTNLP 2025; code and data at github.com/ShreyGanatra/GrahakNyay per the ACL Anthology page) | Consumer-law Q&A sets (GeneralQA, SectoralQA, SyntheticQA) and NyayChat conversations — **not** court judgments. Use only for chat evaluation, if the licence allows | **Licence not found yet — check the repo LICENSE file before any use.** The synthetic parts must never be shown as real cases | `git clone` at a pinned commit, if licensed | Evaluation only |
+| B7 | **Grahak-Nyay datasets** (JUSTNLP 2025; code and data at github.com/ShreyGanatra/GrahakNyay per the ACL Anthology page) | Consumer-law Q&A sets (GeneralQA, SectoralQA, SyntheticQA) and NyayChat conversations — **not** court judgments. Use only for chat evaluation, if the licence allows | **Checked 2026-12-02 through the GitHub API: no licence.** The repo's `license` field is empty and `/license` returns 404; the repo has no LICENSE file. Without a licence we have no right to reuse it, so **do not use**. Contents seen: `data/GeneralQA`, `data/NyayChat`, `data/SectoralQA` plus `code/`. No folder of court judgments is present, so the "570 judgments" mentioned in the task prompt was not found in the public repo. Ask the authors, or use only if they add a licence. Synthetic items must never be shown as real cases | none | Not used |
 
 Finding aids (lead discovery only, never the stored copy): LiveLaw and Bar & Bench consumer
 digests, SpicyIP, law-firm notes, and Indian Kanoon (a private aggregator — check its terms;
@@ -93,6 +93,34 @@ Licence notes: Indian statutes, rules and court judgments are generally not subj
 copyright for reproduction (lead: Copyright Act s.52(1)(q) — **verify**). Record each site's
 own terms of use anyway. Store the PDFs in `legal/sources/` with sha256. Store large Gazette
 PDFs git-ignored with hash only.
+
+## Collection status after CC-3 (2026-12-02/03)
+
+Counts come from `reports/v2_data_inventory.json` (run `python -m scripts.v2.data_inventory`).
+
+- **Automated, allowed hosts.** Only two official hosts answered politely: `consumeraffairs.gov.in`
+  (Acts and Rules page) and `ccpa.doca.gov.in` (CCPA orders list). Their robots.txt files impose
+  no restriction, and requests ran at 1 per second. Terms-of-use pages of both sites were not
+  read by a human yet, so `licence_note` says "not yet confirmed".
+- **Blocked or manual only.** `indiacode.nic.in` and `www.meity.gov.in` returned HTTP 403 and
+  `www.rbi.org.in` returned 418 to an automated request; `egazette.gov.in`, `e-jagriti.gov.in`,
+  `confonet.nic.in`, `ncdrc.nic.in` and the court sites are search portals. All of these are in
+  `MANUAL_ONLY` in `scripts/v2/fetch_official.py` and are covered by `HUMAN_DOWNLOADS.md`.
+- **CCPA orders.** The portal lists 238 orders (`data/catalogs/ccpa_orders_catalog.json`). We
+  requested 26 chosen for relevance to consumer-online terms and dark patterns. One (Flinto
+  Learning Solutions, 2025-03-13) is a 0-byte file on the official site and was not stored.
+  Of the 25 originals stored, 2 have `meta.json` (status `collected`); the other 23 are drafts that a
+  human reviewer must classify (see `meta.draft.json`, which lists candidate sentences).
+- **Instruments.** 11 official PDFs from the Acts and Rules page are stored (Consumer Protection
+  Act 2019 and its notifications, E-Commerce Rules 2020 with corrigendum and the 2021 and 2026
+  amendments, Dark Patterns Guidelines 2023, Jurisdiction Rules 2021, Consumer Commission Rules and
+  Procedure Regulations 2020). Whether each is the *current consolidated* text is `unknown`.
+- **Not collected, by design.** CCI, NCLAT, Supreme Court and High Court material, e-Jagriti and
+  CONFONET judgments, DPDP, Arbitration Act, Contract Act, RBI instruments, and company terms
+  of service: manual only (`HUMAN_DOWNLOADS.md`). The press-reported leads (CCPA v. PhysicsWallah,
+  McAfee, Zepto; PharmEasy) were all found on the official list; PhysicsWallah (2026-06-01) and
+  McAfee (2026-05-20) match the dates in the press reports we had. The Zepto order is dated
+  2025-12-04 on the official list.
 
 ## Expected totals after CC-3
 - Terms documents: 15–20 (git-ignored originals; hashes tracked).

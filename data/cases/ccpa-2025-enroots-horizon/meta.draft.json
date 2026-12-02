@@ -1,0 +1,39 @@
+{
+  "case_id": "ccpa-2025-enroots-horizon",
+  "title": "In matter Of Enroots Horizon Pvt. Ltd.",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2025-11-07",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1762940656-Enroots_Horizon.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "bbdfbbf37fb54873168866b1e11e059f4bc3fcd77f49de8fa14016a73f17129f",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 12,
+    "ocr_used": true,
+    "chars": 29110
+  },
+  "candidate_clause_types": [
+    "auto_renewal_trap",
+    "no_refunds"
+  ],
+  "candidate_operative_sentences": [
+    "In light of the above observations, CCPA hereby issues the following direction to the opposite party under Section 21 read with Section 20 of the Consumer Protection Act, 2019: a) b) c) To always, maintain a proper and updated list of direct sellers stating the ID number, name, contact number and ci",
+    "Considering the facts and circumstances of the case and having regard to the factors enumerated in section 21(7) of Act, the CCPA rules that opposite party shall pay a penalty of = 50,000/- for publishing false and misleading advertisement that affected the consumers as a class. e) The opposite part",
+    "The above order and directions are passed in exercise of the powers conferred upon CCPA under section 10, 20, 21 of the Consumer Protection Act 2019."
+  ],
+  "review_note": "operative sentence found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

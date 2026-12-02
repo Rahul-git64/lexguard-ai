@@ -20,3 +20,10 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
+data/inbox/
+data/catalogs/raw_pages/
+
+# CC-3: PDF/HTML originals are not committed until a human confirms each site's terms of use.
+# meta.json keeps source_url + sha256, so any original can be re-downloaded and checked.
+data/cases/*/original.*
+legal/sources/*.pdf

@@ -1,0 +1,29 @@
+{
+  "case_id": "ccpa-2026-mcafee",
+  "title": "In the matter of: Use of dark patterns resulting in unfair trade practice, misleading advertisement, and violation of consumer rights by McAfee Software India Private Limited.",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2026-05-20",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/McAfeeisi.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "b9d8b6be93961660d7d20182f0ef3138032cc7d209f6fb40f7730f5067a87b21",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 18,
+    "ocr_used": true,
+    "chars": 40007
+  }
+}

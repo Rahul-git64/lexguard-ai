@@ -1,0 +1,39 @@
+{
+  "case_id": "ccpa-2023-google-gpay",
+  "title": "In matter Of Google India Digital Service Pvt. Ltd. (G-Pay)",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2023-12-29",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1704705211-CCPA%20Final%20Order%20to%20Google%20India%20Digital%20Service%20Pvt.%20Ltd.%20%28G-Pay%29%2029.12.2023.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "07651cb300a1b0365e74085bc8fe96947b70584f329f24ce2ed7280fc563a80e",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 3,
+    "ocr_used": true,
+    "chars": 4290
+  },
+  "candidate_clause_types": [
+    "no_refunds"
+  ],
+  "candidate_operative_sentences": [
+    "In view of the above, the Central Authority issues the following directions: a.",
+    "The Company is directed to pro-actively approach the remaining 47 consumers in order to expeditiously resolve their refunds through other modes such as sending text messages and calling these pending users clearly stating that the amount deducted unnecessarily during transactions via G-Pay to the re",
+    "The Company is directed to create a link on their website to facilitate the process of claiming G-Pay refunds.",
+    "Further, the Company is directed to make an additional effort to expedite refunds to the remaining 47 users within a month from the date of receipt of this communication and submit a compliance report to this authority within 30 days."
+  ],
+  "review_note": "operative sentence NOT found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

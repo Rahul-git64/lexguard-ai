@@ -1,0 +1,6 @@
+{
+  "extractor": "pytesseract (no text layer)",
+  "pages": 16,
+  "ocr_used": true,
+  "chars": 30041
+}

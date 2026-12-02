@@ -1,0 +1,40 @@
+{
+  "case_id": "ccpa-2024-swiggy",
+  "title": "Swiggy Limited",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2024-10-16",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1729844421-CCPA%20Swiggy%20Order%20dated%2016.10.2024.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "1f0ee196c3b014860164cef053c2ab4ef59c832ec556809c506995e692110bd0",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 8,
+    "ocr_used": true,
+    "chars": 15429
+  },
+  "candidate_clause_types": [
+    "auto_renewal_trap",
+    "no_refunds",
+    "unilateral_change"
+  ],
+  "candidate_operative_sentences": [
+    "In light of above, the Central Authority issues the following directions: a.",
+    "The Company is directed to submit a tabular sheet detailing the updated status of the 10,590 grievances registered on the National Consumer Helpline (NCH), including the specific number of refunds issued to consumers. b.",
+    "The Company is directed to file written submissions outlining the steps taken to expedite the processing of refunds, as well as their future course of action regarding deficiencies in service."
+  ],
+  "review_note": "operative sentence NOT found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

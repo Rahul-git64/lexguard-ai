@@ -1,0 +1,38 @@
+{
+  "case_id": "ccpa-2025-bookmyshow",
+  "title": "BookMyShow",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2025-02-11",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/bookmyshow.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "9d2982f883e9e6abb6566fd295c03555da43fc6b88a00eab986846aa84477d6b",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 9,
+    "ocr_used": true,
+    "chars": 17438
+  },
+  "candidate_clause_types": [
+    "auto_renewal_trap",
+    "no_refunds"
+  ],
+  "candidate_operative_sentences": [
+    "CCPA hereby issues the following directions to the Opposite Party: a.",
+    "The Opposite Party is directed to submit the detailed information within a month from the date of receipt of this communication."
+  ],
+  "review_note": "operative sentence NOT found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

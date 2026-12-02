@@ -1,0 +1,34 @@
+{
+  "case_id": "ccpa-2023-makemytrip",
+  "title": "In matter Of MakeMyTrip India Pvt. Ltd.",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2023-11-24",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1704705530-CCPA%20Final%20Order%20to%20MakeMyTrip%20India%20Pvt.%20Ltd.%2024.11.2023.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "0fcacf20cb5e33062d46f75732dfe9f1344a4ab750d265aea4863f853fc018c3",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 3,
+    "ocr_used": true,
+    "chars": 4510
+  },
+  "candidate_clause_types": [
+    "no_refunds"
+  ],
+  "candidate_operative_sentences": [],
+  "review_note": "operative sentence NOT found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

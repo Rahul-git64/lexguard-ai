@@ -1,0 +1,41 @@
+{
+  "case_id": "ccpa-2025-firstcry",
+  "title": "In matter Of Digital Age Retail Pvt. Ltd. (FirstCry)",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2025-09-24",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1759733477-CCPAs_Final_Order_FirstCry.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "5b95523b89a479832f9c9780f825044be1b7ccd7894a8227568a6b98dd8b2944",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 27,
+    "ocr_used": true,
+    "chars": 55016
+  },
+  "candidate_clause_types": [
+    "auto_renewal_trap",
+    "no_refunds"
+  ],
+  "candidate_operative_sentences": [
+    "25 The CCPA is empowered under Section- 21 read with section 20 of the Consumer Protection Act, 2019 to issue directions to the advertiser of false or misleading advertisement to discontinue or modify the advertisement and if necessary, it may, by order, impose a penalty which may extend to ten lakh",
+    "2019, CCPA hereby issues the following direction to the opposite party: The Opposite Party is directed to forthwith refrain from publishing or displaying any advertisement, representation, or price statement that is likely to mislead consumers regarding the final payable amount, including any repres",
+    "Considering the facts and circumstances of the case highlighted above and having regard to the factors enumerated in section 21(7) of Act, the CCPA rules, the wider reach of the brand, the Opposite party shall pay a penalty of = 2,00,000/- within 15 days for publishing false and misleading price rep",
+    "It is also hereby clarified that these directions/order are without prejudice to any proceedings or determinations by the Central Board of Indirect Taxes and Customs (CBIC) regarding the company’s compliance with the Goods and Services Tax laws.",
+    "The above order and directions are passed in exercise of the powers conferred upon CCPA under section 10, 20, 21 of the Consumer Protection Act 2019."
+  ],
+  "review_note": "operative sentence found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

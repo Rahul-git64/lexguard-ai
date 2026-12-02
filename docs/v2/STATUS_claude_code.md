@@ -1,50 +1,47 @@
 # STATUS — Claude Code
 
-## Task CC-2 — backend v2 skeleton (2026-12-02) · status: review
+## Task CC-3 — real data collection (2026-12-02/03) · status: review
 
-**Built**
-- `backend/app/api/v2/` (`models.py`, `mapping.py`, `stubs.py`, `router.py`), mounted at
-  `/api/v2` in `main.py`. Models are hand-written (no generator installed) and checked
-  against `api/openapi.yaml` by the tests.
-- **Real:** `/analyze`, `/health`, `/config`, `/knowledge/clause-types`.
-  - `/analyze` maps `lexguard.analyze` to `Report`: stable `clause_id` (`c001`…), hashed
-    `finding_id`, 16 clause types (15 from DESIGN §1a plus `other_concern` for LLM-verified
-    points), severity cut-offs (high ≥ 20, medium 10–19, low < 10), SHAP `reasons`,
-    `mitigated`, `statute_ids`, `band`, `document.clauses`, `meta`. `include_summary=false`
-    skips the LLM. Refusals are HTTP 422 `Refusal` (`not_a_contract`, `prompt_injection`,
-    `unreadable`, `too_long`, `empty`).
-  - `/config` lists `local` only when Ollama is reachable. `api` mode is not offered yet.
-- **Stubs** (`"stub": true`, text starts `SAMPLE`): `/findings/guidance`, `/cases/search`,
-  `/cases/{id}` (only `sample-case`; others 404), `/chat`, `/chat/stream` (real SSE: `token`
-  events then `final`), `/draft`. No realistic-looking case, statute or forum.
-- CORS: `http://localhost:3000` plus `LEXGUARD_ALLOWED_ORIGINS`.
-- `docs/v2/API_RUN.md`; `scripts/v2_measure_rss.py` → `reports/v2_api_rss.json`.
-- The 5 CC-1 proposals in `CONTRACT_CHANGES.md` are set to `accepted`.
+**Tools** (`scripts/v2/`): `fetch_official.py` (1 request/s, robots.txt, stops on 401/403/418/429,
+manual-only host list, tracked log `data/catalogs/fetch_log.jsonl`), `collect_official.py`
+(CCPA catalog / orders / instruments), `extract_case_text.py` (PyMuPDF, OCR only without a text
+layer), `ingest_manual.py` (files the human puts in `data/inbox/`), `build_case_meta.py`,
+`data_inventory.py` → `reports/v2_data_inventory.json`. Every figure below comes from that file.
 
-**Files changed:** the package above; `backend/app/main.py` (CORS, router);
-`backend/app/lexguard.py` (additive only: `analyze()` also returns `clauses`, model findings
-carry `shap_tokens`; v1 callers ignore them); `tests/api_v2/` (4 files); the docs listed.
+**Collected (official hosts only, all with source_url, retrieved_on, sha256)**
+- **11 instruments** in `legal/sources/` (+ `INDEX.csv`, text in `legal/sources/text/`): Consumer
+  Protection Act 2019 (+ corrigendum, coming-into-force notification), E-Commerce Rules 2020
+  (+ corrigendum, 2021 and 2026 amendments), Dark Patterns Guidelines 2023, Jurisdiction Rules 2021,
+  Consumer Commission Rules 2020, Commission Procedure Regulations 2020. `current_version` is
+  `unknown` for all 11.
+- **CCPA catalog:** 238 orders listed (`data/catalogs/ccpa_orders_catalog.json`).
+- **26 CCPA orders requested; 25 stored** (Flinto Learning is a 0-byte file on the official site).
+  Folders: `data/cases/<id>/` with text.txt and extraction.json. **2 have `meta.json` (status
+  `collected`)**: PharmEasy/Axelia and McAfee. **23 are drafts** (`meta.draft.json` lists candidate
+  clause types and operative sentences) because I would not guess: no "directed to pay a penalty"
+  sentence or no strong clause pattern. Inventory: 25 folders = 23 draft + 2 collected.
+- 23 of the 25 texts came from OCR (scanned orders); 2 have a text layer. OCR errors exist (the rupee sign is read as
+  "=" or "€"; one McAfee case number read "YY-…", so `case_number` is null there).
+- **Grahak-Nyay:** no licence (API `license: null`, `/license` 404), only Q&A/chat data, no
+  judgment corpus found → **not used** (SOURCES_V2 §B7).
+- **Honest gap:** the target of 20 *collected* cases by 6 Dec is **not met** in the strict sense:
+  2 classified, 23 awaiting a reviewer. The 8 priority clause types match dark-pattern orders
+  weakly; most CCPA orders are about misleading ads or service charges.
 
-**Tests:** `pytest tests` → **44 passed** (24 new in `tests/api_v2`, 20 existing).
-Every endpoint's response validates against `api/openapi.yaml`; the three `demo_docs` texts
-score in the order fair < moderate < predatory (looks_okay / read_carefully / think_twice);
-a recipe gives 422 `not_a_contract`; an injection gives 422 `prompt_injection`; SSE
-framing and CORS are checked; v1 `/api/v1/analyze`, `/api/v1/health` and `/` still work.
-`ruff` is clean for the new files (two long lines in `main.py` were already there).
+**Not fetched, because blocked or manual by policy:** indiacode (403), meity (403), rbi (418),
+egazette, e-Jagriti, CONFONET, NCDRC, court sites. See `docs/v2/HUMAN_DOWNLOADS.md` (judgments,
+7 statute items, 17 company terms; about 2 hours).
 
-**Memory (`reports/v2_api_rss.json`, Windows, Python 3.13):** **217.5 MB** after start-up
-and **220.4 MB** after one `/analyze` (first call 32.9 ms). That is under the 512 MB
-budget, with no transformer and no Ollama in the process. Re-measure on the Linux Docker
-image in AG-4.
+**Git:** PDF originals are git-ignored (site terms unconfirmed; ~72 MB); text, hashes and URLs are
+tracked, so a clone can re-download and verify. `data/inbox/` is git-ignored.
 
-**Open problems**
-- The warm-up uses FastAPI `on_event`, deprecated (a warning, no failure).
-- `llm_mode: "api"` returns `summary.status: "failed"` until CC-6.
-- Scores come from the v1 model; the known weaknesses in `docs/DEMO_SPECTRUM.md` still apply
-  (e.g. the Roblox "data selling" false positive).
-- `datamodel-code-generator` was not installed; models are hand-written.
+**Tests:** `pytest tests` → **78 passed** (34 new in `tests/data_v2`: meta schema, quote ⊂ text.txt,
+sha256, index vs files, inventory, fetch policy refuses manual-only hosts, notes parser). ruff clean.
+
+**Open problems:** terms-of-use of consumeraffairs.gov.in and ccpa.doca.gov.in not read by a human;
+`current_version` unknown; clause types on the 2 metas are keyword-based (need review).
 
 **What the human must do**
-1. Review and merge `v2/backend` (this branch) into master when satisfied.
-2. Tell Antigravity the API is ready for AG-3 wiring (stubs show `stub: true`).
-3. Say "go CC-3" to start real-data collection.
+1. Do `HUMAN_DOWNLOADS.md` (start with the judgments), then run its section 4 commands.
+2. Read the two sites' terms of use, then tell Claude; originals can then be committed.
+3. Name the reviewer for the 23 draft cases (CC-4/CC-5 or you), and for `verified` status.
