@@ -1,0 +1,10 @@
+{
+  "rss_mb_after_startup": 217.5,
+  "rss_mb_after_one_analyze": 220.4,
+  "first_analyze_ms": 32.9,
+  "document": "3_predatory_bnpl_loan.txt",
+  "model": "Track A (LightGBM + TreeSHAP); no transformer; Ollama not used (include_summary=false)",
+  "python": "3.13.3",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "design_budget_mb": 512
+}

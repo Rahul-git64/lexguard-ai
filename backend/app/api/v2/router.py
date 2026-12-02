@@ -1,0 +1,214 @@
+"""`/api/v2` router: contract-first skeleton (CC-2).
+
+`/analyze`, `/health`, `/config` and `/knowledge/clause-types` are real. Everything else returns
+clearly-marked sample data with `"stub": true`.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from collections.abc import Iterator
+
+from fastapi import APIRouter
+from fastapi.responses import JSONResponse, StreamingResponse
+
+from backend.app.api.v2 import mapping, stubs
+from backend.app.api.v2.models import (
+    AnalyzeRequest,
+    CaseDetail,
+    CaseSearchRequest,
+    CaseSearchResponse,
+    ChatRequest,
+    ChatResponse,
+    ClauseType,
+    Config,
+    DraftRequest,
+    DraftResponse,
+    Guidance,
+    GuidanceRequest,
+    Health,
+    Refusal,
+    Report,
+)
+
+API_VERSION = "2.0.0-draft.2"
+MAX_TEXT_CHARS = 200_000
+_NO_TEXT_MSG = "No readable text was found in the file. Try pasting the text instead."
+DRAFT_TYPES = ["legal_notice", "consumer_complaint", "negotiation_email", "fair_clause"]
+
+router = APIRouter(prefix="/api/v2")
+
+
+# --------------------------------------------------------------------------- helpers
+def _refusal(reason: str, message: str) -> JSONResponse:
+    return JSONResponse(status_code=422, content=Refusal(reason=reason, message=message).model_dump())  # type: ignore[arg-type]
+
+
+_ollama_cache: dict[str, object] = {"t": 0.0, "model": None}
+
+
+def _local_llm_model() -> str | None:
+    """Ollama model name if reachable (cached 15 s so /health and /config stay cheap)."""
+    now = time.monotonic()
+    if now - float(_ollama_cache["t"]) > 15:  # type: ignore[arg-type]
+        from backend.app import lexguard
+
+        _ollama_cache.update(t=now, model=lexguard.pick_model())
+    return _ollama_cache["model"]  # type: ignore[return-value]
+
+
+def _predictor():
+    from backend.app.main import _predictor as get
+
+    return get()
+
+
+# --------------------------------------------------------------------------- real endpoints
+@router.get("/health", response_model=Health)
+def health() -> dict[str, object]:
+    try:
+        _predictor()
+        classifier = "ok"
+    except Exception:  # noqa: BLE001
+        classifier = "unavailable"
+    components = {
+        "classifier": classifier,
+        "knowledge_graph": "stub",
+        "case_library": "stub",
+        "chat": "stub",
+        "drafter": "stub",
+        "llm_local": "ok" if _local_llm_model() else "unavailable",
+        "llm_api": "unavailable",
+    }
+    return {"status": "ok" if classifier == "ok" else "degraded", "components": components}
+
+
+@router.get("/config", response_model=Config)
+def config() -> dict[str, object]:
+    return {
+        "version": API_VERSION,
+        "doc_types": ["consumer_online"],
+        "llm_modes": ["local"] if _local_llm_model() else [],
+        "draft_types": DRAFT_TYPES,
+    }
+
+
+@router.get("/knowledge/clause-types", response_model=list[ClauseType], response_model_exclude_none=True)
+def clause_types() -> list[dict[str, object]]:
+    return mapping.clause_type_catalogue()
+
+
+@router.post("/analyze", response_model=Report, response_model_exclude_none=True,
+             responses={422: {"model": Refusal}})
+def analyze(req: AnalyzeRequest):  # noqa: ANN201
+    from backend.app import lexguard
+    from backend.app.guardrails import core as guardrails
+    from backend.app.main import split_clauses
+
+    t0 = time.perf_counter()
+    text = req.text or ""
+    source: dict[str, object] = {"source": "pasted text", "pages": 1, "ocr": False}
+    if req.file_b64:
+        name = req.filename or ("document.pdf" if req.file_b64.startswith("JVBER") else "document.txt")
+        try:
+            text, source = lexguard.extract_text(name, req.file_b64)
+        except Exception as exc:  # noqa: BLE001
+            return _refusal("unreadable", f"The file could not be read: {exc}")
+    text = text.strip()
+    if not text:
+        if req.file_b64:
+            return _refusal("unreadable", _NO_TEXT_MSG)
+        return _refusal("empty", "Paste some text or upload a file to analyse.")
+    if req.file_b64 and len(text) < 20:
+        return _refusal("unreadable", _NO_TEXT_MSG)
+    if len(text) > MAX_TEXT_CHARS:
+        return _refusal("too_long", f"The document is longer than {MAX_TEXT_CHARS:,} characters.")
+    gate = guardrails.check(text)
+    if not gate["passed"]:
+        reason = "prompt_injection" if gate.get("stage") == 1 else "not_a_contract"
+        return _refusal(reason, str(gate.get("reason", "This text was not analysed.")))
+
+    use_llm = req.include_summary and req.llm_mode != "api"
+    out = lexguard.analyze(text, _predictor(), split_clauses, use_llm=use_llm, from_file=bool(req.file_b64))
+
+    clauses: list[str] = out["clauses"]  # type: ignore[assignment]
+    ids = mapping.clause_ids(clauses)
+    findings = [mapping.map_finding(f, clauses, ids) for f in out["findings"]]  # type: ignore[union-attr]
+
+    llm: dict[str, object] = out["llm"]  # type: ignore[assignment]
+    if not req.include_summary:
+        summary: dict[str, object] = {"status": "skipped"}
+    elif req.llm_mode == "api":
+        summary = {"status": "failed", "text": "The hosted summary is not available yet."}
+    elif llm.get("available"):
+        summary = {"status": "ready", "text": f"{llm.get('what_it_is', '')} {llm.get('summary', '')}".strip()}
+    else:
+        summary = {"status": "failed", "text": str(llm.get("reason", "The summary is not available."))}
+
+    kind = str(source.get("source", ""))
+    first_line = text.splitlines()[0].strip()[:80]
+    return {
+        "report_id": mapping.new_report_id(),
+        "doc_type": "consumer_online",
+        "score": int(out["score"]),  # type: ignore[call-overload]
+        "band": mapping.BAND[str(out["level"])],
+        "band_label": str(out["verdict"]),
+        "summary": summary,
+        "findings": findings,
+        "questions": list(out["questions"]),  # type: ignore[call-overload]
+        "document": {
+            "title": req.filename or first_line,
+            "clauses": [{"clause_id": i, "text": c} for i, c in zip(ids, clauses, strict=True)],
+        },
+        "meta": {
+            "pages": int(source.get("pages", 1)),  # type: ignore[call-overload]
+            "clauses": len(clauses),
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000),
+            "input_kind": kind if kind in ("pdf", "image") else "text",
+            "stub": False,
+        },
+        "disclaimer": mapping.DISCLAIMER,
+    }
+
+
+# --------------------------------------------------------------------------- stub endpoints
+@router.post("/findings/guidance", response_model=Guidance, response_model_exclude_none=True)
+def findings_guidance(req: GuidanceRequest) -> dict[str, object]:
+    return stubs.guidance(req.finding.finding_id)
+
+
+@router.post("/cases/search", response_model=CaseSearchResponse, response_model_exclude_none=True)
+def cases_search(req: CaseSearchRequest) -> dict[str, object]:
+    return stubs.case_search()
+
+
+@router.get("/cases/{case_id}", response_model=CaseDetail, response_model_exclude_none=True,
+            responses={404: {"description": "Unknown case_id"}})
+def case_detail(case_id: str):  # noqa: ANN201
+    if case_id != stubs.SAMPLE_CASE_ID:
+        return JSONResponse(status_code=404, content={"detail": "Unknown case_id"})
+    return stubs.case_detail()
+
+
+@router.post("/chat", response_model=ChatResponse, response_model_exclude_none=True)
+def chat(req: ChatRequest) -> dict[str, object]:
+    return stubs.chat()
+
+
+@router.post("/chat/stream")
+def chat_stream(req: ChatRequest) -> StreamingResponse:
+    """Server-Sent Events: several `token` events, then one `final` (ChatResponse JSON)."""
+    final = stubs.chat()
+
+    def events() -> Iterator[str]:
+        for word in str(final["answer"]).split(" "):
+            yield f"event: token\ndata: {word} \n\n"
+        yield f"event: final\ndata: {json.dumps(final)}\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream")
+
+
+@router.post("/draft", response_model=DraftResponse, response_model_exclude_none=True)
+def draft(req: DraftRequest) -> dict[str, object]:
+    return stubs.draft(req.draft_type)

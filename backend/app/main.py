@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import os
 import re
 import time
 from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -22,6 +24,14 @@ app = FastAPI(
     title="UnTrap API",
     description="Local-first detection and statutory grounding of predatory clauses under Indian law.",
     version=APP_VERSION,
+)
+
+# CORS: the Next.js dev server plus any origins in LEXGUARD_ALLOWED_ORIGINS (comma-separated).
+_ORIGINS = ["http://localhost:3000"] + [
+    o.strip() for o in os.environ.get("LEXGUARD_ALLOWED_ORIGINS", "").split(",") if o.strip()
+]
+app.add_middleware(
+    CORSMiddleware, allow_origins=_ORIGINS, allow_methods=["GET", "POST", "OPTIONS"], allow_headers=["*"]
 )
 
 
@@ -113,6 +123,11 @@ def analyze(req: AnalyzeRequest) -> dict[str, object]:
                 "total_ms": round((time.perf_counter() - t0) * 1000, 1),
                 "disclaimer": "Informational only, not legal advice."})
     return out
+
+
+from backend.app.api.v2 import router as v2_router  # noqa: E402
+
+app.include_router(v2_router)
 
 
 @app.on_event("startup")
