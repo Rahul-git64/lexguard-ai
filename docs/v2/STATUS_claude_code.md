@@ -1,41 +1,51 @@
 # STATUS — Claude Code
 
-## Task CC-3b — case review sheet (2026-12-03) · status: review
+## Current: CC-3b — case review sheet (2026-12-03) · status: review
 
-**Built**
-- `docs/v2/CASE_REVIEW.csv`: one row for each of the 25 CCPA orders in `data/cases/`, with
-  `in_scope`, `proposed_clause_types`, `operative_quote`, `penalty_quote`, `notes`, and empty
-  `penalty_corrected`, `approve` and `reviewer_note` columns for you. (`reviewer_note` is one extra
-  column, so a "no" can carry your reason.) Saved as UTF-8 with a BOM so Excel opens it.
-- Every quote is copied from the raw `text.txt` with its original line breaks, OCR errors included.
-  A test checks all 25 operative quotes and all 13 penalty quotes are exact substrings.
-- `scripts/v2/build_case_review.py` builds the sheet (it refuses to overwrite once you have typed
-  in it). `scripts/v2/apply_case_review.py` applies your decisions: dry run by default,
-  `--apply` to write. `approve=yes` → `status: verified`, `verified_by: "N. Rahul"`,
-  `verification: checked_by_team`, penalty = `penalty_corrected` if filled, else the OCR quote.
-  `approve=no` → `status: withdrawn` + your note. Blank = untouched. Any bad row blocks everything.
-- `data/cases/schema.json` gained `verification` and `withdrawn_reason`, and withdrawn cases no
-  longer need an outcome or clause type. `docs/v2/CASE_REVIEW_HOWTO.md` explains the Excel steps.
+- `docs/v2/CASE_REVIEW.csv`: one row for each of the 25 CCPA orders in `data/cases/`: `in_scope`,
+  `proposed_clause_types`, `operative_quote`, `penalty_quote`, `notes`, plus your empty columns
+  `penalty_corrected`, `approve` and `reviewer_note` (an extra column so a "no" can carry a reason).
+  UTF-8 with a BOM, so Excel opens it correctly.
+- Every quote is copied from the raw `text.txt`, OCR errors included. A test checks all 25 operative
+  quotes and all 13 penalty quotes are exact substrings.
+- `scripts/v2/build_case_review.py` builds the sheet (it will not overwrite once you have typed in it).
+  `scripts/v2/apply_case_review.py` applies your decisions: dry run by default, `--apply` to write.
+  `yes` → `verified` (`verified_by` "N. Rahul", `verification` checked_by_team, penalty =
+  `penalty_corrected` if filled, else the OCR quote). `no` → `withdrawn` + your note. Blank = untouched.
+  One bad row blocks all writes.
+- `data/cases/schema.json` gained `verification` and `withdrawn_reason`; withdrawn cases need no
+  outcome or clause type. `docs/v2/CASE_REVIEW_HOWTO.md` has the Excel steps.
 
-**Triage result (counted from the CSV)**
-- in_scope: **10 yes, 9 partial, 6 no**. The 6 "no" are misleading-ad or product-listing orders.
-- **3 rows propose a clause type** (all `auto_renewal_trap`): PharmEasy (pre-added membership),
-  McAfee (renewal screen with no cancel option) and Zepto (pre-ticked membership; flagged as a weak match).
-- **7 in-scope rows have no matching clause type**: IndiGo seat prompts, BookMyShow and
-  PhysicsWallah pre-ticked donations, SpiceJet pre-ticked consent, Namma Yatri, Ola and Rapido tip
-  nudges. The script refuses `approve=yes` on them until a clause type exists.
-- One file problem: the 2025 Rapido text ends at paragraph 54 with no directions or amount
-  (see its note); check the PDF. Ola's amount reads "710,00,000" in OCR next to "Rupees Ten Lakh only".
+**Triage (counted from the CSV):** in_scope 10 yes, 9 partial, 6 no (misleading-ad or product-listing orders).
+- 3 rows propose a clause type, all `auto_renewal_trap`: PharmEasy, McAfee, Zepto (Zepto is a weak match).
+- 7 in-scope rows have no matching clause type: IndiGo, BookMyShow, PhysicsWallah, SpiceJet,
+  Namma Yatri, Ola, Rapido 2026. `approve=yes` is refused on them until a clause type exists.
+- File problems: the 2025 Rapido text ends at paragraph 54 with no directions or amount; Ola's amount
+  reads "710,00,000" in OCR beside "Rupees Ten Lakh only". Check both in the PDF.
 
-**Tests:** `pytest tests` → **134 passed** (56 new, counting one per row: sheet fidelity, apply script on a temp copy:
-dry run writes nothing, yes/no/blank, refusal without a clause type, Excel whitespace). ruff clean.
-CC-3's STATUS replaces the CC-2 one in this file, so the old CC-2 "What the human must do" lines are gone.
+**Tests:** `pytest tests` → **134 passed**. ruff clean.
 
-**Open problems:** the keyword map in my notes is a proposal; originals are git-ignored; the two
-site terms of use are still unread; the 25 originals are on this computer only.
+## Earlier tasks (details in git history)
+- **CC-2, API skeleton (done, merged).** All 10 `/api/v2` endpoints exist: `/analyze`, `/health`,
+  `/config`, `/knowledge/clause-types` are real; guidance, cases, chat, chat stream and draft are
+  stubs (`"stub": true`, text starts `SAMPLE`). Tests validate every response against
+  `api/openapi.yaml`. Memory: **217.5 MB** after start-up, **220.4 MB** after one `/analyze`
+  (`reports/v2_api_rss.json`, Windows; re-measure in the Linux image in AG-4).
+- **CC-3, real data collection (review).** From `reports/v2_data_inventory.json`: 11 official
+  instruments (`current_version` unknown), 25 CCPA orders stored of 26 requested (Flinto is an empty
+  file on the portal), 2 with `meta.json`, 23 drafts. PDF originals are git-ignored; text, hashes and
+  URLs are tracked. Blocked or portal-only sources are listed in `docs/v2/HUMAN_DOWNLOADS.md`.
 
-**What you must do**
-1. Review the sheet (`CASE_REVIEW_HOWTO.md`): dry run, then `--apply`.
-2. Decide how dark patterns without a contract clause (pre-ticked add-ons, tip nudges, confirm
-   shaming) should be represented: add clause types in CC-4, or leave those cases as `partial`.
-3. Still pending from CC-3: the manual downloads in `HUMAN_DOWNLOADS.md`.
+## Open problems
+- The FastAPI warm-up uses `on_event`, which is deprecated (a warning only).
+- `llm_mode: "api"` returns `summary.status: "failed"` until CC-6.
+- v1 model weaknesses in `docs/DEMO_SPECTRUM.md` still apply (e.g. Roblox "data selling").
+- Clause types and notes in the sheet are my proposals; originals exist only on this computer;
+  the terms of use of consumeraffairs.gov.in and ccpa.doca.gov.in are still unread.
+
+## What you must do
+1. Merge `v2/backend` into master.
+2. Review the sheet (`CASE_REVIEW_HOWTO.md`): dry run, then `--apply`.
+3. Decide how dark patterns without a contract clause (pre-ticked add-ons, tip nudges, confirm
+   shaming) are represented: new clause types in CC-4, or leave those cases as `partial`.
+4. Do the manual downloads in `HUMAN_DOWNLOADS.md`; read the two sites' terms of use.
