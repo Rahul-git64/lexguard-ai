@@ -5,67 +5,335 @@
   "description": "data/cases/<case_id>/meta.json. Describes one real judgment or regulator order stored next to its original file and extracted text.txt. See docs/v2/DESIGN.md section 1b. Only status=verified cases are shown to users.",
   "type": "object",
   "required": [
-    "case_id", "title", "forum", "forum_type", "date", "parties", "outcome", "outcome_quote",
-    "statute_ids", "clause_types", "source_url", "retrieved_on", "sha256", "licence_note",
-    "language", "status", "original_file"
+    "case_id",
+    "title",
+    "forum",
+    "forum_type",
+    "date",
+    "source_url",
+    "retrieved_on",
+    "sha256",
+    "licence_note",
+    "language",
+    "status",
+    "original_file"
   ],
   "additionalProperties": false,
   "properties": {
-    "case_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)+$", "maxLength": 80},
-    "title": {"type": "string", "minLength": 3, "description": "As printed on the source"},
-    "forum": {"type": "string", "minLength": 3},
-    "forum_type": {"enum": ["consumer_commission", "regulator_order", "high_court", "supreme_court", "tribunal"]},
-    "forum_id": {"type": ["string", "null"], "description": "KG Forum node id when one exists"},
-    "date": {"type": "string", "format": "date", "description": "Date of the order/judgment as printed"},
-    "citation": {"type": ["string", "null"], "description": "Only if printed on the document; never constructed"},
-    "case_number": {"type": ["string", "null"]},
+    "case_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)+$",
+      "maxLength": 80
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "description": "As printed on the source"
+    },
+    "forum": {
+      "type": "string",
+      "minLength": 3
+    },
+    "forum_type": {
+      "enum": [
+        "consumer_commission",
+        "regulator_order",
+        "high_court",
+        "supreme_court",
+        "tribunal"
+      ]
+    },
+    "forum_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "KG Forum node id when one exists"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of the order/judgment as printed"
+    },
+    "citation": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Only if printed on the document; never constructed"
+    },
+    "case_number": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "parties": {
       "type": "object",
-      "required": ["complainant", "respondent"],
+      "required": [
+        "complainant",
+        "respondent"
+      ],
       "additionalProperties": false,
       "properties": {
-        "complainant": {"type": "array", "items": {"type": "string"}},
-        "respondent": {"type": "array", "items": {"type": "string"}},
-        "individuals_initialised": {"type": "boolean", "default": false}
+        "complainant": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "respondent": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "individuals_initialised": {
+          "type": "boolean",
+          "default": false
+        }
       }
     },
-    "outcome": {"type": "string", "minLength": 10, "description": "Plain-English outcome written from the operative part"},
-    "outcome_quote": {"type": "string", "minLength": 10, "description": "Verbatim operative extract; must be a substring of text.txt"},
-    "penalty": {"type": ["string", "null"], "description": "Amount/direction exactly as stated in the order"},
-    "statute_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
-    "provision_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
-    "clause_types": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true},
-    "summary": {"type": ["string", "null"]},
-    "summary_author": {"enum": ["human", "llm_draft_reviewed", null]},
+    "outcome": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Plain-English outcome written from the operative part"
+    },
+    "outcome_quote": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Verbatim operative extract; must be a substring of text.txt"
+    },
+    "penalty": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Amount/direction exactly as stated in the order"
+    },
+    "statute_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "provision_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "clause_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "summary": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "summary_author": {
+      "enum": [
+        "human",
+        "llm_draft_reviewed",
+        null
+      ]
+    },
     "key_passages": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["text", "char_start", "char_end"],
+        "required": [
+          "text",
+          "char_start",
+          "char_end"
+        ],
         "additionalProperties": false,
         "properties": {
-          "text": {"type": "string", "minLength": 10},
-          "char_start": {"type": "integer", "minimum": 0},
-          "char_end": {"type": "integer", "minimum": 1}
+          "text": {
+            "type": "string",
+            "minLength": 10
+          },
+          "char_start": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "char_end": {
+            "type": "integer",
+            "minimum": 1
+          }
         }
       }
     },
-    "original_file": {"type": "string", "pattern": "^original\\.(pdf|html|htm)$"},
-    "original_in_git": {"type": "boolean", "default": true, "description": "false when the file is >5 MB or terms forbid redistribution; sha256 + source_url still allow re-download"},
-    "source_url": {"type": "string", "format": "uri", "pattern": "^https?://"},
-    "retrieved_on": {"type": "string", "format": "date"},
-    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Of original.*"},
-    "licence_note": {"type": "string", "minLength": 10},
-    "language": {"enum": ["en"]},
-    "status": {"enum": ["collected", "verified", "withdrawn"]},
-    "verified_by": {"type": "string", "description": "\"PENDING\" until a human checks meta against the original"},
-    "verified_on": {"type": ["string", "null"], "format": "date"},
-    "appeal_note": {"type": ["string", "null"], "description": "Known appeal / modification, with its source"}
+    "original_file": {
+      "type": "string",
+      "pattern": "^original\\.(pdf|html|htm)$"
+    },
+    "original_in_git": {
+      "type": "boolean",
+      "default": true,
+      "description": "false when the file is >5 MB or terms forbid redistribution; sha256 + source_url still allow re-download"
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://"
+    },
+    "retrieved_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Of original.*"
+    },
+    "licence_note": {
+      "type": "string",
+      "minLength": 10
+    },
+    "language": {
+      "enum": [
+        "en"
+      ]
+    },
+    "status": {
+      "enum": [
+        "collected",
+        "verified",
+        "withdrawn"
+      ]
+    },
+    "verified_by": {
+      "type": "string",
+      "description": "\"PENDING\" until a human checks meta against the original; then the reviewer's name"
+    },
+    "verified_on": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "appeal_note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Known appeal / modification, with its source"
+    },
+    "verification": {
+      "enum": [
+        "pending",
+        "checked_by_team",
+        "checked_by_lawyer"
+      ],
+      "description": "Same enum as the knowledge graph. Set by a human only; required when status is verified."
+    },
+    "withdrawn_reason": {
+      "type": "string",
+      "description": "Reviewer's note when status is withdrawn."
+    }
   },
   "allOf": [
-    {"if": {"properties": {"summary": {"type": "string"}}, "required": ["summary"]},
-     "then": {"required": ["summary_author"]}},
-    {"if": {"properties": {"status": {"const": "verified"}}},
-     "then": {"properties": {"verified_by": {"not": {"const": "PENDING"}}}, "required": ["verified_by", "verified_on"]}}
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "collected",
+              "verified"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "parties",
+          "outcome",
+          "outcome_quote",
+          "statute_ids",
+          "clause_types"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary"
+        ]
+      },
+      "then": {
+        "required": [
+          "summary_author"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "verified"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verified_by": {
+            "not": {
+              "const": "PENDING"
+            }
+          },
+          "verification": {
+            "enum": [
+              "checked_by_team",
+              "checked_by_lawyer"
+            ]
+          }
+        },
+        "required": [
+          "verified_by",
+          "verified_on",
+          "verification"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "withdrawn"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "verified_by",
+          "verified_on",
+          "withdrawn_reason"
+        ]
+      }
+    }
   ]
 }

@@ -1,0 +1,99 @@
+﻿case_id,title,date,in_scope,proposed_clause_types,operative_quote,penalty_quote,penalty_corrected,approve,notes,reviewer_note
+ccpa-2023-google-gpay,In matter Of Google India Digital Service Pvt. Ltd. (G-Pay),2023-12-29,partial,,"The Company is directed to pro-actively approach the remaining 47
+
+consumers in order to expeditiously resolve their refunds through other modes
+
+such as sending text messages and calling these pending users clearly
+stating that the amount deducted unnecessarily during transactions via G-Pay
+
+to the recipient will be refunded by the Company.",,,,"Suo-motu order about G-Pay refunds of amounts deducted unnecessarily. A refund-handling matter, not a contract clause, so no clause type fits. No penalty.",
+ccpa-2023-makemytrip,In matter Of MakeMyTrip India Pvt. Ltd.,2023-11-24,partial,,"Therefore the issue stands resolved
+
+and hence the matter stands closed.",,,,Refund grievances for flights cancelled in COVID lockdown; matter closed after refunds. Not a contract clause; no clause type. No penalty.,
+ccpa-2023-unacademy,In matter Of Unacademy (Sorting Hat Technologies Private Limited),2023-10-23,no,,"The opposite party shall pay a penalty of Rs.1,00,000/- for publishing following
+false and misleading advertisement claims which affected the consumers as a
+
+class.","penalty of Rs.1,00,000/-",,,"Misleading advertisement about UPSC rankers (marketing claims). Advertisement-only order, so out of scope.",
+ccpa-2024-indigo-interglobe,Interglobe Aviation ltd (IndiGo Airlines),2024-06-19,yes,,"In view of the above, the Central Authority issues the following directions:
+
+a. The Airline is hereby directed to comply with the directions of DGCA Circular
+dated 23.04.2024 and to examine the feasibility of introducing a feature in the web
+check-in process wherein the consumers are informed in distinct clear &
+unambiguous manner that web check-in can be completed without selecting a
+
+preferred seat as in such a scenario the same will be auto assigned.",,,,Dark patterns at booking: paid-seat prompts and 'confirm shaming' in the app. No existing clause type matches (consent / interface design). No penalty.,
+ccpa-2024-swiggy,Swiggy Limited,2024-10-16,partial,,"The Company is directed to submit a tabular sheet detailing the updated status of the
+10,590 grievances registered on the National Consumer Helpline (NCH), including the
+
+specific number of refunds issued to consumers.",,,,"Non-refund of amounts and deficiency in service (stale food refunds); directions to report and fix grievance process; referred to DG (Investigation). Refund handling, not a clause. No penalty.",
+ccpa-2024-zomato,Zomato Media Private Limited,2024-10-16,partial,,"The Company is directed to submit the updated status of 7938 grievances
+(docket no. Wise) registered on NCH for the period of 1S April 2023 to 30' April
+2024 in a tabular sheet.",,,,Non-refund grievances on NCH and missing grievance-officer details (E-Commerce Rules 4(2)(d)); directions to report. Not a clause. No penalty.,
+ccpa-2025-axelia-pharmeasy,In matter Of Axelia Solutions Pvt. Ltd.,2025-11-20,yes,auto_renewal_trap,"b) That the opposite party shall discontinue with immediate effect the auto
+subscription feature from the agreement and obtain explicit and express
+
+consent from consumers:
+
+15
+
+c) That the opposite party shall pay the penalty of = 2, 00,000 for not adhering
+of Clause (2) of annexure 1 of Guidelines for Prevention and Regulations of
+Dark Patterns, 2023.","penalty of = 2, 00,000",,,PharmEasy PLUS membership (299 for 3 months) was auto-added to the cart at checkout. The order calls it 'Basket Sneaking' and directs ending the 'auto subscription' feature and obtaining explicit consent. Mapped to auto_renewal_trap because a paid subscription was activated without consent. The rupee sign is read as '=' by OCR.,
+ccpa-2025-bookmyshow,BookMyShow,2025-02-11,yes,,"CCPA hereby issues the following directions to the Opposite Party:
+
+a. Furnish details regarding the initiation of the BookASmile initiative, including
+
+the total amount received through this initiative.",,,,"Rs. 1 per ticket added as a pre-ticked 'BookASmile' contribution, which the order treats as Basket Sneaking. A pre-ticked add-on is not a subscription, so no existing clause type matches. Directions ask for information only; no penalty in this order.",
+ccpa-2025-enroots-horizon,In matter Of Enroots Horizon Pvt. Ltd.,2025-11-07,no,,"the CCPA rules that opposite
+party shall pay a penalty of = 50,000/- for publishing false and misleading
+advertisement that affected the consumers as a class.","penalty of = 50,000/-",,,Direct-selling company that did not publish required information (Direct Selling Rules 4 and 5). Out of scope.,
+ccpa-2025-firstcry,In matter Of Digital Age Retail Pvt. Ltd. (FirstCry),2025-09-24,partial,,"the Opposite party shall pay a penalty of = 2,00,000/- within 15 days for publishing
+false and misleading price representations that affected the consumers as a class.","penalty of = 2,00,000/-",,,"Price display: 'MRP inclusive of all taxes' while GST was levied again on the discounted price at checkout. A pricing practice, not a contract clause. Partly relevant as a checkout practice.",
+ccpa-2025-jiomart,In matter of JioMart (Reliance Retail Limited),2025-11-21,no,,"the opposite party is directed to Pay a penalty of 1,00,000 for
+indulging in misleading advertisement and unfair trade practice.","penalty of 1,00,000",,,Walkie-talkies sold without required disclosures (product-compliance listing). Out of scope.,
+ccpa-2025-rapido,In matter Of Rapido (Roppen Transportation Services Pvt Ltd.),2025-08-20,no,,"Therefore, CCPA is satisfied that 
+opposite party has engaged in unfair trade practice, false or misleading advertisement as 
+envisaged under the Act and therefore CCPA is of the opinion that it is necessary to impose a 
+penalty in consumer interest in addition to the other consequences.",,,,"Misleading advertisement ('Guaranteed Auto', 'Auto in 5 min or get Rs 50'). Out of scope. The PDF text ends at paragraph 54 followed by annexures: there are no directions and no penalty amount in this file. Please check the PDF; the operative pages may be missing from the file on the portal.",
+ccpa-2025-talk-pro,In matter Of Talk Pro (Iconet Services Pvt. Ltd.),2025-12-01,no,,"The opposite shall pay a penalty of % 1,00,000/- for indulging in misleading
+advertisement and unfair trade practice.","penalty of % 1,00,000/-",,,Walkie-talkies listed without disclosures. Out of scope. The rupee sign is read as '%'.,
+ccpa-2025-zepto,In matter Of Zepto Marketplace Private Ltd,2025-12-04,yes,auto_renewal_trap,"That the opposite party shall pay the penalty of = 7,00,000 for not adhering of
+Clause (2) & (8) of annexure 1 of Guidelines for Prevention and Regulations
+of Dark Patterns, 2023.","penalty of = 7,00,000",,,"Drip pricing and Basket Sneaking: a pre-ticked Zepto Pass membership fee was added at checkout without consent. WEAK MATCH: mapped to auto_renewal_trap because a paid membership was added without consent, but the order does not mention renewal. Reviewer decides; leave blank if you disagree.",
+ccpa-2026-agoda,In matter Of Agoda Company Pte. Ltd.,2026-10-14,partial,,"(i) The Opposite Party shall continue to maintain a direct, prominent hyperlink on
+the primary landing page and app home screen labelled ""Grievance Redressal
+/ Grievance Officer"", containing the officer’s name, designation, India-
+accessible email address, and dedicated nodal contact details.",,,,"Complaint about unreachable customer care, hotel and cancellation problems; the order is about a visible grievance-officer link and nodal team under the E-Commerce Rules. Not a clause. No penalty.",
+ccpa-2026-amazon-inflated-price,In matter Of Amazon Seller Services Pvt. Ltd. (Inflated Price matter),2026-10-14,partial,,"Consequently, on the basis of the material placed before it and upon findings of the
+DG Investigation Report, the allegation of deceptive pricing, insofar as it is founded upon the
+comparison between the aforesaid two MRPs, does not stand established. Thus, present
+matters is disposed of.",,,,Alleged dark pattern of overcharging above MRP; the CCPA found the allegation NOT established (the compared MRPs were for different products) and disposed of the matter. Include only if you want negative examples. No penalty.,
+ccpa-2026-dark-pattern-2026-07,"In the matter of: Use of dark pattern resulting in unfair trade practices, misleading advertisements and violation of consumer rights by SpiceJet Ltd.",2026-07-14,yes,,"the opposite party is directed
+to pay a penalty of $1,00,000/-.","penalty of $1,00,000/-",,,"SpiceJet (the title does not name it): pre-ticked checkbox enrolling the consumer in the SpiceClub loyalty programme, and newsletter consent set by default. Consent mechanics; no existing clause type matches. The rupee sign is read as '$'.",
+ccpa-2026-flipkart-inflated-price,In matter Of Flipkart Internet Pvt. Ltd. (Inflated Price matter),2026-10-14,partial,,"Consequently, on the basis of the material placed before it and upon findings of the
+DG Investigation Report, the allegation of deceptive pricing, insofar as it is founded upon the
+comparison between the aforesaid two MRPs, does not stand established. Thus, present
+matters is disposed of.",,,,Same matter as the Amazon order: allegation of overcharging above MRP NOT established; matter disposed of. Negative example only. No penalty.,
+ccpa-2026-mcafee,"In the matter of: Use of dark patterns resulting in unfair trade practice, misleading advertisement, and violation of consumer rights by McAfee Software India Private Limited.",2026-05-20,yes,auto_renewal_trap,"that the opposite party is directed to
+pay a penalty of =1,00,000.","penalty of =1,00,000",,,Subscription renewal notification offered only 'Accept Risk' or 'Renew Now' with no neutral Cancel or Skip choice (dark pattern at renewal). Mapped to auto_renewal_trap. The case number printed as 'YY-2/4/2025-CCPA' is an OCR error; do not rely on it.,
+ccpa-2026-meta-facebook-marketplace,In matter Of Meta Platforms Inc. (Facebook Marketplace),2026-01-01,no,,"directed to Pay a penalty of $10,00,000/- for
+
+indulging in misleading advertisement and unfair trade practice.","penalty of $10,00,000/-",,,Walkie-talkies listed on Facebook Marketplace without required approval. Out of scope. The rupee sign is read as '$'.,
+ccpa-2026-namma-yatri,In matter Of Moving Tech Innovations Private Limited (Namma Yatri),2026-09-01,yes,,"Accordingly, the CCPA hereby
+closes the matter and issues the following direction to the Opposite Party under the Consumer
+Protection Act, 2019:",,,,"Ride-hailing app prompts to pay an extra 'tip' before the ride (manipulative tipping / 'Extra Fare'). The matter was closed after the feature was disabled, with a direction to stay compliant. No existing clause type matches. No penalty.",
+ccpa-2026-ola-ani-technologies,"In matter Of misleading advertisement, unfair trade practices, violation of consumer rights and use of dark patterns by ANI Technologies Private Limited (operating under the brand name ‘Ola’).",2026-11-10,yes,,"the opposite party is directed to
+pay a penalty of 710,00,000/- (Rupees Ten Lakh only) under Section 21(2) of the
+Consumer Protection Act, 2019 for the misleading advertisement found hereinabove,
+within 15 days of receipt of this Order.","penalty of 710,00,000/- (Rupees Ten Lakh only)",,,"Ola app nudges to add a tip or 'add-on' above the upfront fare to get a ride faster. No existing clause type matches. The figure reads '710,00,000' in OCR; the text beside it says 'Rupees Ten Lakh only', so it is 10,00,000 (please confirm on the PDF).",
+ccpa-2026-pavitra-rishta,In matter Of Pavitra Rishta Match Making LLP,2026-08-14,partial,,"i. The Opposite Party shall prominently and clearly disclose, upfront on its website,
+the complete pricing structure applicable to the services offered by it, in a manner
+that is readily accessible to consumers prior to their availing such services.",,,,"Matrimony bureau charging a percentage of marriage expenses; direction to disclose the full pricing upfront. Pricing disclosure for a service, not a contract clause. No penalty.",
+ccpa-2026-physicswallah,"In the matter of: Use of dark patterns resulting in unfair trade practice, misleading advertisement, and violation of consumer right by PhysicsWallah Limited.",2026-06-01,yes,,"the opposite party is directed to pay a penalty of = 5,00,000.","penalty of = 5,00,000",,,Pre-selected 'Donate for PW Foundation' adding Rs 10 to the bill (Basket Sneaking) and forced-action patterns. No existing clause type matches. The rupee sign is read as '='.,
+ccpa-2026-roppen-rapido,"In matter Of Misleading advertisement, unfair trade practices and use of dark patterns by Roppen Transportation Services Private Limited (operating under the brand name 'Rapido').",2026-08-31,yes,,"directed to pay a penalty of Rs. 10,00,000/-
+
+30
+
+(Rupees Ten Lakh) for misleading advertisement and unfair trade practice under
+
+Consumer Protection Act, 2019.","penalty of Rs. 10,00,000/-",,,"Rapido app prompts ('Higher the price, higher the chance of getting a ride') nudging riders to pay above the upfront fare. No existing clause type matches. The quote includes a page number ('30') as printed in the OCR text.",
