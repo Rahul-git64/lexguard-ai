@@ -23,7 +23,7 @@ import type {
 } from "@/lib/api/types";
 import { useFirstView } from "@/lib/useFirstView";
 import { useSessionReport } from "@/lib/useReportSession";
-import { formatDate } from "@/lib/utils";
+import { formatValidCaseDate } from "@/lib/utils";
 
 const SECTION_LINKS = [
   { id: "section-clause", label: "Clause" },
@@ -448,19 +448,31 @@ export default function FindingDetailPage() {
             </Card>
           ) : (
             <div className="grid gap-4 md:grid-cols-3 pt-2">
-              {cases.slice(0, 3).map((c) => (
-                <div
-                  key={c.case_id}
-                  className="paper-card relative border border-[var(--rule)] p-4 pt-5 flex flex-col gap-1.5"
-                >
-                  {/* Tape strip */}
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-4 -top-2 h-3.5 w-9 rounded-[2px] bg-[var(--tape)]"
-                  />
-                  <span className="text-xs text-[var(--ink-faint)]">
-                    {formatDate(c.date)} · {Math.round(c.relevance * 100)}% match
-                  </span>
+              {cases.slice(0, 3).map((c) => {
+                const validDate = formatValidCaseDate(c.date);
+                const pct =
+                  c.relevance && c.relevance > 0
+                    ? Math.round(c.relevance * 100)
+                    : null;
+                const metaParts = [
+                  validDate,
+                  pct !== null ? `${pct}% match` : null,
+                ].filter(Boolean);
+                return (
+                  <div
+                    key={c.case_id}
+                    className="paper-card relative border border-[var(--rule)] p-4 pt-5 flex flex-col gap-1.5"
+                  >
+                    {/* Tape strip */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-4 -top-2 h-3.5 w-9 rounded-[2px] bg-[var(--tape)]"
+                    />
+                    {metaParts.length > 0 && (
+                      <span className="text-xs text-[var(--ink-faint)]">
+                        {metaParts.join(" · ")}
+                      </span>
+                    )}
                   <h3 className="font-serif text-sm font-bold text-[var(--ink)] leading-snug">
                     <Link
                       href={`/cases/${c.case_id}?fromReport=${report.report_id}`}
@@ -473,7 +485,8 @@ export default function FindingDetailPage() {
                     &ldquo;{c.matched_passage}&rdquo;
                   </p>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>

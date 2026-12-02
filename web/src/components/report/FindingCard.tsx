@@ -7,8 +7,11 @@ import type { Finding } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
 function markCircleClass(finding: Finding): string {
-  if (finding.mitigated || finding.severity === "low") {
+  if (finding.mitigated) {
     return "border-[var(--green-ink)] text-[var(--green-ink)]";
+  }
+  if (finding.severity === "low") {
+    return "border-[var(--ink-faint)] text-[var(--ink-faint)]";
   }
   if (finding.severity === "medium") {
     return "border-[var(--amber-ink)] text-[var(--amber-ink)]";
