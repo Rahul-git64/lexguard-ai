@@ -3,38 +3,55 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import {
-  BookOpen,
-  FileText,
-  HelpCircle,
-  Loader2,
-  MessageSquare,
-  Scale,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BandBadge } from "@/components/layout/SeverityBadge";
-import { SampleDataBadge } from "@/components/layout/SampleDataBadge";
 import { ReportNotFoundState } from "@/components/layout/ReportNotFoundState";
-import { ScoreDial } from "@/components/report/ScoreDial";
+import { ScoreStamp } from "@/components/report/ScoreStamp";
+import { MarkedDocumentSheet } from "@/components/report/MarkedDocumentSheet";
 import { FindingCard } from "@/components/report/FindingCard";
-import { DocumentViewer } from "@/components/report/DocumentViewer";
 import { useSummaryPending } from "@/lib/summaryQueue";
+import { useFirstView } from "@/lib/useFirstView";
 import { useSessionReport } from "@/lib/useReportSession";
+import { cn } from "@/lib/utils";
+import type { Finding } from "@/lib/api/types";
+
+function circleStyle(finding: Finding): {
+  circle: string;
+  link: string;
+} {
+  if (finding.mitigated || finding.severity === "low") {
+    return {
+      circle: "border-[var(--green-ink)] text-[var(--green-ink)]",
+      link: "text-[var(--green-ink)]",
+    };
+  }
+  if (finding.severity === "medium") {
+    return {
+      circle: "border-[var(--amber-ink)] text-[var(--amber-ink)]",
+      link: "text-[var(--amber-ink)]",
+    };
+  }
+  return {
+    circle: "border-[var(--pen)] text-[var(--pen)]",
+    link: "text-[var(--pen)]",
+  };
+}
 
 export default function ReportPage() {
   const params = useParams<{ reportId: string }>();
   const searchParams = useSearchParams();
   const reportId = params?.reportId ?? "";
   const initialTab =
-    searchParams.get("tab") === "document" ? "document" : "findings";
+    searchParams.get("tab") === "findings" ? "findings" : "document";
   const focusClause = searchParams.get("clause");
 
   const report = useSessionReport(reportId);
   const summaryPending = useSummaryPending(reportId);
-  const [activeTab, setActiveTab] = React.useState<"findings" | "document">(
+  const firstView = useFirstView(`report:${reportId}`);
+  const [activeTab, setActiveTab] = React.useState<"document" | "findings">(
     initialTab
   );
 
@@ -47,10 +64,13 @@ export default function ReportPage() {
 
   if (report === undefined) {
     return (
-      <div className="space-y-6">
-        <Skeleton className="h-40 w-full rounded-xl" />
-        <Skeleton className="h-28 w-full rounded-xl" />
-        <Skeleton className="h-48 w-full rounded-xl" />
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <Skeleton className="h-[520px] w-full" />
+        <div className="space-y-4">
+          <Skeleton className="h-44 w-full" />
+          <Skeleton className="h-36 w-full" />
+          <Skeleton className="h-48 w-full" />
+        </div>
       </div>
     );
   }
@@ -60,157 +80,199 @@ export default function ReportPage() {
   }
 
   const clauses = report.document?.clauses ?? [];
+  const firstQuestion = report.questions[0];
 
   return (
-    <div className="space-y-8">
-      <Card>
-        <CardContent className="p-6">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-              <ScoreDial score={report.score} band={report.band} />
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <BandBadge band={report.band} label={report.band_label} />
-                  {report.meta?.stub && <SampleDataBadge />}
-                </div>
-                <h1 className="font-heading text-2xl font-bold text-ink">
-                  {report.document?.title || "Contract Risk Report"}
-                </h1>
-                <p className="text-xs text-ink-muted">
-                  {report.findings.length} flagged clause
-                  {report.findings.length === 1 ? "" : "s"} ·{" "}
-                  {clauses.length} total clauses
-                  {report.meta?.pages ? ` · ${report.meta.pages} pages` : ""}
-                </p>
-              </div>
-            </div>
+    <div className="space-y-6">
+      {/* Top Action Row matching E_report.html */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span className="label-caps block">MARKED REPORT</span>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          <Button variant="strong" asChild>
+            <Link href={`/report/${report.report_id}/chat`}>
+              Ask about this document
+            </Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link href={`/report/${report.report_id}/cases`}>
+              Similar cases
+            </Link>
+          </Button>
+        </div>
+      </div>
 
-            <div className="flex flex-wrap gap-2.5 sm:flex-col sm:items-end">
-              <Button asChild>
-                <Link href={`/report/${report.report_id}/chat`}>
-                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
-                  Ask about this document
-                </Link>
-              </Button>
-              <Button variant="outline" asChild>
-                <Link href={`/report/${report.report_id}/cases`}>
-                  <Scale className="h-4 w-4" aria-hidden="true" />
-                  Similar real cases
-                </Link>
-              </Button>
-            </div>
+      {/* E_report two-column split: marked sheet left, stamp + memo + marked list right */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+        {/* Left: Floating paper sheet */}
+        <div className="paper-sheet border border-[var(--rule)] p-5 sm:p-10">
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+            <h1 className="font-serif text-lg sm:text-xl font-bold text-[var(--ink)]">
+              {report.document?.title || "Contract Risk Report"}
+            </h1>
+            <span className="text-xs text-[var(--ink-faint)]">
+              {clauses.length} clause{clauses.length === 1 ? "" : "s"}
+              {report.meta?.pages ? ` · ${report.meta.pages} pages` : ""}
+            </span>
           </div>
-        </CardContent>
-      </Card>
 
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="font-heading text-lg">
-            Plain-English Summary
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {summaryPending ? (
-            <div
-              className="flex items-center gap-3 rounded-lg bg-surface-muted p-4 text-sm text-ink-muted"
-              aria-live="polite"
+          <Tabs
+            value={activeTab}
+            onValueChange={(v) => setActiveTab(v as "document" | "findings")}
+          >
+            <TabsList aria-label="Document views">
+              <TabsTrigger value="document">Marked-up document</TabsTrigger>
+              <TabsTrigger value="findings">
+                Findings list ({report.findings.length})
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="document" className="pt-6">
+              <MarkedDocumentSheet
+                reportId={report.report_id}
+                clauses={clauses}
+                findings={report.findings}
+                highlightClauseId={focusClause}
+                animate={firstView}
+              />
+            </TabsContent>
+
+            <TabsContent value="findings" className="pt-6 space-y-4">
+              {report.findings.length === 0 ? (
+                <p className="text-sm text-[var(--ink-muted)]">
+                  No predatory clauses were flagged in this document. You can
+                  still ask follow-up questions in Chat or inspect the full
+                  marked-up document tab.
+                </p>
+              ) : (
+                report.findings.map((finding, idx) => (
+                  <FindingCard
+                    key={finding.finding_id}
+                    reportId={report.report_id}
+                    finding={finding}
+                    markNumber={idx + 1}
+                  />
+                ))
+              )}
+            </TabsContent>
+          </Tabs>
+        </div>
+
+        {/* Right: Stamp + Plain English memo + What we marked + Margin question */}
+        <aside className="space-y-6">
+          <ScoreStamp
+            score={report.score}
+            band={report.band}
+            bandLabel={report.band_label}
+            summaryLine={`${report.findings.length} marked clause${report.findings.length === 1 ? "" : "s"} · ${clauses.length} total clauses`}
+            isStub={Boolean(report.meta?.stub)}
+            animate={firstView}
+          />
+
+          {/* In plain English memo note */}
+          <div className="rounded-[2px] border border-[var(--rule)] border-t-[20px] border-t-[var(--paper-tab)] bg-[var(--paper-warm)] p-5 shadow-[var(--sheet-shadow)] lg:-rotate-[0.6deg]">
+            <span className="label-caps block">IN PLAIN ENGLISH</span>
+            {summaryPending ? (
+              <div
+                className="mt-2.5 flex items-center gap-2.5 text-sm text-[var(--ink-muted)]"
+                aria-live="polite"
+              >
+                <Loader2
+                  className="h-4 w-4 animate-spin text-[var(--pen)]"
+                  aria-hidden="true"
+                />
+                <span>Writing a plain-English summary…</span>
+              </div>
+            ) : report.summary?.status === "ready" && report.summary.text ? (
+              <p className="mt-2 font-serif text-[14px] leading-[1.75] text-[var(--ink-muted)]">
+                {report.summary.text}
+              </p>
+            ) : (
+              <p className="mt-2 text-sm text-[var(--ink-muted)]">
+                Summary unavailable — the rest of the report and clause-level
+                findings work normally.
+              </p>
+            )}
+          </div>
+
+          {/* What we marked */}
+          <div className="space-y-2.5">
+            <span className="label-caps block">WHAT WE MARKED</span>
+            {report.findings.length === 0 ? (
+              <Card>
+                <CardContent className="p-4 text-sm text-[var(--ink-muted)]">
+                  No risky clauses flagged.
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-2.5">
+                {report.findings.map((f, idx) => {
+                  const st = circleStyle(f);
+                  return (
+                    <Link
+                      key={f.finding_id}
+                      href={`/report/${report.report_id}/finding/${f.finding_id}`}
+                      className="paper-card flex items-center gap-3 border border-[var(--rule)] px-4 py-3.5 text-[var(--ink)] hover:border-[var(--ink)] transition-colors"
+                    >
+                      <span
+                        className={cn(
+                          "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold",
+                          st.circle
+                        )}
+                      >
+                        {idx + 1}
+                      </span>
+                      <span className="flex-1 text-sm font-medium leading-snug">
+                        {f.title}
+                      </span>
+                      <span className={cn("shrink-0 text-xs font-medium", st.link)}>
+                        Law &amp; action →
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Data-driven Caveat margin note (only if report.questions[0] exists) */}
+          {firstQuestion && (
+            <Link
+              href={`/report/${report.report_id}/chat?q=${encodeURIComponent(firstQuestion)}`}
+              aria-hidden="true"
+              tabIndex={-1}
+              className="font-hand block text-[22px] leading-[1.2] text-[var(--pen)] -rotate-2 hover:opacity-80"
             >
-              <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
-              <span>
-                Writing a plain-English summary… You can read the flagged
-                clauses below meanwhile.
-              </span>
-            </div>
-          ) : report.summary?.status === "ready" && report.summary.text ? (
-            <p className="max-w-prose text-sm sm:text-base text-ink leading-relaxed">
-              {report.summary.text}
-            </p>
-          ) : report.summary?.status === "skipped" ? (
-            <p className="text-sm text-ink-muted">
-              Summary unavailable — skipped for this scan. All detected clause
-              findings and guidance are ready below.
-            </p>
-          ) : (
-            <p className="text-sm text-[var(--risk-medium-ink)]">
-              Summary unavailable — the rest of the report and clause-level
-              findings work normally below.
-            </p>
+              Before you agree, ask: &ldquo;{firstQuestion}&rdquo;
+            </Link>
           )}
-        </CardContent>
-      </Card>
 
-      <Tabs
-        value={activeTab}
-        onValueChange={(v) => setActiveTab(v as "findings" | "document")}
-      >
-        <TabsList aria-label="Report sections">
-          <TabsTrigger value="findings">
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
-            Findings ({report.findings.length})
-          </TabsTrigger>
-          <TabsTrigger value="document">
-            <FileText className="h-4 w-4" aria-hidden="true" />
-            Document ({clauses.length})
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="findings" className="space-y-4">
-          {report.findings.length === 0 ? (
+          {/* Accessible normal-text list of Questions to ask */}
+          {report.questions.length > 0 && (
             <Card>
-              <CardContent className="p-6 text-sm text-ink-muted">
-                No predatory clauses were flagged in this document. You can
-                still ask follow-up questions in Chat or inspect the full
-                document tab.
+              <CardContent className="p-5 space-y-2.5">
+                <span className="label-caps block">QUESTIONS TO ASK</span>
+                <ul className="space-y-2">
+                  {report.questions.map((q) => (
+                    <li key={q}>
+                      <Link
+                        href={`/report/${report.report_id}/chat?q=${encodeURIComponent(q)}`}
+                        className="block border-b border-dashed border-[var(--rule)] pb-2 text-sm text-[var(--ink)] hover:text-[var(--pen)] last:border-b-0 last:pb-0"
+                      >
+                        {q}{" "}
+                        <span className="text-xs font-medium text-[var(--pen)] underline underline-offset-4">
+                          Ask →
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </CardContent>
             </Card>
-          ) : (
-            report.findings.map((finding) => (
-              <FindingCard
-                key={finding.finding_id}
-                reportId={report.report_id}
-                finding={finding}
-              />
-            ))
           )}
-        </TabsContent>
-
-        <TabsContent value="document">
-          <DocumentViewer
-            reportId={report.report_id}
-            clauses={clauses}
-            findings={report.findings}
-            highlightClauseId={focusClause}
-          />
-        </TabsContent>
-      </Tabs>
-
-      {report.questions.length > 0 && (
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 font-heading text-lg">
-              <HelpCircle className="h-5 w-5 text-accent" aria-hidden="true" />
-              Questions to ask before you agree
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-2.5">
-              {report.questions.map((q) => (
-                <li key={q}>
-                  <Link
-                    href={`/report/${report.report_id}/chat?q=${encodeURIComponent(q)}`}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted/50 px-4 py-3 text-sm text-ink hover:border-accent/60 hover:bg-accent-soft/40 transition-colors"
-                  >
-                    <span>{q}</span>
-                    <span className="shrink-0 text-xs font-semibold text-accent">
-                      Ask in chat →
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      )}
+        </aside>
+      </div>
     </div>
   );
 }

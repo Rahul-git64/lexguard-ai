@@ -4,25 +4,30 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 min-h-10 px-4 py-2 cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[2px] text-sm font-medium transition-colors disabled:pointer-events-none disabled:border disabled:border-[var(--rule)] disabled:bg-[var(--paper-muted)] disabled:text-[var(--ink-faint)] min-h-10 px-4 py-2 cursor-pointer",
   {
     variants: {
       variant: {
         default:
-          "bg-accent text-accent-fg hover:opacity-92 shadow-xs",
+          "bg-[var(--pen)] text-[var(--pen-fg)] font-semibold hover:bg-[var(--pen-hover)]",
+        strong:
+          "bg-[var(--ink)] text-[var(--paper)] font-semibold hover:opacity-90",
         secondary:
-          "bg-surface-muted text-ink border border-border hover:bg-border/40",
+          "border border-[var(--ink)] bg-transparent text-[var(--ink)] hover:bg-[var(--paper-muted)]",
         outline:
-          "border border-border bg-surface text-ink hover:bg-surface-muted",
-        ghost: "text-ink hover:bg-surface-muted",
+          "border border-[var(--ink)] bg-transparent text-[var(--ink)] hover:bg-[var(--paper-muted)]",
+        link:
+          "bg-transparent text-[var(--pen)] underline underline-offset-4 hover:text-[var(--pen-hover)] px-1.5",
+        ghost:
+          "text-[var(--ink)] hover:bg-[var(--paper-muted)]",
         destructive:
-          "bg-[var(--risk-high-ink)] text-white hover:opacity-90",
+          "bg-[var(--pen)] text-[var(--pen-fg)] font-semibold hover:bg-[var(--pen-hover)]",
       },
       size: {
         default: "min-h-10 px-4 py-2",
-        sm: "min-h-8 px-3 text-xs rounded-md",
-        lg: "min-h-11 px-6 text-base",
-        icon: "h-10 w-10 p-0",
+        sm: "min-h-8 px-3 text-xs",
+        lg: "min-h-11 px-5 text-base",
+        icon: "h-9 w-9 p-0",
       },
     },
     defaultVariants: {
