@@ -1,0 +1,424 @@
+openapi: 3.1.0
+info:
+  title: LexGuard AI API v2
+  version: 2.0.0-draft
+  description: |
+    Contract between the backend (Claude Code, backend/) and the web app (Antigravity, web/).
+    Owner: the human. Agents never edit this file; propose changes in docs/v2/CONTRACT_CHANGES.md.
+
+    Design rules
+    - Stateless: the server stores no document, report or chat. The web app keeps the report
+      in sessionStorage and sends what each page needs (finding, document text) with each call.
+    - First document type: consumer_online (app / website terms, subscriptions, e-commerce).
+    - Every legal reference (statute, forum, case) in any response must come from the knowledge
+      base or the case library, with an id and a source_url. The LLM never invents citations.
+    - Every response that gives legal information carries `disclaimer`.
+    - Any endpoint not yet implemented returns HTTP 200 with `"stub": true` and schema-valid
+      example data, so the web app can be built in parallel.
+servers:
+  - url: http://localhost:8000
+paths:
+  /api/v2/health:
+    get:
+      summary: Liveness and component status
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Health"}
+  /api/v2/config:
+    get:
+      summary: What the server supports (LLM modes, document types, draft types)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Config"}
+  /api/v2/analyze:
+    post:
+      summary: Analyse a document (text, PDF or image) and return the full report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AnalyzeRequest"}
+      responses:
+        "200":
+          description: Report
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Report"}
+        "422":
+          description: Refused by guardrails (not a contract, injection, unreadable)
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Refusal"}
+  /api/v2/findings/guidance:
+    post:
+      summary: Legal guidance for one finding - law, what can be filed, where, deadlines, what to do if already signed
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/GuidanceRequest"}
+      responses:
+        "200":
+          description: Guidance
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Guidance"}
+  /api/v2/cases/search:
+    post:
+      summary: Similar real cases and regulator orders for a finding or a free-text query (RAG over the case library)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CaseSearchRequest"}
+      responses:
+        "200":
+          description: Ranked cases
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CaseSearchResponse"}
+  /api/v2/cases/{case_id}:
+    get:
+      summary: One case in full (metadata, summary, key passages, source link)
+      parameters:
+        - {name: case_id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Case
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CaseDetail"}
+        "404": {description: Unknown case_id}
+  /api/v2/chat:
+    post:
+      summary: Grounded question answering about the user's document (non-streaming)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ChatRequest"}
+      responses:
+        "200":
+          description: Answer
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ChatResponse"}
+  /api/v2/chat/stream:
+    post:
+      summary: Same as /chat, streamed as Server-Sent Events
+      description: |
+        Events: `token` (data = text chunk), then one `final` (data = ChatResponse JSON), or `error`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ChatRequest"}
+      responses:
+        "200":
+          description: text/event-stream
+  /api/v2/draft:
+    post:
+      summary: Draft a document from a finding (types pending the dean's confirmation)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/DraftRequest"}
+      responses:
+        "200":
+          description: Draft
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/DraftResponse"}
+  /api/v2/knowledge/clause-types:
+    get:
+      summary: All clause types the system knows, with plain-English names (for filters and the about page)
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/ClauseType"}
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status, components]
+      properties:
+        status: {type: string, enum: [ok, degraded]}
+        components:
+          type: object
+          additionalProperties: {type: string, enum: [ok, unavailable, stub]}
+    Config:
+      type: object
+      required: [doc_types, llm_modes, draft_types, version]
+      properties:
+        version: {type: string}
+        doc_types: {type: array, items: {type: string, enum: [consumer_online]}}
+        llm_modes:
+          type: array
+          items: {$ref: "#/components/schemas/LlmMode"}
+        draft_types: {type: array, items: {$ref: "#/components/schemas/DraftType"}}
+    LlmMode:
+      type: string
+      enum: [api, local]
+      description: api = hosted model, no data retained; local = Ollama on the user's machine
+    AnalyzeRequest:
+      type: object
+      properties:
+        text: {type: string, description: Pasted text (one of text / file_b64)}
+        file_b64: {type: string, description: Base64 PDF or image}
+        filename: {type: string}
+        doc_type: {type: string, enum: [consumer_online], default: consumer_online}
+        include_summary: {type: boolean, default: true}
+        llm_mode: {$ref: "#/components/schemas/LlmMode"}
+    Refusal:
+      type: object
+      required: [reason, message]
+      properties:
+        reason: {type: string, enum: [not_a_contract, prompt_injection, unreadable, too_long, empty]}
+        message: {type: string}
+    Report:
+      type: object
+      required: [report_id, doc_type, score, band, findings, questions, document, meta, disclaimer]
+      properties:
+        report_id: {type: string, description: Random id for client-side storage only; not stored on the server}
+        doc_type: {type: string}
+        score: {type: integer, minimum: 0, maximum: 100}
+        band: {type: string, enum: [looks_okay, read_carefully, think_twice]}
+        band_label: {type: string, example: "Read carefully before you agree"}
+        summary:
+          type: object
+          properties:
+            status: {type: string, enum: [ready, skipped, failed]}
+            text: {type: string}
+        findings: {type: array, items: {$ref: "#/components/schemas/Finding"}}
+        questions: {type: array, items: {type: string}}
+        document:
+          type: object
+          description: Clause-split text so pages can highlight and chat can cite
+          properties:
+            title: {type: string}
+            clauses:
+              type: array
+              items:
+                type: object
+                required: [clause_id, text]
+                properties:
+                  clause_id: {type: string}
+                  text: {type: string}
+        meta:
+          type: object
+          properties:
+            pages: {type: integer}
+            clauses: {type: integer}
+            elapsed_ms: {type: integer}
+            input_kind: {type: string, enum: [text, pdf, image]}
+            stub: {type: boolean}
+        disclaimer: {type: string}
+    Finding:
+      type: object
+      required: [finding_id, clause_type, title, severity, weight, clause_id, quote, why, source]
+      properties:
+        finding_id: {type: string}
+        clause_type: {type: string, description: Id from /knowledge/clause-types, e.g. auto_renewal_trap}
+        title: {type: string, example: "Subscription renews and charges you automatically"}
+        severity: {type: string, enum: [low, medium, high]}
+        weight: {type: number}
+        clause_id: {type: string}
+        quote: {type: string, description: Verbatim text from the document}
+        why: {type: string, description: Plain-English reason}
+        source: {type: string, enum: [model, rule, llm_verified]}
+        confidence: {type: number}
+        reasons:
+          type: array
+          description: SHAP features or rule name behind the decision
+          items:
+            type: object
+            properties:
+              feature: {type: string}
+              contribution: {type: number}
+        mitigated: {type: boolean}
+        statute_ids: {type: array, items: {type: string}}
+    GuidanceRequest:
+      type: object
+      required: [finding]
+      properties:
+        finding: {$ref: "#/components/schemas/Finding"}
+        signed: {type: string, enum: [not_yet, already_signed, unsure], default: unsure}
+        state: {type: string, description: "Indian state, e.g. Tamil Nadu (optional)"}
+    Guidance:
+      type: object
+      required: [finding_id, laws, possible_actions, if_signed, disclaimer]
+      properties:
+        finding_id: {type: string}
+        laws:
+          type: array
+          items: {$ref: "#/components/schemas/LawRef"}
+        possible_actions:
+          type: array
+          description: What could be filed or done, and where
+          items:
+            type: object
+            required: [action, forum_id, forum_name, steps]
+            properties:
+              action: {type: string, example: "File a consumer complaint"}
+              forum_id: {type: string}
+              forum_name: {type: string, example: "District Consumer Disputes Redressal Commission"}
+              how_to_file: {type: string, example: "Online through e-Daakhil"}
+              link: {type: string}
+              deadline: {type: string, example: "Within 2 years of the cause of action (CPA 2019, s.69)"}
+              cost_note: {type: string}
+              steps: {type: array, items: {type: string}}
+        if_signed:
+          type: object
+          properties:
+            immediate_steps: {type: array, items: {type: string}}
+            evidence_to_keep: {type: array, items: {type: string}}
+            can_be_avoided: {type: string, description: "Plain-English view of how binding the clause is, with law reference"}
+        negotiation_tips: {type: array, items: {type: string}}
+        related_case_ids: {type: array, items: {type: string}}
+        disclaimer: {type: string}
+        stub: {type: boolean}
+    LawRef:
+      type: object
+      required: [statute_id, name, provision, plain_english, source_url, verified]
+      properties:
+        statute_id: {type: string}
+        name: {type: string, example: "Consumer Protection Act, 2019"}
+        provision: {type: string, example: "Section 2(46) - unfair contract"}
+        plain_english: {type: string}
+        source_url: {type: string}
+        verified: {type: string, enum: [pending, checked_by_team, checked_by_lawyer]}
+    CaseSearchRequest:
+      type: object
+      properties:
+        finding: {$ref: "#/components/schemas/Finding"}
+        query: {type: string, description: Free-text search (used when no finding)}
+        top_k: {type: integer, default: 5, maximum: 20}
+        filters:
+          type: object
+          properties:
+            forum_type: {type: string, enum: [consumer_commission, regulator_order, high_court, supreme_court, tribunal]}
+            year_from: {type: integer}
+    CaseSearchResponse:
+      type: object
+      required: [results, disclaimer]
+      properties:
+        results:
+          type: array
+          items: {$ref: "#/components/schemas/CaseSummary"}
+        note: {type: string, description: "e.g. 'No close matches in our library' - never fill with invented cases"}
+        disclaimer: {type: string}
+        stub: {type: boolean}
+    CaseSummary:
+      type: object
+      required: [case_id, title, forum, date, source_url, relevance, matched_passage]
+      properties:
+        case_id: {type: string}
+        title: {type: string, example: "In re: PharmEasy auto-renewal (CCPA)"}
+        forum: {type: string}
+        forum_type: {type: string}
+        date: {type: string, format: date}
+        citation: {type: string}
+        outcome: {type: string, description: Plain-English outcome}
+        penalty: {type: string}
+        relevance: {type: number, minimum: 0, maximum: 1}
+        matched_passage: {type: string, description: Verbatim passage from the case text}
+        source_url: {type: string}
+    CaseDetail:
+      allOf:
+        - $ref: "#/components/schemas/CaseSummary"
+        - type: object
+          properties:
+            summary: {type: string}
+            key_passages: {type: array, items: {type: string}}
+            statute_ids: {type: array, items: {type: string}}
+            clause_types: {type: array, items: {type: string}}
+    ChatMessage:
+      type: object
+      required: [role, content]
+      properties:
+        role: {type: string, enum: [user, assistant]}
+        content: {type: string}
+    ChatRequest:
+      type: object
+      required: [messages, document]
+      properties:
+        messages: {type: array, items: {$ref: "#/components/schemas/ChatMessage"}}
+        document:
+          type: object
+          description: The report's document.clauses (sent by the client; not stored)
+          properties:
+            clauses: {type: array, items: {type: object}}
+        findings: {type: array, items: {$ref: "#/components/schemas/Finding"}}
+        focus_finding_id: {type: string}
+        llm_mode: {$ref: "#/components/schemas/LlmMode"}
+    ChatResponse:
+      type: object
+      required: [answer, citations, grounded, disclaimer]
+      properties:
+        answer: {type: string, description: Markdown}
+        citations:
+          type: array
+          items:
+            type: object
+            required: [kind, ref_id, quote]
+            properties:
+              kind: {type: string, enum: [clause, statute, case]}
+              ref_id: {type: string}
+              quote: {type: string}
+              source_url: {type: string}
+        grounded: {type: boolean, description: false = the answer could not be supported by sources and says so}
+        refused_reason: {type: string, description: "e.g. asks how to defraud the other party"}
+        suggested_questions: {type: array, items: {type: string}}
+        disclaimer: {type: string}
+        stub: {type: boolean}
+    DraftType:
+      type: string
+      enum: [legal_notice, consumer_complaint, negotiation_email, fair_clause]
+      description: PENDING the dean's confirmation; may change.
+    DraftRequest:
+      type: object
+      required: [draft_type, finding]
+      properties:
+        draft_type: {$ref: "#/components/schemas/DraftType"}
+        finding: {$ref: "#/components/schemas/Finding"}
+        details:
+          type: object
+          description: User-supplied details; missing ones become [PLACEHOLDERS]
+          properties:
+            user_name: {type: string}
+            user_address: {type: string}
+            other_party: {type: string}
+            other_party_address: {type: string}
+            dates: {type: string}
+            amount_inr: {type: number}
+            facts: {type: string}
+        llm_mode: {$ref: "#/components/schemas/LlmMode"}
+    DraftResponse:
+      type: object
+      required: [title, body_markdown, citations, placeholders, disclaimer]
+      properties:
+        title: {type: string}
+        body_markdown: {type: string}
+        citations: {type: array, items: {$ref: "#/components/schemas/LawRef"}}
+        placeholders: {type: array, items: {type: string}, description: Fields the user must still fill}
+        disclaimer: {type: string}
+        stub: {type: boolean}
+    ClauseType:
+      type: object
+      required: [id, name, description]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        description: {type: string}
+        statute_ids: {type: array, items: {type: string}}
