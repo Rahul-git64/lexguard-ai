@@ -1,0 +1,22 @@
+# LexGuard AI v2 — task board
+
+Agents: update only the Status and Notes columns of your own rows.
+Status: todo · in_progress · blocked · review · done
+
+| ID | Owner | Task | Model · thinking | Depends on | Status | Notes |
+|---|---|---|---|---|---|---|
+| CC-1 | Claude Code | Design doc: KG schema, case-library schema, retrieval, citation checker, LLM provider layer, real-data source registry | Claude Opus 5.5 · High | — | todo | |
+| CC-2 | Claude Code | Backend v2 skeleton: all `/api/v2` endpoints per contract; `/analyze` real, others stub; contract tests | Claude Sonnet 5.5 · Medium | CC-1 | todo | |
+| CC-3 | Claude Code | Collect real data: Indian app terms, CCPA/CCI orders, consumer-commission judgments, with provenance | Claude Sonnet 5.5 · Medium | CC-1 | todo | |
+| CC-4 | Claude Code | Knowledge graph + `/findings/guidance` real | Claude Opus 5.5 · Medium | CC-1, CC-3 | todo | |
+| CC-5 | Claude Code | Case library index, hybrid retrieval, citation checker, `/cases/*` real | Claude Opus 5.5 · Medium | CC-3, CC-4 | todo | |
+| CC-6 | Claude Code | LLM provider layer + grounded chat (`/chat`, `/chat/stream`) | Claude Opus 5.5 · Medium | CC-4, CC-5 | todo | |
+| CC-7 | Claude Code | Drafter (`/draft`) — after dean confirms | Claude Opus 5.5 · Medium | CC-4, dean | todo | |
+| CC-8 | Claude Code | Evaluation: retrieval relevance, citation validity, chat red-team, drafts review sheet | Claude Sonnet 5.5 · Medium | CC-5, CC-6 | todo | |
+| AG-1 | Antigravity | Next.js app in `web/`: design system + all pages on stub data from the contract | Orchestrator (Neon) | contract | todo | |
+| AG-2 | Antigravity | Page polish: responsive, accessible, loading/streaming states, empty/error states | Gemini 4 Neon · Medium | AG-1 | todo | |
+| AG-3 | Antigravity | Wire pages to the real API as endpoints go live; remove sample badges only when `stub` is false | Gemini 4 Neon · Medium | AG-1, CC-2 | todo | |
+| AG-4 | Antigravity | Deploy: Dockerfiles, web on Vercel, API on a free host; env config; staging URL | Gemini 4 Hydrogen · Medium | AG-3 | todo | |
+| AG-5 | Antigravity | Fixes from initial review; Playwright smoke tests | Gemini 4 Hydrogen · Low/Medium | AG-4 | todo | |
+
+Escalation: a bug stuck after two attempts → re-run that task with Claude Opus 5.5 · High or Gemini 4 Carbon · High.
