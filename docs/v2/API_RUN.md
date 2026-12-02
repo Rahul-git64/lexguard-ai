@@ -26,7 +26,8 @@ Environment variables
 |---|---|
 | `GET /api/v2/health`, `GET /api/v2/config`, `GET /api/v2/knowledge/clause-types` | real |
 | `POST /api/v2/analyze` | real (text, PDF or image; guardrail refusals are HTTP 422 `Refusal`) |
-| `POST /api/v2/findings/guidance`, `/cases/search`, `GET /cases/{id}`, `/chat`, `/chat/stream`, `/draft` | **stub**: `"stub": true` plus text starting `SAMPLE` |
+| `POST /api/v2/findings/guidance` | **real** (CC-4): deterministic, from the knowledge graph in `legal/kg/v1/`; `claim_value_inr` picks the Commission level, `signed` switches `if_signed`; extras `steps`, `note`, `related_guidelines`, `references`, `kg_version` |
+| `/cases/search`, `GET /cases/{id}`, `/chat`, `/chat/stream`, `/draft` | **stub**: `"stub": true` plus text starting `SAMPLE` |
 
 The only case id the stub knows is `sample-case`; any other id returns 404.
 `/chat/stream` sends real Server-Sent Events: several `event: token` blocks (`data:` is a text

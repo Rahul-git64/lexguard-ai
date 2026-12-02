@@ -106,6 +106,20 @@ def main() -> None:
     nodes = parse(text)
     edges = [{"from": a, "rel": "RELATED_TO", "to": b, "status": "proposal", "rationale": why}
              for a, b, why in PROPOSED_LINKS]
+    if OUT.exists():  # keep review decisions made with apply_kg_review (same quote / same link)
+        old = yaml.safe_load(OUT.read_text(encoding="utf-8")) or {}
+        old_nodes = {n["id"]: n for n in old.get("nodes", [])}
+        for n in nodes:
+            o = old_nodes.get(n["id"])
+            if o and o["provenance"].get("quote") == n["provenance"]["quote"]:
+                for k in ("verified", "verified_by", "verified_on", "rejected", "review_note"):
+                    if k in o["provenance"]:
+                        n["provenance"][k] = o["provenance"][k]
+        old_edges = {(e["from"], e["to"]): e for e in old.get("edges", [])}
+        for e in edges:
+            o = old_edges.get((e["from"], e["to"]))
+            if o:
+                e["status"], e["rationale"] = o.get("status", e["status"]), o.get("rationale", e["rationale"])
     doc = {"kg_version": "1.0.0", "nodes": nodes, "edges": edges}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     header = ("# Specified dark patterns, CCPA Guidelines for Prevention and Regulation of Dark Patterns, 2023, Annexure 1.\n"

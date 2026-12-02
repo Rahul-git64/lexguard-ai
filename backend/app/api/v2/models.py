@@ -180,6 +180,7 @@ class PossibleAction(_Base):
     deadline_provision_id: str | None = None
     cost_note: str | None = None
     steps: list[str]
+    remedies: list[dict[str, Any]] | None = None  # extra (not in the contract): the forum's remedies
 
 
 class IfSigned(_Base):
@@ -197,6 +198,13 @@ class Guidance(_Base):
     related_case_ids: list[str] | None = None
     disclaimer: str
     stub: bool | None = None
+    # extras (allowed by the contract; proposed in CONTRACT_CHANGES.md)
+    steps: list[str] | None = None
+    before_signing: list[str] | None = None
+    related_guidelines: list[dict[str, Any]] | None = None
+    references: list[dict[str, Any]] | None = None
+    note: str | None = None
+    kg_version: str | None = None
 
 
 class CaseSummary(_Base):

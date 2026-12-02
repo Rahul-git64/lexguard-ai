@@ -1,0 +1,34 @@
+{
+  "nodes_by_type": {
+    "ClauseType": 15,
+    "DarkPattern": 13,
+    "Deadline": 1,
+    "Forum": 4,
+    "Provision": 35,
+    "Regulator": 1,
+    "Remedy": 5,
+    "Statute": 5
+  },
+  "edges_by_rel": {
+    "RELATED_TO": 4,
+    "PART_OF": 35,
+    "ADMINISTERED_BY": 1,
+    "ENFORCED_IN": 32,
+    "CAN_ORDER": 14,
+    "SUBJECT_TO": 3,
+    "DEFINED_BY": 1,
+    "MAY_ENGAGE": 15
+  },
+  "provenance_verified": {
+    "pending": 128
+  },
+  "schema_errors": [],
+  "quote_failures": [],
+  "duplicate_ids": [],
+  "dangling_edges": [],
+  "loader_error": null,
+  "related_to_status": {
+    "proposal": 4
+  },
+  "ok": true
+}

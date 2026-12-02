@@ -1,0 +1,384 @@
+﻿item_kind,item_id,type,kg_file,what,quote,source_file,source_url,current,approve,reviewer_note
+template,auto_renewal_trap,ClauseType templates,clause_types.yaml,"Plain-English steps, before-signing, if-signed and negotiation templates (read them in clause_types.yaml).",,,,PENDING,,
+template,price_increase_on_renewal,ClauseType templates,clause_types.yaml,"Plain-English steps, before-signing, if-signed and negotiation templates (read them in clause_types.yaml).",,,,PENDING,,
+template,data_selling,ClauseType templates,clause_types.yaml,"Plain-English steps, before-signing, if-signed and negotiation templates (read them in clause_types.yaml).",,,,PENDING,,
+template,forced_arbitration,ClauseType templates,clause_types.yaml,"Plain-English steps, before-signing, if-signed and negotiation templates (read them in clause_types.yaml).",,,,PENDING,,
+template,one_sided_arbitrator,ClauseType templates,clause_types.yaml,"Plain-English steps, before-signing, if-signed and negotiation templates (read them in clause_types.yaml).",,,,PENDING,,
+template,class_action_waiver,ClauseType templates,clause_types.yaml,"Plain-English steps, before-signing, if-signed and negotiation templates (read them in clause_types.yaml).",,,,PENDING,,
+template,unilateral_change,ClauseType templates,clause_types.yaml,"Plain-English steps, before-signing, if-signed and negotiation templates (read them in clause_types.yaml).",,,,PENDING,,
+template,no_refunds,ClauseType templates,clause_types.yaml,"Plain-English steps, before-signing, if-signed and negotiation templates (read them in clause_types.yaml).",,,,PENDING,,
+node,false_urgency,DarkPattern,dark_patterns.yaml,False Urgency,"“False Urgency” means falsely stating or implying the sense of urgency or scarcity so as to mislead a user 
+into making an immediate purchase or",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,basket_sneaking,DarkPattern,dark_patterns.yaml,Basket sneaking,"“Basket sneaking” means inclusion of additional items such as products, services, payments to charity or 
+donation at the time of checkout from a",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,confirm_shaming,DarkPattern,dark_patterns.yaml,Confirm shaming,"“Confirm shaming” means using a phrase, video, audio or any other means to create a sense of fear or shame 
+or ridicule or guilt in the mind of the",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,forced_action,DarkPattern,dark_patterns.yaml,Forced action,"“Forced action” mean forcing a user into taking an action that would require the user to buy any additional 
+goods or subscribe or sign up for an",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,subscription_trap,DarkPattern,dark_patterns.yaml,Subscription trap,"“Subscription trap” means the process of- 
+(i) 
+making cancellation of a paid subscription impossible or a complex and lengthy process; or 
+(ii)",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,interface_interference,DarkPattern,dark_patterns.yaml,Interface interference,"“Interface interference” means a design element that manipulates the user interface in ways that (a) highlights 
+certain specific information; and",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,bait_and_switch,DarkPattern,dark_patterns.yaml,Bait and switch,"“Bait and switch” means the practice of advertising a particular outcome based on the user’s action but 
+deceptively serving an alternate outcome.",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,drip_pricing,DarkPattern,dark_patterns.yaml,Drip pricing,"“Drip pricing” means a practice whereby- 
+(i) elements of prices are not revealed upfront or are revealed surreptitiously within the user experience;",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,disguised_advertisement,DarkPattern,dark_patterns.yaml,Disguised advertisement,"“Disguised advertisement” means a practice of posing, masking advertisements as other types of content such 
+as user generated content or new",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,nagging,DarkPattern,dark_patterns.yaml,Nagging,"“Nagging” means a dark pattern practice due to which a user is disrupted and annoyed by repeated 
+and persistent interactions, in the form of",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,trick_question,DarkPattern,dark_patterns.yaml,Trick Question,"“Trick Question” means the deliberate use of confusing or vague language like confusing wording, double 
+negatives, or other similar tricks, in order",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,saas_billing,DarkPattern,dark_patterns.yaml,Saas billing,"“Saas billing” refers to the process of generating and collecting payments from consumers on a recurring 
+basis in a software as a service (SaaS)",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,rogue_malwares,DarkPattern,dark_patterns.yaml,Rogue Malwares,"“Rogue Malwares” means using a ransomware or scareware to mislead or trick user into believing there is 
+a virus on their computer and aims to",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+edge,subscription_trap|RELATED_TO|auto_renewal_trap,RELATED_TO,dark_patterns.yaml,The definition covers hard or hidden cancellation of a paid subscription and forcing auto-debit authorisation for a free subscription.,,,,proposal,,
+edge,saas_billing|RELATED_TO|auto_renewal_trap,RELATED_TO,dark_patterns.yaml,The illustrations include free trials converted to paid without notice and auto-renewing subscriptions without telling users.,,,,proposal,,
+edge,basket_sneaking|RELATED_TO|auto_renewal_trap,RELATED_TO,dark_patterns.yaml,Only where the item added is a subscription: illustration (b) is a subscription automatically added at checkout.,,,,proposal,,
+edge,confirm_shaming|RELATED_TO|auto_renewal_trap,RELATED_TO,dark_patterns.yaml,Only where the nudge is about continuing a subscription: the definition names 'continuing a subscription of a service'.,,,,proposal,,
+node,DL-COMPLAINT-2Y,Deadline,deadlines.yaml,File within two years of the date the problem (cause of action) arose; a late complaint needs sufficient cause.,"69. (1) The District Commission, the State Commission or the National Commission
+shall not admit a complaint unless it is filed within two years from the date on which the
+cause of action has arisen.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,CPA-2019-S2-47|ENFORCED_IN|district-commission,ENFORCED_IN,edges.yaml,Value band: above 0 / up to 5000000 INR [JR-2021-R3]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a].,"3. Jurisdiction of District Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-section (1) of section 34 of the Act, the District Commission shall have jurisdiction to entertain complaints 
+where the value of the goods or services paid as consideration does not exceed fifty lakh rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,CPA-2019-S2-47|ENFORCED_IN|state-commission,ENFORCED_IN,edges.yaml,"Value band: above 5,000,000 / up to 20000000 INR [JR-2021-R4]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a].","4. Jurisdiction of State Commission.—Subject to the other provisions of the Act and in pursuance of proviso to 
+sub-clause (i) of clause (a) of sub-section (1) of section 47, the State Commission shall have jurisdiction to entertain 
+complaints where the value of the goods or services paid as consideration exceeds fifty lakh but does not exceed two 
+crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,CPA-2019-S2-47|ENFORCED_IN|national-commission,ENFORCED_IN,edges.yaml,"Value band: above 20,000,000 / up to no limit INR [JR-2021-R5]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a].","5. Jurisdiction of National Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-clause (i) of clause (a) of sub-section (1) of section 58, the National Commission shall have jurisdiction to 
+entertain complaints where the value of the goods or services paid as consideration, exceeds two crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,CPA-2019-S2-11|ENFORCED_IN|district-commission,ENFORCED_IN,edges.yaml,Value band: above 0 / up to 5000000 INR [JR-2021-R3]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a].,"3. Jurisdiction of District Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-section (1) of section 34 of the Act, the District Commission shall have jurisdiction to entertain complaints 
+where the value of the goods or services paid as consideration does not exceed fifty lakh rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,CPA-2019-S2-11|ENFORCED_IN|state-commission,ENFORCED_IN,edges.yaml,"Value band: above 5,000,000 / up to 20000000 INR [JR-2021-R4]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a].","4. Jurisdiction of State Commission.—Subject to the other provisions of the Act and in pursuance of proviso to 
+sub-clause (i) of clause (a) of sub-section (1) of section 47, the State Commission shall have jurisdiction to entertain 
+complaints where the value of the goods or services paid as consideration exceeds fifty lakh but does not exceed two 
+crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,CPA-2019-S2-11|ENFORCED_IN|national-commission,ENFORCED_IN,edges.yaml,"Value band: above 20,000,000 / up to no limit INR [JR-2021-R5]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a].","5. Jurisdiction of National Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-clause (i) of clause (a) of sub-section (1) of section 58, the National Commission shall have jurisdiction to 
+entertain complaints where the value of the goods or services paid as consideration, exceeds two crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,CPA-2019-S35-1-a|ENFORCED_IN|district-commission,ENFORCED_IN,edges.yaml,Value band: above 0 / up to 5000000 INR [JR-2021-R3]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a].,"3. Jurisdiction of District Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-section (1) of section 34 of the Act, the District Commission shall have jurisdiction to entertain complaints 
+where the value of the goods or services paid as consideration does not exceed fifty lakh rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,CPA-2019-S35-1-a|ENFORCED_IN|state-commission,ENFORCED_IN,edges.yaml,"Value band: above 5,000,000 / up to 20000000 INR [JR-2021-R4]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a].","4. Jurisdiction of State Commission.—Subject to the other provisions of the Act and in pursuance of proviso to 
+sub-clause (i) of clause (a) of sub-section (1) of section 47, the State Commission shall have jurisdiction to entertain 
+complaints where the value of the goods or services paid as consideration exceeds fifty lakh but does not exceed two 
+crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,CPA-2019-S35-1-a|ENFORCED_IN|national-commission,ENFORCED_IN,edges.yaml,"Value band: above 20,000,000 / up to no limit INR [JR-2021-R5]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a].","5. Jurisdiction of National Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-clause (i) of clause (a) of sub-section (1) of section 58, the National Commission shall have jurisdiction to 
+entertain complaints where the value of the goods or services paid as consideration, exceeds two crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,CPA-2019-S35-1-c|ENFORCED_IN|district-commission,ENFORCED_IN,edges.yaml,Value band: above 0 / up to 5000000 INR [JR-2021-R3]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a].,"3. Jurisdiction of District Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-section (1) of section 34 of the Act, the District Commission shall have jurisdiction to entertain complaints 
+where the value of the goods or services paid as consideration does not exceed fifty lakh rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,CPA-2019-S35-1-c|ENFORCED_IN|state-commission,ENFORCED_IN,edges.yaml,"Value band: above 5,000,000 / up to 20000000 INR [JR-2021-R4]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a].","4. Jurisdiction of State Commission.—Subject to the other provisions of the Act and in pursuance of proviso to 
+sub-clause (i) of clause (a) of sub-section (1) of section 47, the State Commission shall have jurisdiction to entertain 
+complaints where the value of the goods or services paid as consideration exceeds fifty lakh but does not exceed two 
+crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,CPA-2019-S35-1-c|ENFORCED_IN|national-commission,ENFORCED_IN,edges.yaml,"Value band: above 20,000,000 / up to no limit INR [JR-2021-R5]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a].","5. Jurisdiction of National Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-clause (i) of clause (a) of sub-section (1) of section 58, the National Commission shall have jurisdiction to 
+entertain complaints where the value of the goods or services paid as consideration, exceeds two crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,ECOM-2020-R4-9|ENFORCED_IN|district-commission,ENFORCED_IN,edges.yaml,"Value band: above 0 / up to 5000000 INR [JR-2021-R3]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a]. The E-Commerce Rules are made under the Act; treating a breach as a matter for the Commission is our reading, pending check.","3. Jurisdiction of District Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-section (1) of section 34 of the Act, the District Commission shall have jurisdiction to entertain complaints 
+where the value of the goods or services paid as consideration does not exceed fifty lakh rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,ECOM-2020-R4-9|ENFORCED_IN|state-commission,ENFORCED_IN,edges.yaml,"Value band: above 5,000,000 / up to 20000000 INR [JR-2021-R4]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a]. The E-Commerce Rules are made under the Act; treating a breach as a matter for the Commission is our reading, pending check.","4. Jurisdiction of State Commission.—Subject to the other provisions of the Act and in pursuance of proviso to 
+sub-clause (i) of clause (a) of sub-section (1) of section 47, the State Commission shall have jurisdiction to entertain 
+complaints where the value of the goods or services paid as consideration exceeds fifty lakh but does not exceed two 
+crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,ECOM-2020-R4-9|ENFORCED_IN|national-commission,ENFORCED_IN,edges.yaml,"Value band: above 20,000,000 / up to no limit INR [JR-2021-R5]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a]. The E-Commerce Rules are made under the Act; treating a breach as a matter for the Commission is our reading, pending check.","5. Jurisdiction of National Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-clause (i) of clause (a) of sub-section (1) of section 58, the National Commission shall have jurisdiction to 
+entertain complaints where the value of the goods or services paid as consideration, exceeds two crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,ECOM-2020-R4-10|ENFORCED_IN|district-commission,ENFORCED_IN,edges.yaml,"Value band: above 0 / up to 5000000 INR [JR-2021-R3]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a]. The E-Commerce Rules are made under the Act; treating a breach as a matter for the Commission is our reading, pending check.","3. Jurisdiction of District Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-section (1) of section 34 of the Act, the District Commission shall have jurisdiction to entertain complaints 
+where the value of the goods or services paid as consideration does not exceed fifty lakh rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,ECOM-2020-R4-10|ENFORCED_IN|state-commission,ENFORCED_IN,edges.yaml,"Value band: above 5,000,000 / up to 20000000 INR [JR-2021-R4]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a]. The E-Commerce Rules are made under the Act; treating a breach as a matter for the Commission is our reading, pending check.","4. Jurisdiction of State Commission.—Subject to the other provisions of the Act and in pursuance of proviso to 
+sub-clause (i) of clause (a) of sub-section (1) of section 47, the State Commission shall have jurisdiction to entertain 
+complaints where the value of the goods or services paid as consideration exceeds fifty lakh but does not exceed two 
+crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,ECOM-2020-R4-10|ENFORCED_IN|national-commission,ENFORCED_IN,edges.yaml,"Value band: above 20,000,000 / up to no limit INR [JR-2021-R5]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a]. The E-Commerce Rules are made under the Act; treating a breach as a matter for the Commission is our reading, pending check.","5. Jurisdiction of National Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-clause (i) of clause (a) of sub-section (1) of section 58, the National Commission shall have jurisdiction to 
+entertain complaints where the value of the goods or services paid as consideration, exceeds two crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,ECOM-2020-R4-3|ENFORCED_IN|district-commission,ENFORCED_IN,edges.yaml,"Value band: above 0 / up to 5000000 INR [JR-2021-R3]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a]. The E-Commerce Rules are made under the Act; treating a breach as a matter for the Commission is our reading, pending check.","3. Jurisdiction of District Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-section (1) of section 34 of the Act, the District Commission shall have jurisdiction to entertain complaints 
+where the value of the goods or services paid as consideration does not exceed fifty lakh rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,ECOM-2020-R4-3|ENFORCED_IN|state-commission,ENFORCED_IN,edges.yaml,"Value band: above 5,000,000 / up to 20000000 INR [JR-2021-R4]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a]. The E-Commerce Rules are made under the Act; treating a breach as a matter for the Commission is our reading, pending check.","4. Jurisdiction of State Commission.—Subject to the other provisions of the Act and in pursuance of proviso to 
+sub-clause (i) of clause (a) of sub-section (1) of section 47, the State Commission shall have jurisdiction to entertain 
+complaints where the value of the goods or services paid as consideration exceeds fifty lakh but does not exceed two 
+crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,ECOM-2020-R4-3|ENFORCED_IN|national-commission,ENFORCED_IN,edges.yaml,"Value band: above 20,000,000 / up to no limit INR [JR-2021-R5]. Complaints by a consumer are heard by the Commission whose value band fits the claim [CPA-2019-S35-1-a]. The E-Commerce Rules are made under the Act; treating a breach as a matter for the Commission is our reading, pending check.","5. Jurisdiction of National Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-clause (i) of clause (a) of sub-section (1) of section 58, the National Commission shall have jurisdiction to 
+entertain complaints where the value of the goods or services paid as consideration, exceeds two crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+edge,CPA-2019-S2-47|ENFORCED_IN|ccpa-complaint,ENFORCED_IN,edges.yaml,Quote taken from node CPA-2019-S17.,"17. A complaint relating to violation of consumer rights or unfair trade practices or
+false or misleading advertisements which are prejudicial to the interests of consumers as a
+class, may be forwarded either in writing or in electronic mode, to any one of the authorities,
+namely, the District Collector or the Commissioner of regional office or the Central Authority.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,CPA-2019-S2-46|ENFORCED_IN|state-commission,ENFORCED_IN,edges.yaml,Value band: above 0 / up to 100000000 INR [CPA-2019-S47-1-a-ii]. Quote taken from node CPA-2019-S47-1-a-ii.,"(ii) complaints against unfair contracts, where the value of goods or
+services paid as consideration does not exceed ten crore rupees;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,CPA-2019-S2-46|ENFORCED_IN|national-commission,ENFORCED_IN,edges.yaml,"Value band: above 100,000,000 / up to no limit INR [CPA-2019-S58-1-a-ii]. Quote taken from node CPA-2019-S58-1-a-ii.","(ii) complaints against unfair contracts, where the value of goods or
+services paid as consideration exceeds ten crore rupees;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,CPA-2019-S2-46-i|ENFORCED_IN|state-commission,ENFORCED_IN,edges.yaml,Value band: above 0 / up to 100000000 INR [CPA-2019-S47-1-a-ii]. Quote taken from node CPA-2019-S47-1-a-ii.,"(ii) complaints against unfair contracts, where the value of goods or
+services paid as consideration does not exceed ten crore rupees;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,CPA-2019-S2-46-i|ENFORCED_IN|national-commission,ENFORCED_IN,edges.yaml,"Value band: above 100,000,000 / up to no limit INR [CPA-2019-S58-1-a-ii]. Quote taken from node CPA-2019-S58-1-a-ii.","(ii) complaints against unfair contracts, where the value of goods or
+services paid as consideration exceeds ten crore rupees;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,CPA-2019-S2-46-ii|ENFORCED_IN|state-commission,ENFORCED_IN,edges.yaml,Value band: above 0 / up to 100000000 INR [CPA-2019-S47-1-a-ii]. Quote taken from node CPA-2019-S47-1-a-ii.,"(ii) complaints against unfair contracts, where the value of goods or
+services paid as consideration does not exceed ten crore rupees;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,CPA-2019-S2-46-ii|ENFORCED_IN|national-commission,ENFORCED_IN,edges.yaml,"Value band: above 100,000,000 / up to no limit INR [CPA-2019-S58-1-a-ii]. Quote taken from node CPA-2019-S58-1-a-ii.","(ii) complaints against unfair contracts, where the value of goods or
+services paid as consideration exceeds ten crore rupees;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,CPA-2019-S2-46-iv|ENFORCED_IN|state-commission,ENFORCED_IN,edges.yaml,Value band: above 0 / up to 100000000 INR [CPA-2019-S47-1-a-ii]. Quote taken from node CPA-2019-S47-1-a-ii.,"(ii) complaints against unfair contracts, where the value of goods or
+services paid as consideration does not exceed ten crore rupees;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,CPA-2019-S2-46-iv|ENFORCED_IN|national-commission,ENFORCED_IN,edges.yaml,"Value band: above 100,000,000 / up to no limit INR [CPA-2019-S58-1-a-ii]. Quote taken from node CPA-2019-S58-1-a-ii.","(ii) complaints against unfair contracts, where the value of goods or
+services paid as consideration exceeds ten crore rupees;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,CPA-2019-S2-46-vi|ENFORCED_IN|state-commission,ENFORCED_IN,edges.yaml,Value band: above 0 / up to 100000000 INR [CPA-2019-S47-1-a-ii]. Quote taken from node CPA-2019-S47-1-a-ii.,"(ii) complaints against unfair contracts, where the value of goods or
+services paid as consideration does not exceed ten crore rupees;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,CPA-2019-S2-46-vi|ENFORCED_IN|national-commission,ENFORCED_IN,edges.yaml,"Value band: above 100,000,000 / up to no limit INR [CPA-2019-S58-1-a-ii]. Quote taken from node CPA-2019-S58-1-a-ii.","(ii) complaints against unfair contracts, where the value of goods or
+services paid as consideration exceeds ten crore rupees;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,district-commission|CAN_ORDER|REM-RETURN-PRICE,CAN_ORDER,edges.yaml,Quote taken from node REM-RETURN-PRICE.,"(c) to return to the complainant the price, or, as the case may be, the charges paid
+by the complainant along with such interest on such price or charges as may be
+decided;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,state-commission|CAN_ORDER|REM-RETURN-PRICE,CAN_ORDER,edges.yaml,Quote taken from node CPA-2019-S49-1.,"49. (1) The provisions relating to complaints under sections 35, 36, 37, 38 and 39 shall,
+with such modifications as may be necessary, be applicable to the disposal of complaints by
+the State Commission.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,national-commission|CAN_ORDER|REM-RETURN-PRICE,CAN_ORDER,edges.yaml,Quote taken from node CPA-2019-S59-1.,"59. (1) The provisions relating to complaints under sections 35, 36, 37, 38 and 39 shall,
+with such modifications as may be considered necessary, be applicable to the disposal of
+complaints by the National Commission.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,district-commission|CAN_ORDER|REM-COMPENSATION,CAN_ORDER,edges.yaml,Quote taken from node REM-COMPENSATION.,"(d) to pay such amount as may be awarded by it as compensation to the consumer
+for any loss or injury suffered by the consumer due to the negligence of the opposite
+party:",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,state-commission|CAN_ORDER|REM-COMPENSATION,CAN_ORDER,edges.yaml,Quote taken from node CPA-2019-S49-1.,"49. (1) The provisions relating to complaints under sections 35, 36, 37, 38 and 39 shall,
+with such modifications as may be necessary, be applicable to the disposal of complaints by
+the State Commission.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,national-commission|CAN_ORDER|REM-COMPENSATION,CAN_ORDER,edges.yaml,Quote taken from node CPA-2019-S59-1.,"59. (1) The provisions relating to complaints under sections 35, 36, 37, 38 and 39 shall,
+with such modifications as may be considered necessary, be applicable to the disposal of
+complaints by the National Commission.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,district-commission|CAN_ORDER|REM-REMOVE-DEFICIENCY,CAN_ORDER,edges.yaml,Quote taken from node REM-REMOVE-DEFICIENCY.,(f) to remove the defects in goods or deficiencies in the services in question;,consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,state-commission|CAN_ORDER|REM-REMOVE-DEFICIENCY,CAN_ORDER,edges.yaml,Quote taken from node CPA-2019-S49-1.,"49. (1) The provisions relating to complaints under sections 35, 36, 37, 38 and 39 shall,
+with such modifications as may be necessary, be applicable to the disposal of complaints by
+the State Commission.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,national-commission|CAN_ORDER|REM-REMOVE-DEFICIENCY,CAN_ORDER,edges.yaml,Quote taken from node CPA-2019-S59-1.,"59. (1) The provisions relating to complaints under sections 35, 36, 37, 38 and 39 shall,
+with such modifications as may be considered necessary, be applicable to the disposal of
+complaints by the National Commission.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,district-commission|CAN_ORDER|REM-DISCONTINUE-UTP,CAN_ORDER,edges.yaml,Quote taken from node REM-DISCONTINUE-UTP.,"(g) to discontinue the unfair trade practice or restrictive trade practice and not to
+repeat them;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,state-commission|CAN_ORDER|REM-DISCONTINUE-UTP,CAN_ORDER,edges.yaml,Quote taken from node CPA-2019-S49-1.,"49. (1) The provisions relating to complaints under sections 35, 36, 37, 38 and 39 shall,
+with such modifications as may be necessary, be applicable to the disposal of complaints by
+the State Commission.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,national-commission|CAN_ORDER|REM-DISCONTINUE-UTP,CAN_ORDER,edges.yaml,Quote taken from node CPA-2019-S59-1.,"59. (1) The provisions relating to complaints under sections 35, 36, 37, 38 and 39 shall,
+with such modifications as may be considered necessary, be applicable to the disposal of
+complaints by the National Commission.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,state-commission|CAN_ORDER|REM-VOID-UNFAIR-TERMS,CAN_ORDER,edges.yaml,Quote taken from node CPA-2019-S49-2.,"the State Commission may
+also declare any terms of contract, which is unfair to any consumer, to be null and void.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,national-commission|CAN_ORDER|REM-VOID-UNFAIR-TERMS,CAN_ORDER,edges.yaml,Quote taken from node CPA-2019-S59-2.,"the National Commission may also declare
+any terms of contract, which is unfair to any consumer to be null and void.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,district-commission|SUBJECT_TO|DL-COMPLAINT-2Y,SUBJECT_TO,edges.yaml,Quote taken from node CPA-2019-S69-1.,"69. (1) The District Commission, the State Commission or the National Commission
+shall not admit a complaint unless it is filed within two years from the date on which the
+cause of action has arisen.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,state-commission|SUBJECT_TO|DL-COMPLAINT-2Y,SUBJECT_TO,edges.yaml,Quote taken from node CPA-2019-S69-1.,"69. (1) The District Commission, the State Commission or the National Commission
+shall not admit a complaint unless it is filed within two years from the date on which the
+cause of action has arisen.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,national-commission|SUBJECT_TO|DL-COMPLAINT-2Y,SUBJECT_TO,edges.yaml,Quote taken from node CPA-2019-S69-1.,"69. (1) The District Commission, the State Commission or the National Commission
+shall not admit a complaint unless it is filed within two years from the date on which the
+cause of action has arisen.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,auto_renewal_trap|MAY_ENGAGE|CPA-2019-S2-47,MAY_ENGAGE,edges.yaml,A renewal or charge the consumer did not knowingly agree to can be an unfair or deceptive practice used to sell a service.,"(47) ""unfair trade practice"" means a trade practice which, for the purpose of
+promoting the sale, use or supply of any goods or for the provision of any service,
+adopts any unfair method or unfair or deceptive practice",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,auto_renewal_trap|MAY_ENGAGE|ECOM-2020-R4-9,MAY_ENGAGE,edges.yaml,Consent to buy (including a renewal or add-on) must be explicit; pre-ticked boxes are not consent.,"(9) 
+Every e-commerce entity shall only record the consent of a consumer for the purchase of any good or 
+service offered on its platform where such consent is expressed through an explicit and affirmative 
+action, and no such entity shall record such consent automatically, including in the form of pre-ticked 
+checkboxes.",consumer_protection_ecommerce_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf,pending,,
+edge,price_increase_on_renewal|MAY_ENGAGE|CPA-2019-S2-46-vi,MAY_ENGAGE,edges.yaml,A price rise imposed at renewal may be an 'unreasonable charge ... which puts such consumer to disadvantage'; depends on the facts.,"(vi) imposing on the consumer any unreasonable charge, obligation or
+condition which puts such consumer to disadvantage;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,forced_arbitration|MAY_ENGAGE|CPA-2019-S100,MAY_ENGAGE,edges.yaml,The Act adds to other laws; whether an arbitration clause can stop a consumer complaint is not decided by this text alone (Arbitration Act and court rulings not yet collected).,"100. The provisions of this Act shall be in addition to and not in derogation of the
+provisions of any other law for the time being in force.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,forced_arbitration|MAY_ENGAGE|CPA-2019-S35-1-a,MAY_ENGAGE,edges.yaml,The Act gives the consumer the right to file a complaint with a Consumer Commission.,"35. (1) A complaint, in relation to any goods sold or delivered or agreed to be sold or
+delivered or any service provided or agreed to be provided, may be filed with a District
+Commission by—
+(a) the consumer,—
+(i) to whom such goods are sold or delivered or agreed to be sold or
+delivered or such service is provided or agreed to be provided; or
+(ii) who alleges unfair trade practice in respect of such goods or service;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,one_sided_arbitrator|MAY_ENGAGE|CPA-2019-S100,MAY_ENGAGE,edges.yaml,"The Act adds to other laws; the rules on who may be an arbitrator are in the Arbitration Act, which we have not collected.","100. The provisions of this Act shall be in addition to and not in derogation of the
+provisions of any other law for the time being in force.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,one_sided_arbitrator|MAY_ENGAGE|CPA-2019-S35-1-a,MAY_ENGAGE,edges.yaml,The Act gives the consumer the right to file a complaint with a Consumer Commission.,"35. (1) A complaint, in relation to any goods sold or delivered or agreed to be sold or
+delivered or any service provided or agreed to be provided, may be filed with a District
+Commission by—
+(a) the consumer,—
+(i) to whom such goods are sold or delivered or agreed to be sold or
+delivered or such service is provided or agreed to be provided; or
+(ii) who alleges unfair trade practice in respect of such goods or service;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,class_action_waiver|MAY_ENGAGE|CPA-2019-S35-1-c,MAY_ENGAGE,edges.yaml,The Act lets one or more consumers file for all consumers with the same interest.,"(c) one or more consumers, where there are numerous consumers having the
+same interest, with the permission of the District Commission, on behalf of, or for the
+benefit of, all consumers so interested;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,no_refunds|MAY_ENGAGE|ECOM-2020-R4-10,MAY_ENGAGE,edges.yaml,Refunds that have been accepted must be paid within a reasonable time.,"(10) 
+Every e-commerce entity shall effect all payments towards accepted refund requests of the consumers 
+as prescribed by the Reserve Bank of India or any other competent authority under any law for the time 
+being in force, within a reasonable period of time, or as prescribed under applicable laws.",consumer_protection_ecommerce_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf,pending,,
+edge,no_refunds|MAY_ENGAGE|CPA-2019-S2-11,MAY_ENGAGE,edges.yaml,"Not giving what was paid for can be a deficiency in service, depending on the facts.","(11) ""deficiency"" means any fault, imperfection, shortcoming or inadequacy in
+the quality, nature and manner of performance which is required to be maintained by or
+under any law for the time being in force or has been undertaken to be performed by a
+person in pursuance of a contract or otherwise in relation to any service",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,unilateral_change|MAY_ENGAGE|CPA-2019-S2-46,MAY_ENGAGE,edges.yaml,A term letting the business change the deal on its own can cause 'significant change in the rights of such consumer'; depends on the facts.,"(46) ""unfair contract"" means a contract between a manufacturer or trader or
+service provider on one hand, and a consumer on the other, having such terms which",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,unilateral_change|MAY_ENGAGE|CPA-2019-S2-46-vi,MAY_ENGAGE,edges.yaml,A changed term may impose an unreasonable obligation or condition; depends on the facts.,"(vi) imposing on the consumer any unreasonable charge, obligation or
+condition which puts such consumer to disadvantage;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,account_termination|MAY_ENGAGE|CPA-2019-S2-46-iv,MAY_ENGAGE,edges.yaml,Ending the contract on one side without reasonable cause is a listed example of an unfair term.,"(iv) entitling a party to the contract to terminate such contract unilaterally,
+without reasonable cause;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,penalty_fee|MAY_ENGAGE|CPA-2019-S2-46-ii,MAY_ENGAGE,edges.yaml,A penalty wholly out of proportion to the loss is a listed example of an unfair term.,"(ii) imposing any penalty on the consumer, for the breach of contract
+thereof which is wholly disproportionate to the loss occurred due to such breach
+to the other party to the contract;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,hidden_non_refundable_deposit|MAY_ENGAGE|CPA-2019-S2-46-i,MAY_ENGAGE,edges.yaml,Excessive security deposits are a listed example of an unfair term.,"(i) requiring manifestly excessive security deposits to be given by a
+consumer for the performance of contractual obligations;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,district-commission,Forum,forums.yaml,District Consumer Disputes Redressal Commission (District Commission),"3. Jurisdiction of District Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-section (1) of section 34 of the Act, the District Commission shall have jurisdiction to entertain complaints 
+where the value of the goods or services paid as consideration does not exceed fifty lakh rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+node,state-commission,Forum,forums.yaml,State Consumer Disputes Redressal Commission (State Commission),"4. Jurisdiction of State Commission.—Subject to the other provisions of the Act and in pursuance of proviso to 
+sub-clause (i) of clause (a) of sub-section (1) of section 47, the State Commission shall have jurisdiction to entertain 
+complaints where the value of the goods or services paid as consideration exceeds fifty lakh but does not exceed two 
+crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+node,national-commission,Forum,forums.yaml,National Consumer Disputes Redressal Commission (National Commission),"5. Jurisdiction of National Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-clause (i) of clause (a) of sub-section (1) of section 58, the National Commission shall have jurisdiction to 
+entertain complaints where the value of the goods or services paid as consideration, exceeds two crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+node,ccpa-complaint,Forum,forums.yaml,Central Consumer Protection Authority (complaints about practices affecting consumers as a class),"17. A complaint relating to violation of consumer rights or unfair trade practices or
+false or misleading advertisements which are prejudicial to the interests of consumers as a
+class, may be forwarded either in writing or in electronic mode, to any one of the authorities,
+namely, the District Collector or the Commissioner of regional office or the Central Authority.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S2-11,Provision,provisions.yaml,"Section 2(11): Deficiency (definition). Plain English: A shortfall in the quality, nature or way a service is delivered, compared with what the law requires or what was promised.","(11) ""deficiency"" means any fault, imperfection, shortcoming or inadequacy in
+the quality, nature and manner of performance which is required to be maintained by or
+under any law for the time being in force or has been undertaken to be performed by a
+person in pursuance of a contract or otherwise in relation to any service",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S2-46,Provision,provisions.yaml,"Section 2(46): Unfair contract (definition, opening words). Plain English: An 'unfair contract' is a contract between a business and a consumer with terms that cause a significant change in the consumer's rights; the Act lists examples.","(46) ""unfair contract"" means a contract between a manufacturer or trader or
+service provider on one hand, and a consumer on the other, having such terms which",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S2-46-i,Provision,provisions.yaml,Section 2(46)(i): Unfair contract: excessive security deposits. Plain English: Asking for a security deposit that is clearly excessive is one listed example of an unfair contract term.,"(i) requiring manifestly excessive security deposits to be given by a
+consumer for the performance of contractual obligations;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S2-46-ii,Provision,provisions.yaml,Section 2(46)(ii): Unfair contract: disproportionate penalty. Plain English: A penalty for breach that is wholly out of proportion to the loss caused is one listed example of an unfair contract term.,"(ii) imposing any penalty on the consumer, for the breach of contract
+thereof which is wholly disproportionate to the loss occurred due to such breach
+to the other party to the contract;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S2-46-iv,Provision,provisions.yaml,Section 2(46)(iv): Unfair contract: one-sided termination. Plain English: Letting one party end the contract on its own without reasonable cause is one listed example of an unfair contract term.,"(iv) entitling a party to the contract to terminate such contract unilaterally,
+without reasonable cause;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S2-46-vi,Provision,provisions.yaml,"Section 2(46)(vi): Unfair contract: unreasonable charge or condition. Plain English: Imposing an unreasonable charge, obligation or condition that puts the consumer at a disadvantage is one listed example of an unfair contract term.","(vi) imposing on the consumer any unreasonable charge, obligation or
+condition which puts such consumer to disadvantage;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S2-47,Provision,provisions.yaml,"Section 2(47): Unfair trade practice (definition, opening words). Plain English: An 'unfair trade practice' is any unfair method or unfair or deceptive practice used to promote the sale or supply of goods or services; the Act lists examples.","(47) ""unfair trade practice"" means a trade practice which, for the purpose of
+promoting the sale, use or supply of any goods or for the provision of any service,
+adopts any unfair method or unfair or deceptive practice",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S17,Provision,provisions.yaml,"Section 17: Complaints to the Central Authority. Plain English: Complaints about unfair trade practices or misleading ads that hurt consumers as a class can be sent, in writing or electronically, to the District Collector, the regional Commissioner or the Central Consumer Protection Authority.","17. A complaint relating to violation of consumer rights or unfair trade practices or
+false or misleading advertisements which are prejudicial to the interests of consumers as a
+class, may be forwarded either in writing or in electronic mode, to any one of the authorities,
+namely, the District Collector or the Commissioner of regional office or the Central Authority.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S34-1,Provision,provisions.yaml,Section 34(1): District Commission: value limit in the Act. Plain English: The Act gives the District Commission complaints up to a set value and lets the government prescribe a different value; the Jurisdiction Rules 2021 do that.,"34. (1) Subject to the other provisions of this Act, the District Commission shall have
+jurisdiction to entertain complaints where the value of the goods or services paid as
+consideration does not exceed one crore rupees:
+Provided that where the Central Government deems it necessary so to do, it may
+prescribe such other value, as it deems fit.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S34-2,Provision,provisions.yaml,"Section 34(2): Which District Commission (place). Plain English: You file in the District Commission for the area where the business lives, works or has a branch, or (among other options in the Act) where you live or work.","(2) A complaint shall be instituted in a District Commission within the local limits of
+whose jurisdiction,—
+(a) the opposite party or each of the opposite parties, where there are more than
+one, at the time of the institution of the complaint, ordinarily resides or carries on
+business or has a branch office or personally works for gain;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S35-1-a,Provision,provisions.yaml,"Section 35(1)(a): Who can file: the consumer. Plain English: The consumer who bought the goods or service, or who alleges an unfair trade practice, can file a complaint with the District Commission.","35. (1) A complaint, in relation to any goods sold or delivered or agreed to be sold or
+delivered or any service provided or agreed to be provided, may be filed with a District
+Commission by—
+(a) the consumer,—
+(i) to whom such goods are sold or delivered or agreed to be sold or
+delivered or such service is provided or agreed to be provided; or
+(ii) who alleges unfair trade practice in respect of such goods or service;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S35-1-c,Provision,provisions.yaml,"Section 35(1)(c): Who can file: a group of consumers. Plain English: Where many consumers have the same interest, one or more of them can file one complaint for all of them, with the Commission's permission.","(c) one or more consumers, where there are numerous consumers having the
+same interest, with the permission of the District Commission, on behalf of, or for the
+benefit of, all consumers so interested;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S35-1-proviso,Provision,provisions.yaml,"Section 35(1), proviso: Electronic filing. Plain English: The Act allows complaints to be filed electronically, in the manner set by the rules.","Provided that the complaint under this sub-section may be filed electronically in such
+manner as may be prescribed.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S39-1,Provision,provisions.yaml,"Section 39(1): Orders the District Commission can make. Plain English: If the complaint is proved, the District Commission can order one or more remedies listed in the Act.","39. (1) Where the District Commission is satisfied that the goods complained against
+suffer from any of the defects specified in the complaint or that any of the allegations
+contained in the complaint about the services or any unfair trade practices, or claims for
+compensation under product liability are proved, it shall issue an order to the opposite party
+directing him to do one or more of the following, namely:",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S47-1-a-ii,Provision,provisions.yaml,Section 47(1)(a)(ii): State Commission: unfair contracts. Plain English: Complaints against unfair contracts go to the State Commission when the value paid is up to ten crore rupees.,"(ii) complaints against unfair contracts, where the value of goods or
+services paid as consideration does not exceed ten crore rupees;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S49-1,Provision,provisions.yaml,"Section 49(1): State Commission: complaint procedure and orders. Plain English: The State Commission follows the same complaint rules, and can make the same orders, as the District Commission.","49. (1) The provisions relating to complaints under sections 35, 36, 37, 38 and 39 shall,
+with such modifications as may be necessary, be applicable to the disposal of complaints by
+the State Commission.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S49-2,Provision,provisions.yaml,Section 49(2): State Commission can declare unfair terms void. Plain English: The State Commission can declare contract terms that are unfair to a consumer to be null and void.,"the State Commission may
+also declare any terms of contract, which is unfair to any consumer, to be null and void.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S58-1-a-ii,Provision,provisions.yaml,Section 58(1)(a)(ii): National Commission: unfair contracts. Plain English: Complaints against unfair contracts go to the National Commission when the value paid is more than ten crore rupees.,"(ii) complaints against unfair contracts, where the value of goods or
+services paid as consideration exceeds ten crore rupees;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S59-1,Provision,provisions.yaml,"Section 59(1): National Commission: complaint procedure and orders. Plain English: The National Commission follows the same complaint rules, and can make the same orders, as the District Commission.","59. (1) The provisions relating to complaints under sections 35, 36, 37, 38 and 39 shall,
+with such modifications as may be considered necessary, be applicable to the disposal of
+complaints by the National Commission.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S59-2,Provision,provisions.yaml,Section 59(2): National Commission can declare unfair terms void. Plain English: The National Commission can declare contract terms that are unfair to a consumer to be null and void.,"the National Commission may also declare
+any terms of contract, which is unfair to any consumer to be null and void.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S69-1,Provision,provisions.yaml,Section 69(1): Time limit for complaints. Plain English: A Consumer Commission will not admit a complaint filed more than two years after the problem (the cause of action) arose.,"69. (1) The District Commission, the State Commission or the National Commission
+shall not admit a complaint unless it is filed within two years from the date on which the
+cause of action has arisen.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S69-2,Provision,provisions.yaml,Section 69(2): Late complaints. Plain English: A late complaint can still be heard if you show the Commission sufficient cause for the delay.,"(2) Notwithstanding anything contained in sub-section (1), a complaint may be
+entertained after the period specified in sub-section (1), if the complainant satisfies the
+District Commission, the State Commission or the National Commission, as the case may be,
+that he had sufficient cause for not filing the complaint within such period:",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019-S100,Provision,provisions.yaml,Section 100: Act is in addition to other laws. Plain English: The Consumer Protection Act adds to other laws; it does not take away from them.,"100. The provisions of this Act shall be in addition to and not in derogation of the
+provisions of any other law for the time being in force.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,JR-2021-R3,Provision,provisions.yaml,Rule 3: District Commission: up to fifty lakh rupees. Plain English: The District Commission hears complaints where the value paid is up to fifty lakh rupees.,"3. Jurisdiction of District Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-section (1) of section 34 of the Act, the District Commission shall have jurisdiction to entertain complaints 
+where the value of the goods or services paid as consideration does not exceed fifty lakh rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+node,JR-2021-R4,Provision,provisions.yaml,"Rule 4: State Commission: above fifty lakh, up to two crore. Plain English: The State Commission hears complaints where the value paid is above fifty lakh and up to two crore rupees.","4. Jurisdiction of State Commission.—Subject to the other provisions of the Act and in pursuance of proviso to 
+sub-clause (i) of clause (a) of sub-section (1) of section 47, the State Commission shall have jurisdiction to entertain 
+complaints where the value of the goods or services paid as consideration exceeds fifty lakh but does not exceed two 
+crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+node,JR-2021-R5,Provision,provisions.yaml,Rule 5: National Commission: above two crore. Plain English: The National Commission hears complaints where the value paid is above two crore rupees.,"5. Jurisdiction of National Commission.—Subject to the other provisions of the Act and in pursuance of proviso 
+to sub-clause (i) of clause (a) of sub-section (1) of section 58, the National Commission shall have jurisdiction to 
+entertain complaints where the value of the goods or services paid as consideration, exceeds two crore rupees.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+node,CDRC-2020-R7-1,Provision,provisions.yaml,"Rule 7(1): Fee for filing a complaint. Plain English: A fee, set by a table based on the value of the claim, must accompany a complaint.","7. 
+Fee for making complaints. – (1) Every complaint filed under sub-section (1) of section 35 or 
+under sub-clauses (i) and (ii) of clause (a) of sub-section (1) of section 47 or under sub-clauses (i) 
+and (ii) of clause (a) of sub-section (1) of section 58 shall be accompanied by a fee, as specified in 
+the table given below,",consumer_commission_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/Consumer%20Commission%20Rules%20&%20General%20Rules_1732703661.pdf,pending,,
+node,CDRC-2020-R8,Provision,provisions.yaml,Rule 8: Filing complaints electronically. Plain English: Electronic filing applies from the dates and for the kinds of cases that the Commission notifies.,"8. Manner of filing complaints electronically. —The electronic filing of complaints in National Commission, State 
+Commission and District Commission shall be effective from such date and for such category of cases as may be 
+notified",consumer_commission_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/Consumer%20Commission%20Rules%20&%20General%20Rules_1732703661.pdf,pending,,
+node,ECOM-2020-R4-3,Provision,provisions.yaml,"Rule 4(3): No unfair trade practice by e-commerce entities. Plain English: An e-commerce business must not use any unfair trade practice, on its platform or otherwise.","(3) 
+No e-commerce entity shall adopt any unfair trade practice, whether in the course of business on its 
+platform or otherwise.",consumer_protection_ecommerce_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf,pending,,
+node,ECOM-2020-R4-9,Provision,provisions.yaml,Rule 4(9): Consent only by an explicit action; no pre-ticked boxes. Plain English: An e-commerce business may record your consent to buy something only when you actively give it; pre-ticked boxes do not count.,"(9) 
+Every e-commerce entity shall only record the consent of a consumer for the purchase of any good or 
+service offered on its platform where such consent is expressed through an explicit and affirmative 
+action, and no such entity shall record such consent automatically, including in the form of pre-ticked 
+checkboxes.",consumer_protection_ecommerce_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf,pending,,
+node,ECOM-2020-R4-10,Provision,provisions.yaml,Rule 4(10): Paying accepted refunds. Plain English: An e-commerce business must pay refunds it has accepted within a reasonable time or as the applicable rules require.,"(10) 
+Every e-commerce entity shall effect all payments towards accepted refund requests of the consumers 
+as prescribed by the Reserve Bank of India or any other competent authority under any law for the time 
+being in force, within a reasonable period of time, or as prescribed under applicable laws.",consumer_protection_ecommerce_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf,pending,,
+node,ECOM-2020-R4-DP-2026,Provision,provisions.yaml,"Rule 4 (sub-rule inserted after 4(11) by the 2026 Amendment Rules; number not legible): Comply with the Dark Patterns Guidelines; yearly self-audit. Plain English: E-commerce businesses must follow the Dark Patterns Guidelines and do a yearly self-audit, displaying a certificate.","Every e-commerce entity shall comply with the Guidelines for Prevention and Regulation 
+of Dark Patterns, 2023 and also conduct yearly self-audit to ensure that its platform is free from dark 
+patterns and a certificate to this effect shall be displayed prominently.",ecommerce_amendment_rules_2026.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20Commerce%20Amendment%20Rules%202026_1789127949.pdf,pending,,
+node,DP-2023-C2-1-e,Provision,provisions.yaml,"Clause 2(1)(e): Dark patterns (definition). Plain English: A dark pattern is a design trick in an app or website that misleads you into doing something you did not intend, by undermining your choice.","(e) “dark patterns” shall mean any practices or deceptive design pattern using user interface or user 
+experience interactions on any platform that is designed to mislead or trick users to do something they 
+originally did not intend or want to do, by subverting or impairing the consumer autonomy, decision 
+making or choice, amounting to misleading advertisement or unfair trade practice or violation of 
+consumer rights;",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,DP-2023-C4,Provision,provisions.yaml,Clause 4: Prohibition of dark patterns. Plain English: No person or platform may use any dark pattern.,"4. Prohibitions against engaging in dark patterns. - No person, including any platform, shall engage in any dark 
+pattern practice.",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,DP-2023-C5,Provision,provisions.yaml,Clause 5: Practices listed in Annexure 1. Plain English: Using any practice listed in Annexure 1 of the Guidelines counts as using a dark pattern.,"5. Conditions for dark patterns. - Any person, including any platform, shall be considered to be engaging in a dark 
+pattern practice if it engages in any practice specified in Annexure 1 of the guidelines.",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,CCPA,Regulator,regulators.yaml,Central Consumer Protection Authority,"a Central Consumer Protection Authority to be
+known as the Central Authority to regulate matters relating to violation of rights of consumers,",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,REM-RETURN-PRICE,Remedy,remedies.yaml,Return of the price or charges paid,"(c) to return to the complainant the price, or, as the case may be, the charges paid
+by the complainant along with such interest on such price or charges as may be
+decided;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,REM-COMPENSATION,Remedy,remedies.yaml,Compensation for loss or injury,"(d) to pay such amount as may be awarded by it as compensation to the consumer
+for any loss or injury suffered by the consumer due to the negligence of the opposite
+party:",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,REM-REMOVE-DEFICIENCY,Remedy,remedies.yaml,Removal of the deficiency in service,(f) to remove the defects in goods or deficiencies in the services in question;,consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,REM-DISCONTINUE-UTP,Remedy,remedies.yaml,Stop the unfair trade practice,"(g) to discontinue the unfair trade practice or restrictive trade practice and not to
+repeat them;",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,REM-VOID-UNFAIR-TERMS,Remedy,remedies.yaml,Unfair contract terms declared void,"the State Commission may
+also declare any terms of contract, which is unfair to any consumer, to be null and void.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,CPA-2019,Statute,statutes.yaml,"Consumer Protection Act, 2019","This Act may be called the Consumer Protection Act, 2019.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,ECOM-RULES-2020,Statute,statutes.yaml,"Consumer Protection (E-Commerce) Rules, 2020","These rules may be called the Consumer Protection (E-Commerce) 
+Rules, 2020.",consumer_protection_ecommerce_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf,pending,,
+node,DP-GUIDELINES-2023,Statute,statutes.yaml,"Guidelines for Prevention and Regulation of Dark Patterns, 2023","These guidelines may be called the Guidelines for Prevention and 
+Regulation of Dark Patterns, 2023",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,JURIS-RULES-2021,Statute,statutes.yaml,"Consumer Protection (Jurisdiction of the District Commission, the State Commission and the National Commission) Rules, 2021","These rules may be called the Consumer Protection (Jurisdiction of the 
+District Commission, the State Commission and the National Commission) Rules, 2021.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
+node,CDRC-RULES-2020,Statute,statutes.yaml,"Consumer Protection (Consumer Disputes Redressal Commissions) Rules, 2020","These rules may be called the Consumer Protection 
+(Consumer Disputes Redressal Commissions) Rules, 2020",consumer_commission_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/Consumer%20Commission%20Rules%20&%20General%20Rules_1732703661.pdf,pending,,
