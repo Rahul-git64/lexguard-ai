@@ -1,59 +1,50 @@
 # STATUS — Claude Code
 
-## Task CC-1 — v2 design (2026-12-02) · status: review
+## Task CC-2 — backend v2 skeleton (2026-12-02) · status: review
 
-**Built (documents and schemas only; no endpoint or feature code)**
-- `docs/v2/DESIGN.md` covers:
-  - (a) Knowledge graph: 7 node types plus Case, 11 edge types, provenance fields, and
-    versioned YAML in `legal/kg/v1/`. It maps the 4 model labels and 12 rules in
-    `lexguard.py` to 15 clause types, with a per-type to-collect list of statutes and forums.
-  - (b) Case-library layout and `meta.json` fields.
-  - (c) Retrieval: BM25 + small ONNX embedder, RRF (k=60), a val-tuned threshold, verbatim
-    passages and "no close match" behaviour, on an assumed **512 MB** RAM budget.
-  - (d) Citation checker: marker ids with a per-request allow-list, alias scan, quote check,
-    retry once, then template fallback.
-  - (e) LLM provider interface and a table of 4 vendors with official-terms links.
-  - (f) Guidance comes only from the KG; the LLM may optionally rephrase.
-  - (g) Risks and mitigations.
-- `docs/v2/SOURCES_V2.md`: 17 Indian consumer-online services (the human saves the pages),
-  7 case and order sources (target ≥ 40 verified), and 13 statute instruments from official
-  sites. Each has terms and robots notes and an "obtain" method.
-- `legal/kg/schema.json` and `data/cases/schema.json` (JSON Schema 2020-12).
-- 5 proposals appended to `docs/v2/CONTRACT_CHANGES.md`. TASKS row CC-1 set to `review`.
+**Built**
+- `backend/app/api/v2/` (`models.py`, `mapping.py`, `stubs.py`, `router.py`), mounted at
+  `/api/v2` in `main.py`. Models are hand-written (no generator installed) and checked
+  against `api/openapi.yaml` by the tests.
+- **Real:** `/analyze`, `/health`, `/config`, `/knowledge/clause-types`.
+  - `/analyze` maps `lexguard.analyze` to `Report`: stable `clause_id` (`c001`…), hashed
+    `finding_id`, 16 clause types (15 from DESIGN §1a plus `other_concern` for LLM-verified
+    points), severity cut-offs (high ≥ 20, medium 10–19, low < 10), SHAP `reasons`,
+    `mitigated`, `statute_ids`, `band`, `document.clauses`, `meta`. `include_summary=false`
+    skips the LLM. Refusals are HTTP 422 `Refusal` (`not_a_contract`, `prompt_injection`,
+    `unreadable`, `too_long`, `empty`).
+  - `/config` lists `local` only when Ollama is reachable. `api` mode is not offered yet.
+- **Stubs** (`"stub": true`, text starts `SAMPLE`): `/findings/guidance`, `/cases/search`,
+  `/cases/{id}` (only `sample-case`; others 404), `/chat`, `/chat/stream` (real SSE: `token`
+  events then `final`), `/draft`. No realistic-looking case, statute or forum.
+- CORS: `http://localhost:3000` plus `LEXGUARD_ALLOWED_ORIGINS`.
+- `docs/v2/API_RUN.md`; `scripts/v2_measure_rss.py` → `reports/v2_api_rss.json`.
+- The 5 CC-1 proposals in `CONTRACT_CHANGES.md` are set to `accepted`.
 
-**Files changed:** the 4 files above, plus `docs/v2/CONTRACT_CHANGES.md`,
-`docs/v2/TASKS.md` and this file. Branch `v2/backend`, cut from master `dffa144`.
+**Files changed:** the package above; `backend/app/main.py` (CORS, router);
+`backend/app/lexguard.py` (additive only: `analyze()` also returns `clauses`, model findings
+carry `shap_tokens`; v1 callers ignore them); `tests/api_v2/` (4 files); the docs listed.
 
-**Tests:** no Python code changed, so there were no area tests to run. Schema check
-(`jsonschema.Draft202012Validator.check_schema` on both files): both
-schemas pass the 2020-12 metaschema. Sample KG and case instances validate. Missing
-provenance on a `MAY_ENGAGE` edge is rejected. `status: verified` with
-`verified_by: PENDING` is rejected.
+**Tests:** `pytest tests` → **44 passed** (24 new in `tests/api_v2`, 20 existing).
+Every endpoint's response validates against `api/openapi.yaml`; the three `demo_docs` texts
+score in the order fair < moderate < predatory (looks_okay / read_carefully / think_twice);
+a recipe gives 422 `not_a_contract`; an injection gives 422 `prompt_injection`; SSE
+framing and CORS are checked; v1 `/api/v1/analyze`, `/api/v1/health` and `/` still work.
+`ruff` is clean for the new files (two long lines in `main.py` were already there).
 
-**Honesty notes**
-- No legal fact is asserted. Every section number, forum, deadline and case in DESIGN §1a
-  and SOURCES_V2 is labelled a lead or "confirm", for CC-3/CC-4 to verify from official text.
-- Specific orders (CCPA–PhysicsWallah / McAfee, CCI–Google Play, the NCLAT appeal) come from
-  news and law-blog reports, not official copies. Reports even disagree on the NCLAT figure.
-- The provider data-use table cites official pages. For Gemini, only archived term versions
-  were readable in search, so the current page must be re-checked. The Groq DPA (training)
-  and the Anthropic API retention period were not read: these are **open items**.
+**Memory (`reports/v2_api_rss.json`, Windows, Python 3.13):** **217.5 MB** after start-up
+and **220.4 MB** after one `/analyze` (first call 32.9 ms). That is under the 512 MB
+budget, with no transformer and no Ollama in the process. Re-measure on the Linux Docker
+image in AG-4.
 
 **Open problems**
-- Grahak-Nyay licence unknown, and its data is Q&A, not judgments.
-- The 512 MB budget is assumed; measure the RSS in CC-2.
-- The rule `content_license` may have no clear consumer remedy (it may become an
-  "informational only" clause type).
-- The contract example title "In re: PharmEasy auto-renewal (CCPA)" is unverified; a
-  replacement is proposed.
+- The warm-up uses FastAPI `on_event`, deprecated (a warning, no failure).
+- `llm_mode: "api"` returns `summary.status: "failed"` until CC-6.
+- Scores come from the v1 model; the known weaknesses in `docs/DEMO_SPECTRUM.md` still apply
+  (e.g. the Roblox "data selling" false positive).
+- `datamodel-code-generator` was not installed; models are hand-written.
 
-**What the human must do / decide**
-1. Choose the API LLM vendor and tier (recommendation: Groq with ZDR on; fallback Gemini
-   paid tier). Never use a free tier that trains on prompts.
-2. Choose the hosting tier, which sets the RAM budget (512 MB assumed).
-3. Accept or reject the 5 contract proposals and edit `api/openapi.yaml` yourself.
-4. Decide whether excerpts of company terms may be shown in the deployed demo (copyright).
-5. Manually download the terms pages and any portal-only judgments listed in SOURCES_V2
-   (e-Jagriti / CONFONET searches).
-6. Name who will set `verified_by` on KG nodes and cases (team / lawyer / faculty).
-7. Merge `v2/backend` into master when satisfied.
+**What the human must do**
+1. Review and merge `v2/backend` (this branch) into master when satisfied.
+2. Tell Antigravity the API is ready for AG-3 wiring (stubs show `stub: true`).
+3. Say "go CC-3" to start real-data collection.

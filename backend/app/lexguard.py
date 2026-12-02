@@ -168,6 +168,7 @@ def model_findings(doc: dict[str, object]) -> list[dict[str, object]]:
             out.append({"id": lbl, "title": LABEL_NAMES[lbl], "plain": PLAIN[lbl], "quote": fc["text"],
                         "weight": round(10 + 20 * p), "source": "model", "probability": round(p, 2),
                         "evidence": [t["token"] for t in fc.get("shap_tokens", [])[:4]],
+                        "shap_tokens": [{"token": t["token"], "weight": t["weight"]} for t in fc.get("shap_tokens", [])[:5]],
                         "laws": [{"id": s["id"], "title": s["title"], "url": s["source_url"]}
                                  for s in legal.ground([lbl], fc["text"])]})
     return out
@@ -356,6 +357,7 @@ def analyze(text: str, predictor, split_clauses, use_llm: bool = True, from_file
     return {
         "status": "ANALYZED",
         "n_clauses": len(clauses),
+        "clauses": clauses,
         "score": s,
         "verdict": verdict,
         "level": level,
