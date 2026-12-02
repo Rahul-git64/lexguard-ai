@@ -1,43 +1,36 @@
 # STATUS — Claude Code
 
 ## CC-2 — API skeleton (done, merged)
-- All 10 `/api/v2` endpoints exist. Real: `/analyze`, `/health`, `/config`, `/knowledge/clause-types`.
-  Stubs (`"stub": true`, text starts `SAMPLE`): guidance, cases, chat, chat stream, draft.
-- Every response is validated against `api/openapi.yaml` in tests. See `docs/v2/API_RUN.md`.
-- Memory: 217.5 MB after start-up, 220.4 MB after one `/analyze` (`reports/v2_api_rss.json`, Windows;
-  re-measure in the Linux image in AG-4).
+- All 10 `/api/v2` endpoints exist; responses are validated against `api/openapi.yaml` in tests
+  (`docs/v2/API_RUN.md`). Memory 217.5 / 220.4 MB (`reports/v2_api_rss.json`, Windows).
 - Open: the warm-up uses the deprecated `on_event`; `llm_mode: "api"` returns a failed summary until CC-6.
 
-## CC-3 — real data collection (review)
-- 11 official instruments in `legal/sources/` (all `current_version: unknown`) and 25 CCPA orders in
-  `data/cases/` (26 requested; Flinto is an empty file on the portal). 23 of the 25 texts are OCR.
-- Tools in `scripts/v2/` (polite downloader, ingest, inventory); counts in `reports/v2_data_inventory.json`.
-- PDF originals are git-ignored (site terms unconfirmed); text, hashes and URLs are tracked.
-- Blocked or portal-only sources (indiacode, meity, rbi, e-Jagriti, courts) are in `HUMAN_DOWNLOADS.md`.
-- Grahak-Nyay not used: no licence, and no judgment corpus in its public repo.
+## CC-3 / CC-3b / CC-3c — real data, case sheet, dark patterns (done, merged)
+- 11 official instruments and 25 CCPA orders with provenance (`reports/v2_data_inventory.json`);
+  `CASE_REVIEW.csv` + `apply_case_review.py`; 13 dark patterns in `legal/kg/v1/dark_patterns.yaml`.
+- No case is `verified` yet (your review is pending), so guidance returns no related cases.
 
-## CC-3b — case review sheet (review)
-- `docs/v2/CASE_REVIEW.csv`: 25 rows with in_scope, proposed tags, verbatim `operative_quote` and
-  `penalty_quote`, notes, and your empty columns (`penalty_corrected`, `approve`, `reviewer_note`).
-- `scripts/v2/apply_case_review.py`: dry run by default, `--apply` writes. yes → `verified`
-  ("N. Rahul", `checked_by_team`); no → `withdrawn` + your note; blank → untouched. Steps: `CASE_REVIEW_HOWTO.md`.
-- in_scope: 10 yes, 9 partial, 6 no. Check in the PDF: the 2025 Rapido text has no directions or amount;
-  Ola's amount reads "710,00,000" beside "Rupees Ten Lakh only".
-
-## CC-3c — dark-pattern tags (review)
-- `legal/kg/v1/dark_patterns.yaml`: **13** specified dark patterns, counted from Annexure 1 of the
-  Guidelines text. Name, definition and illustrations are verbatim (Gazette page headers removed);
-  provenance has URL, date, sha256 and a verbatim quote; `verified: pending`.
-- KG schema: new `DarkPattern` node and `RELATED_TO` edge (`status`, `rationale` required). 4 proposed
-  links, all to `auto_renewal_trap`: subscription_trap, saas_billing, basket_sneaking, confirm_shaming.
-- Case schema: new `dark_patterns`; a case can be approved with at least one clause type OR one dark pattern.
-- Sheet: new `proposed_dark_patterns` column on 9 rows, each with a verbatim evidence quote in `notes`.
-  Only patterns the order itself finds are tagged. 2 in-scope rows still have no tag (IndiGo, Namma Yatri).
-- Tests: `pytest tests` → 163 passed; ruff clean.
+## CC-4 — knowledge graph + real guidance (review)
+- **Graph** `legal/kg/v1/` (VERSION 1.0.0), built by `scripts/v2/build_kg.py` only from texts in
+  `legal/sources/`. From `reports/v2_kg_lint.json`: 79 nodes (35 provisions, 5 statutes, 4 forums,
+  5 remedies, 1 deadline, 1 regulator, 13 dark patterns, 15 clause types) and 105 edges. 128 quoted items,
+  all exact substrings of the extracted text, all `verified: pending`. Lint `ok: true`.
+- Sources quoted: CPA 2019, E-Commerce Rules 2020 (the 2021 and 2026 amendments checked: they don't change
+  4(3), 4(9) or 4(10)), Jurisdiction Rules 2021, Commission Rules 2020, Dark Patterns Guidelines 2023.
+- **`/api/v2/findings/guidance` is real** (`stub: false`). `claim_value_inr` picks the level: general
+  complaints up to ₹50 lakh District, then State to ₹2 crore, then National; unfair-contract complaints
+  State to ₹10 crore, then National. Without an amount every level says "depends on the amount".
+- 7 of the 8 priority clause types return quoted law; **`data_selling` returns `laws: []`** with
+  "We haven't collected the law text for this yet". Dark-pattern guidelines appear only as
+  `related_guidelines` labelled "related guideline — pending check".
+- Fees are not shown (the 2020 table predates the 2021 limits; amendments not collected).
+- Review: `docs/v2/KG_REVIEW.csv` (140 rows) + `scripts/v2/apply_kg_review.py` (dry run by default).
+  Gaps: `docs/v2/KG_GAPS.md` (G1–G11, each mapped to a HUMAN_DOWNLOADS item). How to add a law:
+  `docs/v2/KG_HOWTO_ADD.md`. 2 contract proposals added to `CONTRACT_CHANGES.md`.
+- Tests: `pytest tests` → 360 passed (lint, quotes, contract, levels, gap note, cases, review flow).
 
 ## What the human must do
-1. Merge `v2/backend` into master.
-2. Review the sheet (`CASE_REVIEW_HOWTO.md`): dry run, then `--apply`. Confirm or reject the 4 proposed links.
-3. Decide the two untagged in-scope rows (IndiGo, Namma Yatri), or answer no for now.
-4. Do the manual downloads in `HUMAN_DOWNLOADS.md`; read the terms of use of consumeraffairs.gov.in
-   and ccpa.doca.gov.in so the originals can be committed.
+1. Merge `v2/backend`, and accept or reject the 2 CC-4 contract proposals.
+2. Review `KG_REVIEW.csv` (dry run, then `--apply`) and `CASE_REVIEW.csv`, so laws and cases turn verified.
+3. Download the `HUMAN_DOWNLOADS.md` §2 items (DPDP, Arbitration Act, Contract Act, RBI); then run CC-4b.
+4. Read the 2026 E-Commerce amendment PDF for the sub-rule number and commencement date (KG_GAPS G10).
