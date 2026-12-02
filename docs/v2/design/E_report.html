@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>E · Report page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Caveat:wght@600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9F1D1D}a:hover{color:#7A1414}
+@keyframes stamp{0%{opacity:0;transform:scale(2) rotate(-14deg)}60%{opacity:1;transform:scale(.95) rotate(-8deg)}100%{opacity:1;transform:rotate(-8deg)}}
+@keyframes draw{from{stroke-dashoffset:500}to{stroke-dashoffset:0}}
+.stamp{animation:stamp .55s .6s cubic-bezier(.3,1.4,.5,1) both}
+.draw{stroke-dasharray:500;animation:draw 1s .2s ease-out both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width:1280px;min-height:1100px;box-sizing:border-box;background:#E9E4DA;font-family:'Work Sans',sans-serif;color:#1F1B16;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 56px;border-bottom:1px solid #D5CCBC">
+    <div style="display:flex;align-items:center;gap:14px;font-size:14px">
+      <span style="font-family:'Libre Baskerville',serif;font-weight:700;font-size:20px">LexGuard <i style="font-weight:400">AI</i></span>
+      <span style="color:#8A7F70">/</span><span>Report</span>
+    </div>
+    <div style="display:flex;gap:10px">
+      <a href="#" style="font:600 14px 'Work Sans';padding:10px 16px;background:#1F1B16;color:#FFFEFB;text-decoration:none;border-radius:2px">Ask about this document</a>
+      <a href="#" style="font:500 14px 'Work Sans';padding:10px 16px;border:1px solid #1F1B16;color:#1F1B16;text-decoration:none;border-radius:2px">Similar cases</a>
+    </div>
+  </div>
+  <div style="display:flex;gap:40px;padding:36px 56px 48px">
+    <div style="flex:1 1 0;background:#FFFEFB;box-shadow:0 1px 0 #D5CCBC,0 16px 36px rgba(60,45,20,.15);padding:40px 44px 40px 72px;position:relative;font-family:'Libre Baskerville',serif;font-size:14px;line-height:1.95;color:#3A332B">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px;font-family:'Work Sans'">
+        <span style="font-family:'Libre Baskerville';font-weight:700;font-size:17px;color:#1F1B16">Sample Streaming — Terms of Service</span>
+        <span style="font-size:12px;color:#6B6052">46 clauses · 12 pages</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:22px;font-family:'Work Sans'">
+        <button style="font:600 13px 'Work Sans';padding:7px 14px;border:1px solid #1F1B16;border-bottom-color:#FFFEFB;background:#FFFEFB;border-radius:2px 2px 0 0">Marked-up document</button>
+        <button style="font:500 13px 'Work Sans';padding:7px 14px;border:1px solid #D5CCBC;background:#F3EEE5;border-radius:2px 2px 0 0;color:#4E463C">Findings list (3)</button>
+      </div>
+      <p style="margin:0 0 14px;position:relative"><span style="position:absolute;left:-44px;font-family:'Work Sans';font-size:12px;color:#8A7F70">§3.1</span>Fees for each plan are shown on the plans page and include applicable taxes.</p>
+      <p style="margin:0 0 14px;position:relative"><span style="position:absolute;left:-44px;top:-2px;width:24px;height:24px;border-radius:50%;border:2px solid #9F1D1D;color:#9F1D1D;font:700 12px 'Work Sans';display:flex;align-items:center;justify-content:center">1</span>Your plan <span style="position:relative;color:#1F1B16">renews automatically and your card or UPI mandate is charged<svg width="380" height="12" viewBox="0 0 380 12" style="position:absolute;left:0;bottom:-6px" aria-hidden="true"><path class="draw" d="M2 8 C120 2,240 11,378 4" fill="none" stroke="#9F1D1D" stroke-width="2.5"/></svg></span> without further notice. Cancellation within 72 hours of renewal applies to the next cycle.</p>
+      <p style="margin:0 0 14px;position:relative"><span style="position:absolute;left:-44px;font-family:'Work Sans';font-size:12px;color:#8A7F70">§5.0</span>We may improve or change features of the service from time to time.</p>
+      <p style="margin:0 0 14px;position:relative"><span style="position:absolute;left:-44px;top:-2px;width:24px;height:24px;border-radius:50%;border:2px solid #9F1D1D;color:#9F1D1D;font:700 12px 'Work Sans';display:flex;align-items:center;justify-content:center">2</span>Any dispute shall be decided by <span style="border:2px solid #9F1D1D;border-radius:40%;padding:0 5px;color:#1F1B16">a sole arbitrator appointed by the Company</span>, seated in Gurugram.</p>
+      <p style="margin:0 0 14px;position:relative"><span style="position:absolute;left:-44px;font-family:'Work Sans';font-size:12px;color:#8A7F70">§8.1</span>Support is available by email on working days.</p>
+      <p style="margin:0 0 14px;position:relative"><span style="position:absolute;left:-44px;top:-2px;width:24px;height:24px;border-radius:50%;border:2px solid #8A6D1F;color:#8A6D1F;font:700 12px 'Work Sans';display:flex;align-items:center;justify-content:center">3</span>All payments are <span style="background:linear-gradient(transparent 58%,#F6E3A8 58%);color:#1F1B16">non-refundable in all circumstances</span>, including service downtime.</p>
+      <p style="margin:0;position:relative"><span style="position:absolute;left:-44px;font-family:'Work Sans';font-size:12px;color:#8A7F70">§9.4</span>These terms are governed by the laws of India.</p>
+      <div style="margin-top:26px;font-family:'Work Sans';font-size:12px;color:#6B6052;border-top:1px dashed #D5CCBC;padding-top:12px">Red circle = high risk · amber = read carefully · plain = no concern found. Every mark quotes your document word for word.</div>
+    </div>
+    <div style="flex:0 0 380px;display:flex;flex-direction:column;gap:22px">
+      <div style="background:#FFFEFB;padding:24px;box-shadow:0 10px 24px rgba(60,45,20,.12);position:relative;min-height:170px">
+        <span style="font-size:12px;letter-spacing:.14em;color:#6B6052">OVERALL</span>
+        <div class="stamp" style="position:absolute;right:26px;top:28px;border:4px solid #9F1D1D;color:#9F1D1D;padding:8px 14px;text-align:center;border-radius:6px;opacity:.9">
+          <div style="font-size:32px;font-weight:600;line-height:1">74 / 100</div><div style="font-size:12px;letter-spacing:.18em">THINK TWICE</div>
+        </div>
+        <p style="margin:84px 0 0;font-size:14px;line-height:1.6;color:#4E463C">3 marked clauses · links to Indian law · 3 places you could file</p>
+      </div>
+      <div style="background:#FBF6EA;padding:22px 24px;box-shadow:0 8px 20px rgba(60,45,20,.1);transform:rotate(-.6deg);border-top:22px solid #F1E7CF">
+        <span style="font-size:12px;letter-spacing:.14em;color:#6B6052">IN PLAIN ENGLISH</span>
+        <p style="margin:8px 0 0;font-family:'Libre Baskerville',serif;font-size:14px;line-height:1.75;color:#3A332B">The plan keeps charging you unless you cancel well before renewal, the company picks the person who decides any dispute, and you can't get money back even if the service fails.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:12px;letter-spacing:.14em;color:#6B6052">WHAT WE MARKED</span>
+        <a href="#" style="display:flex;gap:12px;align-items:center;background:#FFFEFB;padding:14px 16px;text-decoration:none;color:#1F1B16;box-shadow:0 2px 0 #D5CCBC"><span style="width:24px;height:24px;flex:0 0 24px;border-radius:50%;border:2px solid #9F1D1D;color:#9F1D1D;font:700 12px 'Work Sans';display:flex;align-items:center;justify-content:center">1</span><span style="flex:1 1 auto;font-size:14px;font-weight:500">Silent auto-renewal</span><span style="font-size:13px;color:#9F1D1D">Law & what to do →</span></a>
+        <a href="#" style="display:flex;gap:12px;align-items:center;background:#FFFEFB;padding:14px 16px;text-decoration:none;color:#1F1B16;box-shadow:0 2px 0 #D5CCBC"><span style="width:24px;height:24px;flex:0 0 24px;border-radius:50%;border:2px solid #9F1D1D;color:#9F1D1D;font:700 12px 'Work Sans';display:flex;align-items:center;justify-content:center">2</span><span style="flex:1 1 auto;font-size:14px;font-weight:500">Company-picked arbitrator</span><span style="font-size:13px;color:#9F1D1D">Law & what to do →</span></a>
+        <a href="#" style="display:flex;gap:12px;align-items:center;background:#FFFEFB;padding:14px 16px;text-decoration:none;color:#1F1B16;box-shadow:0 2px 0 #D5CCBC"><span style="width:24px;height:24px;flex:0 0 24px;border-radius:50%;border:2px solid #8A6D1F;color:#8A6D1F;font:700 12px 'Work Sans';display:flex;align-items:center;justify-content:center">3</span><span style="flex:1 1 auto;font-size:14px;font-weight:500">No refunds, ever</span><span style="font-size:13px;color:#8A6D1F">Law & what to do →</span></a>
+      </div>
+      <div style="font-family:Caveat,cursive;font-size:22px;line-height:1.2;color:#9F1D1D;transform:rotate(-2deg)">Before you agree, ask: "Will I get an alert 24 hours before I'm charged?"</div>
+      <span style="align-self:flex-start;font-size:12px;padding:4px 10px;border:1px dashed #8A6D1F;color:#6E5414;background:#FBF3DC">Sample data</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
