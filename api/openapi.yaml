@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: LexGuard AI API v2
-  version: 2.0.0-draft
+  version: 2.0.0-draft.2
   description: |
     Contract between the backend (Claude Code, backend/) and the web app (Antigravity, web/).
     Owner: the human. Agents never edit this file; propose changes in docs/v2/CONTRACT_CHANGES.md.
@@ -170,7 +170,10 @@ components:
     LlmMode:
       type: string
       enum: [api, local]
-      description: api = hosted model, no data retained; local = Ollama on the user's machine
+      description: |
+        api = hosted model on a provider with no training and zero/limited retention.
+        local = Ollama. On a hosted deployment `local` works only if the server can reach an Ollama
+        instance (i.e. when the whole app runs on the user's machine); /config lists only available modes.
     AnalyzeRequest:
       type: object
       properties:
@@ -255,6 +258,7 @@ components:
         finding: {$ref: "#/components/schemas/Finding"}
         signed: {type: string, enum: [not_yet, already_signed, unsure], default: unsure}
         state: {type: string, description: "Indian state, e.g. Tamil Nadu (optional)"}
+        claim_value_inr: {type: number, description: Optional value of the claim; selects the Consumer Commission level}
     Guidance:
       type: object
       required: [finding_id, laws, possible_actions, if_signed, disclaimer]
@@ -275,7 +279,8 @@ components:
               forum_name: {type: string, example: "District Consumer Disputes Redressal Commission"}
               how_to_file: {type: string, example: "Online through e-Daakhil"}
               link: {type: string}
-              deadline: {type: string, example: "Within 2 years of the cause of action (CPA 2019, s.69)"}
+              deadline: {type: string, description: Plain-English deadline taken from a KG Deadline node}
+              deadline_provision_id: {type: string, description: KG Provision id that defines the deadline}
               cost_note: {type: string}
               steps: {type: array, items: {type: string}}
         if_signed:
@@ -324,7 +329,7 @@ components:
       required: [case_id, title, forum, date, source_url, relevance, matched_passage]
       properties:
         case_id: {type: string}
-        title: {type: string, example: "In re: PharmEasy auto-renewal (CCPA)"}
+        title: {type: string, example: "<Case title as printed on the order>"}
         forum: {type: string}
         forum_type: {type: string}
         date: {type: string, format: date}
@@ -373,7 +378,7 @@ components:
             type: object
             required: [kind, ref_id, quote]
             properties:
-              kind: {type: string, enum: [clause, statute, case]}
+              kind: {type: string, enum: [clause, statute, case, forum]}
               ref_id: {type: string}
               quote: {type: string}
               source_url: {type: string}
