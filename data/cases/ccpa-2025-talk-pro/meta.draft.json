@@ -1,0 +1,38 @@
+{
+  "case_id": "ccpa-2025-talk-pro",
+  "title": "In matter Of Talk Pro (Iconet Services Pvt. Ltd.)",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2025-12-01",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1764677875-Talk_Pro.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "22c55e012252a848ecab75352401c0e4670d20dc9430152bee4c58a17af43c5f",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 12,
+    "ocr_used": true,
+    "chars": 31787
+  },
+  "candidate_clause_types": [],
+  "candidate_operative_sentences": [
+    "The CCPA is empowered under Section- 21 of the Consumer Protection Act, 2019 to issue directions to the advertiser of false or misleading advertisement to discontinue or modify the advertisement and if necessary, it may, by order, impose a penalty which may extend to ten lakh rupees and for every su",
+    "In view of the above, the Central Authority hereby issues the following directions: To provide a truthful disclosure of all relevant information at the point where goods are offered for sale on the platform of opposite party.",
+    "The opposite shall pay a penalty of % 1,00,000/- for indulging in misleading advertisement and unfair trade practice.",
+    "The opposite party shall submit a compliance report to CCPA on the above directions within 15 days from the date of this Order.",
+    "The above order and directions are passed in exercise of the powers conferred upon CCPA under section 10, 20, 21 of the Consumer Protection Act 2019."
+  ],
+  "review_note": "operative sentence found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

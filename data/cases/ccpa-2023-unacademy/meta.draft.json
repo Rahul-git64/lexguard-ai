@@ -1,0 +1,38 @@
+{
+  "case_id": "ccpa-2023-unacademy",
+  "title": "In matter Of Unacademy (Sorting Hat Technologies Private Limited)",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2023-10-23",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1735193088-Unacademy%20Final%20Order%2023.10.2023.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "0c250684ccae3c35655fc2707a584319c0bd3f7ed63cb98188dfb209d2b6f278",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 8,
+    "ocr_used": true,
+    "chars": 19740
+  },
+  "candidate_clause_types": [
+    "auto_renewal_trap"
+  ],
+  "candidate_operative_sentences": [
+    "The CCPA is empowered under Section- 21 of the Consumer Protection Act, 2019 to issue directions to the advertiser of false or misleading advertisement to discontinue or modify the advertisement and if necessary, it may, by order, impose a penalty which may extend to ten lakh rupees and for every su",
+    "2019, CCPA hereby issues the following direction to the opposite party: i: The party is directed to discontinue the present advertisement from all newspapers/electronic, digital platforms and submit compliance report to CCPA. il The opposite party shall pay a penalty of Rs.1,00,000/- for publishing ",
+    "The opposite party shall submit the amount of penalty and a compliance report to CCPA on the above directions within 30 days from the date of this Order. / (Nidhi Khare) Chief Commissioner (Anupam Mishra) Commissioner"
+  ],
+  "review_note": "operative sentence found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

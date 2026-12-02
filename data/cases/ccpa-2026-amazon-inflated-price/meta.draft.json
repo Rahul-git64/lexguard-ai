@@ -1,0 +1,32 @@
+{
+  "case_id": "ccpa-2026-amazon-inflated-price",
+  "title": "In matter Of Amazon Seller Services Pvt. Ltd. (Inflated Price matter)",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2026-10-14",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/dcd86ab7ace08d87668a2db46103f8be22ccb1350f6f57ee72de33e2cdfb9b0c.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "8e0c5893aa74155d0f74f1eb23a10948a07f2033b43d25398b288f32cd15de63",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 8,
+    "ocr_used": true,
+    "chars": 21310
+  },
+  "candidate_clause_types": [],
+  "candidate_operative_sentences": [],
+  "review_note": "operative sentence NOT found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

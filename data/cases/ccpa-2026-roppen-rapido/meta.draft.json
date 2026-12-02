@@ -1,0 +1,42 @@
+{
+  "case_id": "ccpa-2026-roppen-rapido",
+  "title": "In matter Of Misleading advertisement, unfair trade practices and use of dark patterns by Roppen Transportation Services Private Limited (operating under the brand name 'Rapido').",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2026-08-31",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/7e222c5263554cdee2734ea3e37f0c5ad412ef8b2811a9f5bc4da7864d747baf.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "cf4f62f43db42653563adec190da1d011b4088bf9ab8949f20626dd380498b98",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 34,
+    "ocr_used": true,
+    "chars": 78214
+  },
+  "candidate_clause_types": [
+    "auto_renewal_trap",
+    "unilateral_change"
+  ],
+  "candidate_operative_sentences": [
+    "The reliance placed by the opposite party on Regulation 3 of the Central Consumer Protection Authority (Allocation and Transaction of Business) Regulations, 2020, is misplaced insofar as it is sought to be construed as conferring upon the opposite party a right of access to internal records or direc",
+    "Sub-regulation (5) of the said Regulation merely requires that every decision and direction of the Central Authority be recorded in writing and be kept as a record i.e. an obligation of internal record-keeping owed by the Authority to itself, and not a provision requiring communication or disclosure",
+    "The direction issued under Section 19(1), being an administrative step initiating investigation falls within the ambit of matters the Chief Commissioner is entitled to treat as confidential under this very Regulation, and the opposite party's reliance on it is, in this respect, self-defeating.",
+    "As already noted hereinabove, the order dated 01.08.2025 did not itself constitute or record the reference of the matter for investigation under Section 19(1) of the Act that reference had already been made on 21“ July, 2025, consequent upon the directions orally communicated to the opposite party a",
+    "The order dated 01.08.2025 was, in substance, nothing more than the formal written communication of those very directions addressed to the opposite party for its information.",
+    "The internal direction issued to the DG (Investigation) carries no punitive or adjudicatory consequence against the opposite party."
+  ],
+  "review_note": "operative sentence found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

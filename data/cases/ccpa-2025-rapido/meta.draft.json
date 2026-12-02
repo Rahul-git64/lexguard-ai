@@ -1,0 +1,43 @@
+{
+  "case_id": "ccpa-2025-rapido",
+  "title": "In matter Of Rapido (Roppen Transportation Services Pvt Ltd.)",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2025-08-20",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1755685770-CCPA%20Final%20Order%20dated%2020.08.2025-%20Rapido.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "1d7b71319c8d3788a088367e4fbd6603659e9c729f1fa1a433e0aff1c355988d",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "PyMuPDF 2.2",
+    "pages": 52,
+    "ocr_used": false,
+    "chars": 74815
+  },
+  "candidate_clause_types": [
+    "auto_renewal_trap",
+    "no_refunds",
+    "unilateral_change"
+  ],
+  "candidate_operative_sentences": [
+    "It is pertinent to point out here nowhere the provisions under section 19 nor the regulations (as examined in earlier paras) requires that the CCPA directions (to DG Inv.) are to be communicated to the opposite party.",
+    "The opposite party contends that - the prima facie direction under Section 19(1) of the Act was passed on 18.07.2024, but a copy was never served to the Company. g.",
+    "The contention of the opposite party is untenable since neither section 19 nor the extant regulations (supra) of 2020 and 2021 (supra) provides for sharing the directions to DG (Inv.) for investigation with the opposite party.",
+    "There is a fundamental difference between an order of closure when no prima facie case is found and the directions to DG (Inv.) for investigation.",
+    "Order of closure cannot be equated to the communication of direction to DG (Inv.) which embodies continuation of the proceedings.",
+    "Further section 19 does not prescribe sharing the directions to DG (Inv.) with the opposite party. h."
+  ],
+  "review_note": "operative sentence NOT found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

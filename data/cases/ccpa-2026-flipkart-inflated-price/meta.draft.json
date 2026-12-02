@@ -1,0 +1,32 @@
+{
+  "case_id": "ccpa-2026-flipkart-inflated-price",
+  "title": "In matter Of Flipkart Internet Pvt. Ltd. (Inflated Price matter)",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2026-10-14",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/437863f22047df85af9369ca90c88575ecdc4bdbbaf6ae39936c17f40001f43d.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "4fc6a24f0eefbbad94d3043d8531a81538155de18ee3101648b2efd2a7416e46",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 8,
+    "ocr_used": true,
+    "chars": 20080
+  },
+  "candidate_clause_types": [],
+  "candidate_operative_sentences": [],
+  "review_note": "operative sentence NOT found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

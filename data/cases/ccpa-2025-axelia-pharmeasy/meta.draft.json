@@ -1,0 +1,29 @@
+{
+  "case_id": "ccpa-2025-axelia-pharmeasy",
+  "title": "In matter Of Axelia Solutions Pvt. Ltd.",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2025-11-20",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1763706316-Final_Order.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "3013cc98334f2e731d88ee2dd234c226ba8116e30dfafd2459eb8411e9459bc8",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 16,
+    "ocr_used": true,
+    "chars": 30041
+  }
+}

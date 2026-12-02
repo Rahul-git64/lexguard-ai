@@ -1,0 +1,39 @@
+{
+  "case_id": "ccpa-2024-zomato",
+  "title": "Zomato Media Private Limited",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2024-10-16",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1729844491-CCPA%20Zomato%20order%20dt%2016.10.2024.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "049f624b5ea74804e6aee95df7c976c6a1027a0b2be7cefd1b027abec32325c6",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 2,
+    "ocr_used": true,
+    "chars": 2329
+  },
+  "candidate_clause_types": [
+    "no_refunds"
+  ],
+  "candidate_operative_sentences": [
+    "The Central Authority heard the submissions of the Company through video conference held on 14.10.2024 and issues the following directions: a.",
+    "The Company is directed to submit the updated status of 7938 grievances (docket no.",
+    "The Company is directed to submit its compliance report within 15 days of issuance of this order. c.",
+    "DG (Investigation) CCPA is directed to conduct an investigation on the identified issues under para 2 & 4 and submit its report to the Central Authority within 30 days from the date of receipt of this order."
+  ],
+  "review_note": "operative sentence NOT found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

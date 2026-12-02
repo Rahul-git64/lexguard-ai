@@ -1,0 +1,41 @@
+{
+  "case_id": "ccpa-2026-physicswallah",
+  "title": "In the matter of: Use of dark patterns resulting in unfair trade practice, misleading advertisement, and violation of consumer right by PhysicsWallah Limited.",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2026-06-01",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/Physics_Wallah_Limited_Order_01June2026.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "889632d3408b14c0eed1e3ebb35511f63fd505ec6fb4c2fdfd77463126b2fa5c",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 38,
+    "ocr_used": true,
+    "chars": 58868
+  },
+  "candidate_clause_types": [
+    "auto_renewal_trap",
+    "data_selling"
+  ],
+  "candidate_operative_sentences": [
+    "The CCPA is empowered under Sections 20 and 21 of the Consumer Protection Act, 2019 to issue necessary directions and impose penalty, which may extend to ten lakh rupees and, for every subsequent contravention, may extend to fifty lakh rupees, where misleading advertisements, unfair trade practices,",
+    "53. | Having regard to the nature and scale of the violations established on record, the CCPA is of the considered opinion that this is a fit case for issuance of directions and imposition of penalty in the interest of consumers and for securing compliance with Consumer Protection Act, 2019, the rul",
+    "Accordingly, in exercise of powers conferred under Sections 20 and 21 read with Section 10 & 18 of the Act, the CCPA hereby issues the following directions:- a.",
+    "In light of the nature, duration and scale of the violations detailed hereinabove, the opposite party is directed to pay a penalty of = 5,00,000. c.",
+    "The opposite party shall submit a compliance report regarding directions contained in clauses (a) to (b) above within 15 days from receipt of this Order. \\ Nidhi Khare Chief Commissioner Anupam Mishra Commissioner 22 € >» 23 pwalive/study/payments?redirect_url=%2F&info=eyJiYXRjaFNsdWciOil2OTIONjJU2N"
+  ],
+  "review_note": "operative sentence found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

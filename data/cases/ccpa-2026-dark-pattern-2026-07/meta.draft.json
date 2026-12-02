@@ -1,0 +1,38 @@
+{
+  "case_id": "ccpa-2026-dark-pattern-2026-07",
+  "title": "In the matter of: Use of dark pattern resulting in unfair trade practices, misleading advertisements and violation of consumer rights by SpiceJet Ltd.",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2026-07-14",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/SpiceJetLt.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "9603f82d5aeb3b0ae509e4e5dbce45baf9ffa7a8f330f991d266ab9acf1b1a95",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 14,
+    "ocr_used": true,
+    "chars": 26866
+  },
+  "candidate_clause_types": [
+    "auto_renewal_trap",
+    "unilateral_change"
+  ],
+  "candidate_operative_sentences": [
+    "Further, pursuant to the directions issued during the hearing held on 19.03.2026, the opposite party submitted a communication dated 20.03.2026, wherein it furnished an undertaking along with a screenshot of the relevant section of its website.",
+    "The CCPA has carefully considered the written submissions as well as submissions made by the opposite party during the hearings and investigation reports submitted by the Director General (Investigation) and hereby issues the following direction to the opposite party under of the Consumer Protection"
+  ],
+  "review_note": "operative sentence found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

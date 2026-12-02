@@ -1,0 +1,41 @@
+{
+  "case_id": "ccpa-2025-zepto",
+  "title": "In matter Of Zepto Marketplace Private Ltd",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2025-12-04",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1766468507-Zepto_Final_order__1___1_.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "54a3ca42f126f0337578f3458ec0cd8a52f8b813965ee1c2413fbb06f31dceab",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 18,
+    "ocr_used": true,
+    "chars": 31394
+  },
+  "candidate_clause_types": [
+    "auto_renewal_trap",
+    "no_refunds",
+    "unilateral_change"
+  ],
+  "candidate_operative_sentences": [
+    "Further, as per Section 21(2), the Authority may impose a monetary penalty of up to 10,00,000 on a manufacturer or endorser for a misleading advertisement, which may extend to ¥50,00,000 for every subsequent offence.",
+    "In view of the above, the CCPA hereby passes the directions: That the opposite party shall take adequate measures to ensure that the dark pattern practices of drip pricing and basket ‘sneaking are discontinued immediately and all the charges shown upfront on the platform and the checkout price shoul",
+    "That the opposite party shall pay the penalty of = 7,00,000 for not adhering of Clause (2) & (8) of annexure 1 of Guidelines for Prevention and Regulations of Dark Patterns, 2023.",
+    "The party shall communicate the compliance of the above directions to the CCPA within 15 days of receipt of the order."
+  ],
+  "review_note": "operative sentence found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

@@ -1,0 +1,42 @@
+{
+  "case_id": "ccpa-2026-ola-ani-technologies",
+  "title": "In matter Of misleading advertisement, unfair trade practices, violation of consumer rights and use of dark patterns by ANI Technologies Private Limited (operating under the brand name ‘Ola’).",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2026-11-10",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/f9862b3d98c685b4bffb22c3016c50b859ae714fc64fdb786d248eb437ffc740.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "6f2bdec4e51f9e15e8eac514a563555cc8721338ce747a54f3c8fd476404fe19",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "pytesseract (no text layer)",
+    "pages": 55,
+    "ocr_used": true,
+    "chars": 130195
+  },
+  "candidate_clause_types": [
+    "auto_renewal_trap",
+    "no_refunds"
+  ],
+  "candidate_operative_sentences": [
+    "Its mandate under Sections 10 and 18 of the Act is to protect, promote and enforce the rights of consumers as a class and Section 18(2) (a) read with Section 19(1) of the Act expressly empowers it to inquire into violations of consumer rights or unfair trade practices “suo motu or on a complaint rec",
+    "The direction under Section 19(1) is administrative and preparatory in character and is not an adjudicatory determination of rights.",
+    "A qualifier may soften the degree of a claim, but it does not alter its direction.",
+    "The commendation “Generous Add On!” at the upper end of the permissible range operates in the same direction; and the absence of any option to decline or close the prompt keeps the solicitation before the consumer throughout the period of waiting.",
+    "The CCPA is empowered under Section 20 of the Act to issue directions for discontinuation of practices which are unfair and prejudicial to the interest of consumers and under Section 21 of the Act to issue directions to the advertiser of a false or misleading advertisement to discontinue or modify t",
+    "A penalty of 710,00,000 thus constitutes less than 0.01% of the said revenue and less than one-fifth of the amount paid by consumers by way of add-on in three cities in such a short time."
+  ],
+  "review_note": "operative sentence found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}

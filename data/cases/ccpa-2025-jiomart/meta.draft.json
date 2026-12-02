@@ -1,0 +1,36 @@
+{
+  "case_id": "ccpa-2025-jiomart",
+  "title": "In matter of JioMart (Reliance Retail Limited)",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2025-11-21",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1763711461-JioMart_Walkie_Talkie_Final_Order.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "8b4e73800d52eecfa720399005c4c4a5d1fea598cda6b9a0d2b837a2ab060d2c",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "status": "collected",
+  "verified_by": "PENDING",
+  "TODO": [
+    "parties",
+    "outcome",
+    "outcome_quote",
+    "statute_ids",
+    "clause_types"
+  ],
+  "extraction": {
+    "extractor": "PyMuPDF 2.2",
+    "pages": 13,
+    "ocr_used": false,
+    "chars": 26949
+  },
+  "candidate_clause_types": [],
+  "candidate_operative_sentences": [
+    "The CCPA is empowered under Section- 21 of the Consumer Protection Act, 2019 to issue directions to the advertiser of false or misleading advertisement to discontinue or modify the advertisement and if necessary, it may, by order, impose a penalty which may extend to ten lakh rupees and for every su",
+    "In view of the above, under Section- 20, 21 read with Section 10 of the Consumer Protection Act 2019, CCPA hereby issues the following directions:- a) In light of the nature of the violations detailed in the foregoing paragraphs, it is necessary that the opposite party is directed to Pay a penalty o",
+    "The above order and directions are passed in exercise of the powers conferred upon CCPA under section 10, 20, 21 of the Consumer Protection Act 2019."
+  ],
+  "review_note": "operative sentence found; strong clause type NOT found. A reviewer reads text.txt, then writes meta.json (outcome, outcome_quote, parties, clause_types, statute_ids)."
+}
