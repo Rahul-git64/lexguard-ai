@@ -1,13 +1,16 @@
+# ruff: noqa: E501
 """CC-3b: the review sheet is faithful to text.txt, and apply_case_review behaves (on a temp copy)."""
 
 from __future__ import annotations
 
 import csv
 import json
+import re
 import shutil
 from pathlib import Path
 
 import pytest
+import yaml
 
 from backend.app.api.v2.mapping import CLAUSE_TYPES
 from scripts.v2 import apply_case_review as apply_mod
@@ -15,9 +18,10 @@ from scripts.v2 import apply_case_review as apply_mod
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_PATH = ROOT / "docs" / "v2" / "CASE_REVIEW.csv"
 CASES = ROOT / "data" / "cases"
-COLUMNS = ["case_id", "title", "date", "in_scope", "proposed_clause_types", "operative_quote",
-           "penalty_quote", "penalty_corrected", "approve", "notes", "reviewer_note"]
+COLUMNS = ["case_id", "title", "date", "in_scope", "proposed_clause_types", "proposed_dark_patterns",
+           "operative_quote", "penalty_quote", "penalty_corrected", "approve", "notes", "reviewer_note"]
 KNOWN = {cid for cid, _, _ in CLAUSE_TYPES}
+KNOWN_DARK = {n["id"] for n in yaml.safe_load((ROOT / "legal" / "kg" / "v1" / "dark_patterns.yaml").read_text(encoding="utf-8"))["nodes"]}
 
 
 def _rows() -> list[dict[str, str]]:
@@ -48,7 +52,18 @@ def test_row_values_are_valid(row: dict[str, str]) -> None:
     assert row["approve"] in ("", "yes", "no")
     for t in filter(None, (x.strip() for x in row["proposed_clause_types"].split(","))):
         assert t in KNOWN, t
+    for t in filter(None, (x.strip() for x in row["proposed_dark_patterns"].split(","))):
+        assert t in KNOWN_DARK, t
     assert row["notes"].strip(), "every row needs a note explaining the proposal"
+
+
+@pytest.mark.parametrize("row", [r for r in ROWS if r["proposed_dark_patterns"]], ids=lambda r: r["case_id"])
+def test_dark_pattern_evidence_is_verbatim(row: dict[str, str]) -> None:
+    text = " ".join((CASES / row["case_id"] / "text.txt").read_text(encoding="utf-8").split())
+    quotes = re.findall(r'"([^"]{20,})"', row["notes"].split("Dark-pattern evidence", 1)[1])
+    assert quotes, "a proposed dark pattern needs a verbatim evidence quote in notes"
+    for q in quotes:
+        assert q in text, f"evidence quote not in the order: {q[:60]}"
 
 
 def test_no_row_is_pre_approved_by_the_script() -> None:
@@ -116,10 +131,10 @@ def test_penalty_defaults_to_the_ocr_quote(tmp_path: Path) -> None:
 
 
 def test_approve_yes_without_a_clause_type_is_refused(tmp_path: Path, capsys) -> None:
-    cid = "ccpa-2026-physicswallah"  # proposed_clause_types is blank in the sheet
+    cid = "ccpa-2024-indigo-interglobe"  # no clause type and no dark pattern in the sheet
     sheet, cases = _make_workspace(tmp_path, {cid: {"approve": "yes"}})
     assert apply_mod.run(sheet, cases, "N. Rahul", apply=True, schema_path=cases / "schema.json") == 1
-    assert "proposed_clause_types" in capsys.readouterr().out
+    assert "proposed_dark_patterns" in capsys.readouterr().out
     assert not (cases / cid / "meta.json").exists(), "nothing may be written when a row has an error"
 
 
@@ -131,3 +146,19 @@ def test_bad_values_and_edited_quotes(tmp_path: Path) -> None:
     quote = next(r for r in ROWS if r["case_id"] == "ccpa-2025-axelia-pharmeasy")["operative_quote"]
     assert apply_mod.verbatim(" ".join(quote.split()), text) == quote
     assert apply_mod.verbatim("this sentence is not in the order", text) is None
+
+
+def test_a_dark_pattern_alone_is_enough_to_approve(tmp_path: Path) -> None:
+    cid = "ccpa-2026-physicswallah"  # no clause type, three dark patterns
+    sheet, cases = _make_workspace(tmp_path, {cid: {"approve": "yes"}})
+    assert apply_mod.run(sheet, cases, "N. Rahul", apply=True, schema_path=cases / "schema.json") == 0
+    meta = json.loads((cases / cid / "meta.json").read_text(encoding="utf-8"))
+    assert meta["clause_types"] == [] and meta["dark_patterns"] == ["basket_sneaking", "confirm_shaming", "forced_action"]
+    assert meta["status"] == "verified"
+
+
+def test_unknown_dark_pattern_is_refused(tmp_path: Path, capsys) -> None:
+    cid = "ccpa-2026-physicswallah"
+    sheet, cases = _make_workspace(tmp_path, {cid: {"approve": "yes", "proposed_dark_patterns": "basket_sneaking,made_up"}})
+    assert apply_mod.run(sheet, cases, "N. Rahul", apply=True, schema_path=cases / "schema.json") == 1
+    assert "unknown dark pattern" in capsys.readouterr().out
