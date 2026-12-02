@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Calendar, ExternalLink, Gavel } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import type { CaseSummary } from "@/lib/api/types";
 import { formatDate } from "@/lib/utils";
 
@@ -17,79 +16,86 @@ export function CaseCard({
     : `/cases/${item.case_id}`;
 
   return (
-    <Card className="transition-colors hover:border-accent/50">
-      <CardContent className="p-5 sm:p-6 space-y-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-            <span className="inline-flex items-center gap-1 font-medium text-ink">
-              <Gavel className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-              {item.forum}
-            </span>
-            <span>·</span>
-            <span className="inline-flex items-center gap-1">
-              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-              {formatDate(item.date)}
-            </span>
-            {item.citation && (
-              <Badge variant="outline" className="font-mono text-[11px]">
-                {item.citation}
-              </Badge>
-            )}
-          </div>
-          <Badge variant="default" className="font-mono text-xs">
-            {Math.round(item.relevance * 100)}% relevance
-          </Badge>
+    <div className="paper-card relative border border-[var(--rule)] p-5 pt-6 space-y-3.5">
+      {/* Tape strip */}
+      <span
+        aria-hidden="true"
+        className="absolute left-5 -top-2 h-3.5 w-10 rounded-[2px] bg-[var(--tape)]"
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-faint)]">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium text-[var(--ink-muted)]">
+            {item.forum}
+          </span>
+          <span>·</span>
+          <span>{formatDate(item.date)}</span>
+          {item.citation && (
+            <Badge variant="outline" className="font-mono text-[11px]">
+              {item.citation}
+            </Badge>
+          )}
         </div>
+        <span className="font-medium text-[var(--ink)]">
+          {Math.round(item.relevance * 100)}% match
+        </span>
+      </div>
 
-        <h3 className="font-heading text-lg font-semibold text-ink leading-snug">
-          <Link href={detailHref} className="hover:text-accent hover:underline">
-            {item.title}
-          </Link>
-        </h3>
+      <h3 className="font-serif text-lg font-bold text-[var(--ink)] leading-snug">
+        <Link
+          href={detailHref}
+          className="hover:text-[var(--pen)] hover:underline underline-offset-4"
+        >
+          {item.title}
+        </Link>
+      </h3>
 
-        <blockquote className="rounded-lg border-l-3 border-accent/60 bg-surface-muted/70 px-3.5 py-2.5 text-xs sm:text-sm text-ink leading-relaxed">
-          &ldquo;{item.matched_passage}&rdquo;
-        </blockquote>
+      <blockquote className="border-y border-dashed border-[var(--rule)] bg-[var(--paper-warm)] px-3.5 py-2.5 font-serif text-[13.5px] leading-relaxed text-[var(--ink-muted)]">
+        &ldquo;{item.matched_passage}&rdquo;
+      </blockquote>
 
-        <div className="grid gap-2 text-xs sm:grid-cols-2">
+      {(item.outcome || item.penalty) && (
+        <div className="grid gap-3 text-xs sm:grid-cols-2">
           {item.outcome && (
-            <div className="rounded-md bg-surface-muted/50 p-2.5">
-              <span className="font-semibold text-ink block">Outcome</span>
-              <span className="text-ink-muted">{item.outcome}</span>
+            <div className="bg-[var(--paper-muted)] p-3 border border-[var(--rule)]">
+              <span className="label-caps block text-[10px]">OUTCOME</span>
+              <span className="mt-1 block text-[var(--ink)]">{item.outcome}</span>
             </div>
           )}
           {item.penalty && (
-            <div className="rounded-md bg-surface-muted/50 p-2.5">
-              <span className="font-semibold text-ink block">Order / Penalty</span>
-              <span className="text-ink-muted">{item.penalty}</span>
+            <div className="bg-[var(--paper-muted)] p-3 border border-[var(--rule)]">
+              <span className="label-caps block text-[10px]">
+                ORDER / PENALTY
+              </span>
+              <span className="mt-1 block text-[var(--ink)]">{item.penalty}</span>
             </div>
           )}
         </div>
+      )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border/70">
-          {item.source_url ? (
-            <a
-              href={item.source_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-ink hover:underline"
-            >
-              Official order source
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            </a>
-          ) : (
-            <span />
-          )}
-
-          <Link
-            href={detailHref}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline"
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-dashed border-[var(--rule)]">
+        {item.source_url ? (
+          <a
+            href={item.source_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] underline underline-offset-4"
           >
-            Read full case summary
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-      </CardContent>
-    </Card>
+            Official order source
+            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+          </a>
+        ) : (
+          <span />
+        )}
+
+        <Link
+          href={detailHref}
+          className="inline-flex items-center gap-1 text-sm font-medium text-[var(--pen)] underline underline-offset-4 hover:text-[var(--pen-hover)]"
+        >
+          Read full case summary
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
   );
 }

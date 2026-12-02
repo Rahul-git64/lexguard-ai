@@ -3,8 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Scale, Search, X } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input, Skeleton } from "@/components/ui/input";
@@ -83,8 +82,8 @@ export default function ReportCasesPage() {
   if (report === undefined) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-24 w-full rounded-xl" />
-        <Skeleton className="h-44 w-full rounded-xl" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-44 w-full" />
       </div>
     );
   }
@@ -96,22 +95,23 @@ export default function ReportCasesPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-heading text-2xl font-bold text-ink sm:text-3xl">
+        <span className="label-caps block">CASE LIBRARY</span>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="font-serif text-2xl font-bold text-[var(--ink)] sm:text-3xl">
             Similar Real Cases &amp; Regulator Orders
           </h1>
           {response?.stub && <SampleDataBadge />}
         </div>
-        <p className="text-sm text-ink-muted">
+        <p className="text-sm text-[var(--ink-muted)]">
           Orders and judgments matched from our Indian consumer law library.
         </p>
       </div>
 
       {activeFinding && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent/30 bg-accent-soft/60 px-4 py-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border border-[var(--rule)] bg-[var(--paper-warm)] px-4 py-3 text-sm">
           <div>
-            <span className="text-ink-muted">Matching clause: </span>
-            <strong className="font-semibold text-ink">
+            <span className="text-[var(--ink-muted)]">Matching mark: </span>
+            <strong className="font-semibold text-[var(--ink)]">
               {activeFinding.title}
             </strong>
           </div>
@@ -127,7 +127,7 @@ export default function ReportCasesPage() {
         </div>
       )}
 
-      {/* Filters */}
+      {/* Underline Filter Bar */}
       <Card>
         <CardContent className="p-4 sm:p-5">
           <form
@@ -135,34 +135,27 @@ export default function ReportCasesPage() {
               e.preventDefault();
               setRefreshTick((t) => t + 1);
             }}
-            className="grid gap-3 sm:grid-cols-4"
+            className="grid gap-4 sm:grid-cols-4"
           >
             <div className="sm:col-span-2">
               <label
                 htmlFor="case-query"
-                className="mb-1 block text-xs font-medium text-ink-muted"
+                className="mb-1 block text-xs text-[var(--ink-faint)]"
               >
                 Search keywords
               </label>
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
-                  aria-hidden="true"
-                />
-                <Input
-                  id="case-query"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="e.g. auto-renewal, arbitration, dark pattern"
-                  className="pl-9"
-                />
-              </div>
+              <Input
+                id="case-query"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="e.g. auto-renewal, arbitration, dark pattern"
+              />
             </div>
 
             <div>
               <label
                 htmlFor="forum-filter"
-                className="mb-1 block text-xs font-medium text-ink-muted"
+                className="mb-1 block text-xs text-[var(--ink-faint)]"
               >
                 Forum type
               </label>
@@ -173,7 +166,9 @@ export default function ReportCasesPage() {
               >
                 <option value="">All forums</option>
                 <option value="consumer_commission">Consumer Commission</option>
-                <option value="regulator_order">Regulator Order (CCPA/RBI)</option>
+                <option value="regulator_order">
+                  Regulator Order (CCPA/RBI)
+                </option>
                 <option value="high_court">High Court</option>
                 <option value="supreme_court">Supreme Court</option>
                 <option value="tribunal">Tribunal</option>
@@ -183,7 +178,7 @@ export default function ReportCasesPage() {
             <div>
               <label
                 htmlFor="year-filter"
-                className="mb-1 block text-xs font-medium text-ink-muted"
+                className="mb-1 block text-xs text-[var(--ink-faint)]"
               >
                 From year
               </label>
@@ -205,22 +200,21 @@ export default function ReportCasesPage() {
 
       {loading ? (
         <div className="space-y-4">
-          <Skeleton className="h-44 w-full rounded-xl" />
-          <Skeleton className="h-44 w-full rounded-xl" />
+          <Skeleton className="h-44 w-full" />
+          <Skeleton className="h-44 w-full" />
         </div>
       ) : !response || response.results.length === 0 ? (
         <Card>
-          <CardContent className="flex flex-col items-center p-10 text-center">
-            <Scale className="mb-3 h-8 w-8 text-ink-muted" aria-hidden="true" />
-            <h2 className="font-heading text-lg font-semibold text-ink">
+          <CardContent className="p-8 text-center space-y-3">
+            <h2 className="font-serif text-xl font-bold text-[var(--ink)]">
               {response?.note || "No close matches in our library"}
             </h2>
-            <p className="mt-1.5 max-w-md text-sm text-ink-muted">
+            <p className="mx-auto max-w-md text-sm text-[var(--ink-muted)]">
               We never invent cases to fill empty results. Try broadening your
               forum or year filter, or check the statute guidance on the finding
               page.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="pt-2 flex flex-wrap justify-center gap-2.5">
               <Button
                 type="button"
                 variant="outline"
@@ -240,15 +234,15 @@ export default function ReportCasesPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between text-xs text-ink-muted">
+        <div className="space-y-5 pt-2">
+          <div className="flex items-center justify-between text-xs text-[var(--ink-faint)]">
             <span>
               Showing {response.results.length} case
               {response.results.length === 1 ? "" : "s"}
             </span>
-            <Badge variant="secondary" className="text-[11px]">
-              Verified provenance only
-            </Badge>
+            <span className="label-caps text-[11px]">
+              VERIFIED PROVENANCE ONLY
+            </span>
           </div>
           {response.results.map((item) => (
             <CaseCard key={item.case_id} item={item} fromReportId={reportId} />

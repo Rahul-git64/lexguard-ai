@@ -1,37 +1,23 @@
 # STATUS — Antigravity
 
-## Task AG-2 — Honest fixtures, real API wiring, polish & E2E (3 Dec 2026)
+## Task AG-2b — "Paper & Stamp" restyle (3 Dec 2026)
 
 ### What was built
-- **Honesty fix (`web/fixtures/`):** Every fixture `LawRef` now has `verified: "pending"`. Scrubbed all realistic statute IDs, deadlines, fee slabs, helpline numbers, portal names, and case awards from fixtures; replaced with explicit `SAMPLE-*` placeholders.
-- **Real API wiring (`:8000`):** Wired `/api/v2/health`, `/api/v2/config`, `/api/v2/knowledge/clause-types` (all 16 clause types), and `/api/v2/analyze`.
-- **Two-step `/api/v2/analyze`:** `DocumentInputCard` calls `include_summary=false` first so `/report/[reportId]` renders immediately, then `web/src/lib/summaryQueue.ts` fetches `include_summary=true` in the background, showing `"Writing a plain-English summary…"` and persisting the result in `sessionStorage` even if the user navigates away (shows `"Summary unavailable"` on failure without blocking the report).
-- **Private mode & refusals:** Private mode toggle renders only when `/api/v2/config` `llm_modes` includes `"local"`. Added friendly per-reason `422 Refusal` messages (`not_a_contract`, `prompt_injection`, `unreadable`, `too_long`, `empty`).
-- **Stub badges:** Strictly driven by each response's `stub` flag — real `/analyze` reports show no sample badge while stub guidance/cases/chat/draft continue showing `"Sample data"`.
-- **Finding section nav:** Added sticky desktop / compact scrollable mobile in-page nav (`Clause · Laws · What you can do · If you signed · Tips · Cases`) to `/report/[reportId]/finding/[findingId]`.
-- **Playwright E2E (`tests/e2e/smoke.mjs`):** Verifies live `:8000` + `:3000` across home, Private mode visibility, 422 refusal, `demo_docs/1_fair_streaming_terms` (`.txt`/`.pdf`, score 4), `2_moderate_gym_membership` (`.txt`/`.pdf`, score 43), `3_predatory_bnpl_loan` (`.txt`/`.pdf` + printed photo OCR PNG, score 80), finding nav, stub SSE chat, draft page, and 16 clause types on `/about`.
-
-### How to run
-```powershell
-# Terminal 1 (repo root):
-.venv\Scripts\python.exe -m uvicorn backend.app.main:app --port 8000
-# Terminal 2 (web/):
-npm run dev
-# E2E smoke tests (while both servers run):
-npm run test:e2e
-```
+- **Tokens & Themes (`web/src/app/globals.css`, `web/DESIGN_SYSTEM.md`):** Replaced tokens with Paper (light) and Night desk (dark) palettes (`--desk`, `--paper`, `--paper-warm`, `--ink`, `--ink-muted`, `--ink-faint`, `--rule`, `--pen`, `--amber-ink`, `--green-ink`, `--highlight`), square `2px` corners, paper shadows, and `3px` focus outlines.
+- **Self-hosted Latin-only fonts (`web/src/app/layout.tsx`):** Swapped to `@fontsource/libre-baskerville` (`latin-400`, `latin-400-italic`, `latin-700`), `@fontsource/work-sans` (`latin-400/500/600`), `@fontsource/caveat` (`latin-600`, margin notes only), and `@fontsource/jetbrains-mono` (`latin-400` for compact IDs).
+- **Shared components & stamps:** Square buttons (`--pen` primary, `--ink` strong, `1px --ink` outline, `--pen` link), paper folder tabs, underline form fields on `--paper-warm`, rotated ink stamps (`● HIGH RISK`, `▲ READ CAREFULLY`, `✓ LOOKS OKAY`, `PENDING CHECK` / `CHECKED BY TEAM` driven strictly by `LawRef.verified`), and dashed amber `Sample data` pill.
+- **Page-by-page restyle (no data-flow/API/fixture changes):**
+  - **Home:** Two-column hero with warm-paper input card (`Mark it up`) and tilted sample sheet (`Sample data`).
+  - **Report:** Split view with marked-up Libre Baskerville sheet left (SVG underline/oval/highlighter/dotted marks matched verbatim to `finding.quote` with full-clause fallback, numbered margin circles) + rubber score stamp, `--paper-warm` summary memo, marked list, and data-driven Caveat question (`report.questions[0]`) right.
+  - **Finding:** Left sticky `"ON THIS PAGE"` index (horizontal on mobile), underlined quote + shortened `finding.why` margin note, verification-stamped laws, animated red-tick action checklists, sharp signed switcher, and taped case cards.
+  - **Cases, Chat, Draft, About:** Taped case cards, `--ink` + `--paper-warm` footnote memo chat (all 4 citation kinds), paper-letter draft with `--pen` underlined `[PLACEHOLDERS]`, and single-sheet About page.
+- **First-view motion (`web/src/lib/useFirstView.ts`):** Stamp, pen draw, note, and tick animations play once per session view and disable under `prefers-reduced-motion`.
 
 ### Verification & screenshots
-- `npm run typecheck` (`tsc --noEmit`): PASS
-- `npm run lint` (`eslint .`): PASS (0 errors, 0 warnings)
-- `npm run build` (`next build`): PASS
-- `npm run test:e2e` against live `:8000` backend: PASS (all checks passed)
-- Re-captured real-API screenshots (desktop + mobile) in `web/docs/screens/`: `report-fair-*`, `report-moderate-*`, `report-predatory-*`, `report-*`, `finding-*`, `cases-*`, `case-detail-*`, `chat-*`, `draft-*`, `home-*`, `about-*`.
-
-### Open issues / contract questions
-- Backend `/api/v2/config` currently returns `llm_modes: []` when Ollama is not running, so `include_summary=true` returns `summary.status: "failed"` as expected until CC-6 wires the LLM provider.
-- Visual style tokens in `globals.css` were left untouched per instruction, ready for the upcoming restyle brief.
+- `npm run typecheck`, `npm run lint`, `npm run build` in `web/`: PASS (0 errors, 0 warnings).
+- `npm run test:e2e` against live `:8000` backend (selector-only updates for `Mark it up` / `Law & action` / `Ask about this`): PASS (all checks passed).
+- Recaptured desktop (`1440x900`) & mobile (`390x844`) PNGs in `web/docs/screens/`, including Night desk (`*-dark-*`) for `home`, `report`, and `finding`.
 
 ### What the human must do
-- Review real-API screenshots in `web/docs/screens/` (`report-fair-*`, `report-moderate-*`, `report-predatory-*`, `finding-*`).
+- Review Paper and Night desk screenshots in `web/docs/screens/`.
 - Relay this status file to Claude Code.

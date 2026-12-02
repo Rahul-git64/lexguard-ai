@@ -1,73 +1,71 @@
-import { Check, Clock, ExternalLink, ShieldCheck } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ExternalLink } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import type { LawRef } from "@/lib/api/types";
+import { cn } from "@/lib/utils";
 
-const VERIFIED_META: Record<
+const VERIFIED_STAMP: Record<
   LawRef["verified"],
-  { label: string; Icon: typeof Check; classes: string }
+  { label: string; classes: string }
 > = {
   checked_by_lawyer: {
-    label: "Verified by lawyer",
-    Icon: ShieldCheck,
-    classes:
-      "bg-[var(--risk-low-bg)] text-[var(--risk-low-ink)] border-[var(--risk-low-border)]",
+    label: "VERIFIED BY LAWYER",
+    classes: "border-[var(--green-ink)] text-[var(--green-ink)] -rotate-3",
   },
   checked_by_team: {
-    label: "Checked by team",
-    Icon: Check,
-    classes: "bg-accent-soft text-accent border-accent/30",
+    label: "CHECKED BY TEAM",
+    classes: "border-[var(--green-ink)] text-[var(--green-ink)] -rotate-3",
   },
   pending: {
-    label: "Verification pending",
-    Icon: Clock,
-    classes:
-      "border-dashed border-border bg-surface-muted text-ink-muted",
+    label: "PENDING CHECK",
+    classes: "border-[var(--amber-ink)] text-[var(--amber-ink)] rotate-3",
   },
 };
 
 export function LawRefCard({ law }: { law: LawRef }) {
-  const v = VERIFIED_META[law.verified];
-  const Icon = v.Icon;
+  const stamp = VERIFIED_STAMP[law.verified];
 
   return (
-    <Card>
-      <CardContent className="p-4 sm:p-5 space-y-2.5">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="font-mono text-[11px]">
-                {law.statute_id}
-              </Badge>
-              <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${v.classes}`}
-              >
-                <Icon className="h-3 w-3" aria-hidden="true" />
-                {v.label}
-              </span>
-            </div>
-            <h3 className="mt-2 text-base font-semibold text-ink">
+    <Card className="relative">
+      <CardContent className="p-5 space-y-2.5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-1 pr-2">
+            <h3 className="font-serif text-[15px] font-bold text-[var(--ink)] leading-snug">
               {law.name}
             </h3>
-            <p className="text-xs font-medium text-accent">{law.provision}</p>
+            <p className="text-[13px] text-[var(--ink-faint)]">{law.provision}</p>
           </div>
+          <span
+            className={cn(
+              "shrink-0 rounded-[2px] border-[1.5px] bg-[var(--paper)] px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em]",
+              stamp.classes
+            )}
+          >
+            {stamp.label}
+          </span>
+        </div>
 
-          {law.source_url && (
+        <p className="text-sm leading-[1.6] text-[var(--ink-muted)]">
+          {law.plain_english}
+        </p>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          {law.source_url ? (
             <a
               href={law.source_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-muted shrink-0"
+              className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--pen)] underline underline-offset-4 hover:text-[var(--pen-hover)]"
             >
               Official source
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
+          ) : (
+            <span />
           )}
+          <span className="font-mono text-[11px] text-[var(--ink-faint)]">
+            {law.statute_id}
+          </span>
         </div>
-
-        <p className="text-sm text-ink-muted leading-relaxed">
-          {law.plain_english}
-        </p>
       </CardContent>
     </Card>
   );

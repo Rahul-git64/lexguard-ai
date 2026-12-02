@@ -1,4 +1,3 @@
-import { AlertTriangle, CheckCircle2, ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Severity = "low" | "medium" | "high";
@@ -6,38 +5,50 @@ type Band = "looks_okay" | "read_carefully" | "think_twice";
 
 const SEVERITY_MAP: Record<
   Severity,
-  { label: string; Icon: typeof CheckCircle2; classes: string }
+  { shape: string; label: string; classes: string }
 > = {
   low: {
-    label: "Low risk",
-    Icon: CheckCircle2,
+    shape: "✓",
+    label: "LOOKS OKAY",
     classes:
-      "bg-[var(--risk-low-bg)] text-[var(--risk-low-ink)] border-[var(--risk-low-border)]",
+      "border-[var(--green-ink)] text-[var(--green-ink)] -rotate-1",
   },
   medium: {
-    label: "Medium risk",
-    Icon: AlertTriangle,
+    shape: "▲",
+    label: "READ CAREFULLY",
     classes:
-      "bg-[var(--risk-medium-bg)] text-[var(--risk-medium-ink)] border-[var(--risk-medium-border)]",
+      "border-[var(--amber-ink)] text-[var(--amber-ink)] rotate-[1.5deg]",
   },
   high: {
-    label: "High risk",
-    Icon: ShieldAlert,
+    shape: "●",
+    label: "HIGH RISK",
     classes:
-      "bg-[var(--risk-high-bg)] text-[var(--risk-high-ink)] border-[var(--risk-high-border)]",
+      "border-[var(--pen)] text-[var(--pen)] -rotate-2",
   },
 };
 
-const BAND_TO_SEVERITY: Record<Band, Severity> = {
-  looks_okay: "low",
-  read_carefully: "medium",
-  think_twice: "high",
-};
-
-const BAND_DEFAULT_LABEL: Record<Band, string> = {
-  looks_okay: "Looks okay",
-  read_carefully: "Read carefully",
-  think_twice: "Think twice",
+const BAND_MAP: Record<
+  Band,
+  { shape: string; label: string; classes: string }
+> = {
+  looks_okay: {
+    shape: "✓",
+    label: "LOOKS OKAY",
+    classes:
+      "border-[var(--green-ink)] text-[var(--green-ink)] -rotate-1",
+  },
+  read_carefully: {
+    shape: "▲",
+    label: "READ CAREFULLY",
+    classes:
+      "border-[var(--amber-ink)] text-[var(--amber-ink)] rotate-[1.5deg]",
+  },
+  think_twice: {
+    shape: "●",
+    label: "THINK TWICE",
+    classes:
+      "border-[var(--pen)] text-[var(--pen)] -rotate-2",
+  },
 };
 
 export function SeverityBadge({
@@ -48,16 +59,15 @@ export function SeverityBadge({
   className?: string;
 }) {
   const cfg = SEVERITY_MAP[severity];
-  const Icon = cfg.Icon;
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold",
+        "inline-flex items-center gap-1.5 rounded-[2px] border-2 bg-[var(--paper)] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em]",
         cfg.classes,
         className
       )}
     >
-      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span aria-hidden="true">{cfg.shape}</span>
       {cfg.label}
     </span>
   );
@@ -72,19 +82,17 @@ export function BandBadge({
   label?: string;
   className?: string;
 }) {
-  const sev = BAND_TO_SEVERITY[band];
-  const cfg = SEVERITY_MAP[sev];
-  const Icon = cfg.Icon;
+  const cfg = BAND_MAP[band];
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold",
+        "inline-flex items-center gap-1.5 rounded-[2px] border-2 bg-[var(--paper)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em]",
         cfg.classes,
         className
       )}
     >
-      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-      {label ?? BAND_DEFAULT_LABEL[band]}
+      <span aria-hidden="true">{cfg.shape}</span>
+      {label ?? cfg.label}
     </span>
   );
 }

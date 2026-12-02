@@ -2,20 +2,8 @@
 
 import * as React from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import {
-  AlertTriangle,
-  Building2,
-  FileText,
-  Gavel,
-  Loader2,
-  Scale,
-  Send,
-  ShieldAlert,
-  Square,
-  X,
-} from "lucide-react";
+import { Loader2, Send, Square, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input, Skeleton } from "@/components/ui/input";
 import { SampleDataBadge } from "@/components/layout/SampleDataBadge";
 import { ReportNotFoundState } from "@/components/layout/ReportNotFoundState";
@@ -29,19 +17,12 @@ import {
   useStoredLlmMode,
 } from "@/lib/useReportSession";
 
-const CITATION_ICON: Record<ChatCitation["kind"], typeof FileText> = {
-  clause: FileText,
-  statute: Scale,
-  case: Gavel,
-  forum: Building2,
-};
-
 function renderMarkdownText(text: string): React.ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={i} className="font-semibold text-ink">
+        <strong key={i} className="font-bold text-[var(--ink)]">
           {part.slice(2, -2)}
         </strong>
       );
@@ -85,8 +66,8 @@ export default function ReportChatPage() {
   if (report === undefined) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-24 w-full rounded-xl" />
-        <Skeleton className="h-72 w-full rounded-xl" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-72 w-full" />
       </div>
     );
   }
@@ -123,7 +104,10 @@ export default function ReportChatPage() {
 
     await streamChatDocument(
       {
-        messages: nextHistory.map((m) => ({ role: m.role, content: m.content })),
+        messages: nextHistory.map((m) => ({
+          role: m.role,
+          content: m.content,
+        })),
         document: {
           clauses: (report.document?.clauses ?? []) as unknown as Record<
             string,
@@ -173,25 +157,26 @@ export default function ReportChatPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-4xl">
       <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-heading text-2xl font-bold text-ink sm:text-3xl">
+        <span className="label-caps block">MEMO &amp; Q&amp;A</span>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="font-serif text-2xl font-bold text-[var(--ink)] sm:text-3xl">
             Ask About This Document
           </h1>
           {messages.some((m) => m.stub) && <SampleDataBadge />}
         </div>
-        <p className="text-sm text-ink-muted">
+        <p className="text-sm text-[var(--ink-muted)]">
           Answers cite only your document clauses, Indian statutes, forums, and
-          real cases in our library.
+          real cases as footnotes.
         </p>
       </div>
 
       {focusFinding && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent/30 bg-accent-soft/60 px-4 py-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border border-[var(--rule)] bg-[var(--paper-warm)] px-4 py-3 text-sm">
           <div>
-            <span className="text-ink-muted">Focused on clause: </span>
-            <strong className="font-semibold text-ink">
+            <span className="text-[var(--ink-muted)]">Focused on mark: </span>
+            <strong className="font-semibold text-[var(--ink)]">
               {focusFinding.title}
             </strong>
           </div>
@@ -207,141 +192,131 @@ export default function ReportChatPage() {
         </div>
       )}
 
-      {/* Conversation thread */}
-      <Card>
-        <CardContent className="p-4 sm:p-6 space-y-5">
-          {messages.length === 0 && !isStreaming && (
-            <div className="rounded-xl border border-dashed border-border bg-surface-muted/40 p-6 text-center space-y-2">
-              <p className="text-sm font-medium text-ink">
-                Ask a follow-up question about &ldquo;
-                {report.document?.title || "your document"}&rdquo;
-              </p>
-              <p className="text-xs text-ink-muted">
-                Tap a suggested question below or type your own question.
-              </p>
-            </div>
-          )}
+      {/* Memo conversation sheet */}
+      <div className="paper-sheet border border-[var(--rule)] p-5 sm:p-8 space-y-5">
+        {messages.length === 0 && !isStreaming && (
+          <div className="border border-dashed border-[var(--rule)] bg-[var(--paper-warm)] p-6 text-center space-y-1.5">
+            <p className="font-serif text-base font-bold text-[var(--ink)]">
+              Ask a follow-up question about &ldquo;
+              {report.document?.title || "your document"}&rdquo;
+            </p>
+            <p className="text-xs text-[var(--ink-faint)]">
+              Pick a suggested question below or type your own below.
+            </p>
+          </div>
+        )}
 
-          {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex flex-col gap-2 ${
-                msg.role === "user" ? "items-end" : "items-start"
-              }`}
-            >
-              <div
-                className={`max-w-[92%] sm:max-w-[82%] rounded-xl px-4 py-3 text-sm leading-relaxed ${
-                  msg.role === "user"
-                    ? "bg-accent text-accent-fg"
-                    : "border border-border bg-surface-muted/50 text-ink"
-                }`}
-              >
-                {msg.role === "assistant" && msg.grounded === false && (
-                  <div className="mb-3 flex items-start gap-2 rounded-lg border border-[var(--risk-medium-border)] bg-[var(--risk-medium-bg)] p-2.5 text-xs text-[var(--risk-medium-ink)]">
-                    <AlertTriangle
-                      className="mt-0.5 h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      <strong>Couldn&apos;t find support for this</strong> in
-                      your contract clauses or our legal library.
-                    </span>
+        {messages.map((msg) => (
+          <div
+            key={msg.id}
+            className={`flex flex-col ${
+              msg.role === "user" ? "items-end" : "items-start"
+            }`}
+          >
+            {msg.role === "user" ? (
+              <div className="max-w-[88%] sm:max-w-[75%] rounded-[2px] bg-[var(--ink)] px-4 py-2.5 text-sm leading-relaxed text-[var(--paper)]">
+                {msg.content}
+              </div>
+            ) : (
+              <div className="max-w-[94%] sm:max-w-[82%] rounded-[2px] border border-[var(--rule)] border-t-[14px] border-t-[var(--paper-tab)] bg-[var(--paper-warm)] px-4 py-3.5 text-[var(--ink)]">
+                {msg.grounded === false && (
+                  <div className="mb-3 border border-[var(--amber-ink)] bg-[var(--amber-bg)] p-2.5 text-xs text-[var(--amber-text)]">
+                    <strong>Couldn&apos;t find support for this</strong> in your
+                    contract clauses or our legal library.
                   </div>
                 )}
 
-                {msg.role === "assistant" && msg.refused_reason && (
-                  <div className="mb-3 flex items-start gap-2 rounded-lg border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] p-2.5 text-xs text-[var(--risk-high-ink)]">
-                    <ShieldAlert
-                      className="mt-0.5 h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span>Refused: {msg.refused_reason}</span>
+                {msg.refused_reason && (
+                  <div className="mb-3 border-2 border-[var(--pen)] bg-[var(--paper)] p-2.5 text-xs text-[var(--pen)]">
+                    Refused: {msg.refused_reason}
                   </div>
                 )}
 
-                <p className="whitespace-pre-wrap">
-                  {msg.role === "assistant"
-                    ? renderMarkdownText(msg.content)
-                    : msg.content}
+                <p className="font-serif text-[14px] leading-[1.75] text-[var(--ink-muted)] whitespace-pre-wrap">
+                  {renderMarkdownText(msg.content)}
+                  {msg.citations &&
+                    msg.citations.map((cit, i) => (
+                      <sup
+                        key={`${cit.kind}-${cit.ref_id}-${i}`}
+                        className="ml-0.5 font-sans font-semibold text-[var(--pen)]"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCitation(cit)}
+                          aria-label={`Open footnote ${i + 1}: ${cit.kind} ${cit.ref_id}`}
+                          className="cursor-pointer hover:underline px-0.5"
+                        >
+                          {i + 1}
+                        </button>
+                      </sup>
+                    ))}
                 </p>
 
-                {msg.role === "assistant" &&
-                  msg.citations &&
-                  msg.citations.length > 0 && (
-                    <div className="mt-3 pt-2.5 border-t border-border/70">
-                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-                        Sources cited (click to inspect)
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {msg.citations.map((cit, i) => {
-                          const Icon = CITATION_ICON[cit.kind];
-                          return (
-                            <button
-                              key={`${cit.kind}-${cit.ref_id}-${i}`}
-                              type="button"
-                              onClick={() => setSelectedCitation(cit)}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-accent hover:text-accent cursor-pointer"
-                            >
-                              <Icon
-                                className="h-3.5 w-3.5 text-accent"
-                                aria-hidden="true"
-                              />
-                              <span className="capitalize">{cit.kind}:</span>
-                              <span className="font-mono text-[11px]">
-                                {cit.ref_id}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
+                {msg.citations && msg.citations.length > 0 && (
+                  <div className="mt-3 border-t border-dashed border-[var(--rule)] pt-2.5 font-sans text-xs text-[var(--ink-faint)]">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                      {msg.citations.map((cit, i) => (
+                        <button
+                          key={`${cit.kind}-${cit.ref_id}-${i}`}
+                          type="button"
+                          onClick={() => setSelectedCitation(cit)}
+                          className="inline-flex items-baseline gap-1 text-left text-[var(--ink-muted)] hover:text-[var(--pen)] hover:underline underline-offset-4 cursor-pointer"
+                        >
+                          <sup className="font-semibold text-[var(--pen)]">
+                            {i + 1}
+                          </sup>
+                          <span>
+                            {cit.kind}: {cit.ref_id}
+                          </span>
+                        </button>
+                      ))}
                     </div>
-                  )}
-              </div>
-            </div>
-          ))}
-
-          {isStreaming && (
-            <div className="flex flex-col items-start gap-2" aria-live="polite">
-              <div className="max-w-[92%] sm:max-w-[82%] rounded-xl border border-border bg-surface-muted/50 px-4 py-3 text-sm text-ink leading-relaxed">
-                <div className="mb-2 flex items-center gap-2 text-xs text-ink-muted">
-                  <Loader2
-                    className="h-3.5 w-3.5 animate-spin text-accent"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    {llmMode === "local"
-                      ? "Private mode (local Ollama) — may take 30–100 s..."
-                      : "Checking sources and drafting grounded answer..."}
-                  </span>
-                </div>
-                {streamingText && (
-                  <p className="whitespace-pre-wrap">
-                    {renderMarkdownText(streamingText)}
-                  </p>
+                  </div>
                 )}
               </div>
-            </div>
-          )}
+            )}
+          </div>
+        ))}
 
-          {streamError && (
-            <div
-              role="alert"
-              className="rounded-lg border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] p-3 text-xs text-[var(--risk-high-ink)]"
-            >
-              {streamError}
+        {isStreaming && (
+          <div className="flex flex-col items-start" aria-live="polite">
+            <div className="max-w-[94%] sm:max-w-[82%] rounded-[2px] border border-[var(--rule)] border-t-[14px] border-t-[var(--paper-tab)] bg-[var(--paper-warm)] px-4 py-3.5 text-sm text-[var(--ink)]">
+              <div className="mb-2 flex items-center gap-2 text-xs text-[var(--ink-faint)]">
+                <Loader2
+                  className="h-3.5 w-3.5 animate-spin text-[var(--pen)]"
+                  aria-hidden="true"
+                />
+                <span>
+                  {llmMode === "local"
+                    ? "Private mode (local Ollama) — may take 30–100 s…"
+                    : "Checking sources and writing memo…"}
+                </span>
+              </div>
+              {streamingText && (
+                <p className="font-serif text-[14px] leading-[1.75] text-[var(--ink-muted)] whitespace-pre-wrap">
+                  {renderMarkdownText(streamingText)}
+                </p>
+              )}
             </div>
-          )}
+          </div>
+        )}
 
-          <div ref={bottomRef} />
-        </CardContent>
-      </Card>
+        {streamError && (
+          <div
+            role="alert"
+            className="border-2 border-[var(--pen)] bg-[var(--paper)] p-3 text-xs text-[var(--pen)]"
+          >
+            {streamError}
+          </div>
+        )}
+
+        <div ref={bottomRef} />
+      </div>
 
       {/* Suggested questions */}
       {latestSuggestions.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            Suggested questions
-          </p>
+          <span className="label-caps block">SUGGESTED QUESTIONS</span>
           <div className="flex flex-wrap gap-2">
             {latestSuggestions.slice(0, 4).map((q) => (
               <button
@@ -349,7 +324,7 @@ export default function ReportChatPage() {
                 type="button"
                 disabled={isStreaming}
                 onClick={() => sendQuestion(q)}
-                className="rounded-full border border-border bg-surface px-3 py-1.5 text-xs text-ink hover:border-accent hover:bg-accent-soft/50 transition-colors cursor-pointer disabled:opacity-50"
+                className="rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-1.5 text-xs text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer disabled:opacity-50"
               >
                 {q}
               </button>
@@ -364,7 +339,7 @@ export default function ReportChatPage() {
           e.preventDefault();
           sendQuestion(input);
         }}
-        className="flex gap-2"
+        className="flex gap-2.5"
       >
         <label htmlFor="chat-input" className="sr-only">
           Ask a question about your document
@@ -373,7 +348,7 @@ export default function ReportChatPage() {
           id="chat-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask about cancellation, refunds, arbitration, or where to file..."
+          placeholder="Ask about cancellation, refunds, arbitration, or where to file…"
           disabled={isStreaming}
           className="flex-1"
         />
