@@ -24,10 +24,8 @@
 **Files changed:** the 4 files above, plus `docs/v2/CONTRACT_CHANGES.md`,
 `docs/v2/TASKS.md` and this file. Branch `v2/backend`, cut from master `dffa144`.
 
-**How to check**
-`python -c "import json,jsonschema; [jsonschema.Draft202012Validator.check_schema(json.load(open(p))) for p in ('legal/kg/schema.json','data/cases/schema.json')]"`
-
-**Tests:** no Python code changed, so there were no area tests to run. Schema check: both
+**Tests:** no Python code changed, so there were no area tests to run. Schema check
+(`jsonschema.Draft202012Validator.check_schema` on both files): both
 schemas pass the 2020-12 metaschema. Sample KG and case instances validate. Missing
 provenance on a `MAY_ENGAGE` edge is rejected. `status: verified` with
 `verified_by: PENDING` is rejected.
