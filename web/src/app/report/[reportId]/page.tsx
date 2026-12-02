@@ -21,6 +21,7 @@ import { ReportNotFoundState } from "@/components/layout/ReportNotFoundState";
 import { ScoreDial } from "@/components/report/ScoreDial";
 import { FindingCard } from "@/components/report/FindingCard";
 import { DocumentViewer } from "@/components/report/DocumentViewer";
+import { useSummaryPending } from "@/lib/summaryQueue";
 import { useSessionReport } from "@/lib/useReportSession";
 
 export default function ReportPage() {
@@ -32,6 +33,7 @@ export default function ReportPage() {
   const focusClause = searchParams.get("clause");
 
   const report = useSessionReport(reportId);
+  const summaryPending = useSummaryPending(reportId);
   const [activeTab, setActiveTab] = React.useState<"findings" | "document">(
     initialTab
   );
@@ -108,30 +110,30 @@ export default function ReportPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {!report.summary ? (
+          {summaryPending ? (
             <div
               className="flex items-center gap-3 rounded-lg bg-surface-muted p-4 text-sm text-ink-muted"
               aria-live="polite"
             >
               <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
               <span>
-                Generating plain-English summary (may take 30–100 s in Private
-                mode) — you can explore the flagged clauses below meanwhile.
+                Writing a plain-English summary… You can read the flagged
+                clauses below meanwhile.
               </span>
             </div>
-          ) : report.summary.status === "ready" && report.summary.text ? (
+          ) : report.summary?.status === "ready" && report.summary.text ? (
             <p className="max-w-prose text-sm sm:text-base text-ink leading-relaxed">
               {report.summary.text}
             </p>
-          ) : report.summary.status === "skipped" ? (
+          ) : report.summary?.status === "skipped" ? (
             <p className="text-sm text-ink-muted">
-              Summary generation was skipped for this scan. All detected clause
-              findings and legal guidance are ready below.
+              Summary unavailable — skipped for this scan. All detected clause
+              findings and guidance are ready below.
             </p>
           ) : (
             <p className="text-sm text-[var(--risk-medium-ink)]">
-              Could not generate an overview summary for this document, but
-              clause-level findings are available below.
+              Summary unavailable — the rest of the report and clause-level
+              findings work normally below.
             </p>
           )}
         </CardContent>
