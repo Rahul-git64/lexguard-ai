@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>E · Components and dark theme</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Caveat:wght@600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9F1D1D}a:hover{color:#7A1414}
+</style>
+</helmet>
+<div style="width:1280px;min-height:1000px;box-sizing:border-box;background:#E9E4DA;font-family:'Work Sans',sans-serif;color:#1F1B16;padding:40px 56px;display:flex;flex-direction:column;gap:28px">
+  <h2 style="margin:0;font-family:'Libre Baskerville',serif;font-size:26px">Paper & Stamp — the parts every page reuses</h2>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">
+    <div style="background:#FFFEFB;padding:22px;box-shadow:0 2px 0 #D5CCBC;display:flex;flex-direction:column;gap:14px">
+      <span style="font-size:12px;letter-spacing:.14em;color:#6B6052">BUTTONS</span>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button style="font:600 14px 'Work Sans';padding:11px 18px;border:0;background:#9F1D1D;color:#fff;border-radius:2px">Primary · Mark it up</button>
+        <button style="font:600 14px 'Work Sans';padding:11px 18px;border:0;background:#1F1B16;color:#FFFEFB;border-radius:2px">Strong · Ask</button>
+        <button style="font:500 14px 'Work Sans';padding:10px 16px;border:1px solid #1F1B16;background:transparent;color:#1F1B16;border-radius:2px">Secondary</button>
+        <button style="font:500 14px 'Work Sans';padding:10px 6px;border:0;background:transparent;color:#9F1D1D;text-decoration:underline;text-underline-offset:4px">Text link</button>
+        <button disabled style="font:500 14px 'Work Sans';padding:10px 16px;border:1px solid #CFC6B6;background:#F3EEE5;color:#8A7F70;border-radius:2px">Disabled</button>
+        <button style="font:600 14px 'Work Sans';padding:11px 18px;border:0;background:#9F1D1D;color:#fff;border-radius:2px;outline:3px solid #1F1B16;outline-offset:3px">Keyboard focus</button>
+      </div>
+      <span style="font-size:13px;color:#6B6052">Square corners like paper; red is kept for the one action that matters on a page.</span>
+    </div>
+    <div style="background:#FFFEFB;padding:22px;box-shadow:0 2px 0 #D5CCBC;display:flex;flex-direction:column;gap:14px">
+      <span style="font-size:12px;letter-spacing:.14em;color:#6B6052">INK STAMPS (BADGES)</span>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <span style="font-size:12px;font-weight:600;letter-spacing:.12em;border:2px solid #9F1D1D;color:#9F1D1D;padding:3px 8px;transform:rotate(-2deg)">● HIGH RISK</span>
+        <span style="font-size:12px;font-weight:600;letter-spacing:.12em;border:2px solid #8A6D1F;color:#8A6D1F;padding:3px 8px;transform:rotate(1.5deg)">▲ READ CAREFULLY</span>
+        <span style="font-size:12px;font-weight:600;letter-spacing:.12em;border:2px solid #2F5D3A;color:#2F5D3A;padding:3px 8px;transform:rotate(-1deg)">✓ LOOKS OKAY</span>
+        <span style="font-size:11px;letter-spacing:.12em;border:1.5px solid #8A6D1F;color:#8A6D1F;padding:2px 6px">PENDING CHECK</span>
+        <span style="font-size:11px;letter-spacing:.12em;border:1.5px solid #2F5D3A;color:#2F5D3A;padding:2px 6px">CHECKED BY TEAM</span>
+        <span style="font-size:12px;padding:4px 10px;border:1px dashed #8A6D1F;color:#6E5414;background:#FBF3DC">Sample data</span>
+      </div>
+      <span style="font-size:13px;color:#6B6052">Every risk level has a shape and a word as well as a colour, so it works for colour-blind readers.</span>
+    </div>
+    <div style="background:#FFFEFB;padding:22px;box-shadow:0 2px 0 #D5CCBC;display:flex;flex-direction:column;gap:12px">
+      <span style="font-size:12px;letter-spacing:.14em;color:#6B6052">INPUTS & TABS</span>
+      <div style="display:flex">
+        <button style="font:600 13px 'Work Sans';padding:8px 16px;border:1px solid #1F1B16;border-bottom-color:#FFFEFB;background:#FFFEFB">Paste text</button>
+        <button style="font:500 13px 'Work Sans';padding:8px 16px;border:1px solid #D5CCBC;background:#F3EEE5;color:#4E463C">PDF</button>
+        <button style="font:500 13px 'Work Sans';padding:8px 16px;border:1px solid #D5CCBC;background:#F3EEE5;color:#4E463C">Photo</button>
+      </div>
+      <label for="ci" style="font-size:13px;color:#6B6052">Name of the company</label>
+      <input id="ci" style="height:44px;border:0;border-bottom:2px solid #1F1B16;background:#FBF8F2;padding:0 10px;font:15px 'Libre Baskerville'" value="Sample Streaming Pvt Ltd">
+      <span style="font-size:13px;color:#6B6052">Fields look like lines on a form you fill in by hand.</span>
+    </div>
+    <div style="background:#FFFEFB;padding:22px;box-shadow:0 2px 0 #D5CCBC;display:flex;flex-direction:column;gap:12px">
+      <span style="font-size:12px;letter-spacing:.14em;color:#6B6052">CHAT (ASK ABOUT THIS DOCUMENT)</span>
+      <div style="align-self:flex-end;max-width:360px;background:#1F1B16;color:#FFFEFB;padding:10px 14px;font-size:14px;line-height:1.5;border-radius:2px">Can I cancel before the next charge?</div>
+      <div style="max-width:440px;background:#FBF6EA;padding:12px 16px;font-family:'Libre Baskerville',serif;font-size:14px;line-height:1.7;color:#3A332B;border-top:14px solid #F1E7CF">Your clause says cancellation inside 72 hours only counts next cycle<sup style="color:#9F1D1D">1</sup>, so cancel earlier. The law may require an alert before the charge<sup style="color:#9F1D1D">2</sup>.
+        <div style="font-family:'Work Sans';font-size:12px;color:#6B6052;margin-top:8px;border-top:1px dashed #D5CCBC;padding-top:6px"><sup>1</sup> Your document §4.2 · <sup>2</sup> SAMPLE statute (pending check)</div>
+      </div>
+      <span style="font-size:13px;color:#6B6052">Citations are footnotes, like a real legal memo. Tap one to open the source.</span>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <span style="font-size:12px;letter-spacing:.14em;color:#6B6052">DARK THEME · "NIGHT DESK"</span>
+    <div style="background:#1C1915;padding:26px 30px;display:flex;gap:28px;align-items:center">
+      <div style="flex:1 1 0;background:#2A2621;padding:20px 24px;font-family:'Libre Baskerville',serif;font-size:14px;line-height:1.9;color:#D9D0C1">Your plan <span style="border-bottom:2.5px solid #F27C6B;color:#F4EDE1">renews automatically and your card is charged</span> without further notice.</div>
+      <div style="border:4px solid #F27C6B;color:#F27C6B;padding:8px 14px;text-align:center;border-radius:6px;transform:rotate(-8deg)"><div style="font-size:28px;font-weight:600;line-height:1">74 / 100</div><div style="font-size:11px;letter-spacing:.18em">THINK TWICE</div></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button style="font:600 14px 'Work Sans';padding:10px 16px;border:0;background:#F27C6B;color:#1C1915;border-radius:2px">Draft a complaint</button>
+        <button style="font:500 14px 'Work Sans';padding:9px 16px;border:1px solid #D9D0C1;background:transparent;color:#F4EDE1;border-radius:2px">Ask about this</button>
+      </div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;font-size:11px">
+    <sc-for list="{{sw}}" as="s" hint-placeholder-count="8">
+      <div style="display:flex;flex-direction:column;gap:6px"><div style="height:46px;background:{{s.c}};border:1px solid #CFC6B6"></div><span>{{s.n}} · {{s.c}}</span></div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+  return { sw: [
+    { n: 'Desk', c: '#E9E4DA' }, { n: 'Paper', c: '#FFFEFB' }, { n: 'Ink', c: '#1F1B16' }, { n: 'Pen red', c: '#9F1D1D' },
+    { n: 'Amber ink', c: '#8A6D1F' }, { n: 'Green ink', c: '#2F5D3A' }, { n: 'Rule line', c: '#D5CCBC' }, { n: 'Night desk', c: '#1C1915' }
+  ] };
+}
+}
+</script>
+</body>
+</html>

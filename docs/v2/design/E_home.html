@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option E · Paper and Stamp</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Caveat:wght@600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9F1D1D}a:hover{color:#7A1414}
+@keyframes stamp{0%{opacity:0;transform:scale(2.2) rotate(-14deg)}60%{opacity:1;transform:scale(.94) rotate(-9deg)}100%{opacity:1;transform:scale(1) rotate(-10deg)}}
+@keyframes draw{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
+@keyframes note{from{opacity:0;transform:translateY(6px) rotate(-2deg)}to{opacity:1;transform:rotate(-2deg)}}
+.stamp{animation:stamp .55s 1s cubic-bezier(.3,1.4,.5,1) both}
+.draw{stroke-dasharray:400;animation:draw 1.2s .3s ease-out both}
+.note{animation:note .5s ease-out both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width:1280px;height:900px;box-sizing:border-box;background:#E9E4DA;font-family:'Work Sans',sans-serif;color:#1F1B16;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 64px">
+    <span style="font-family:'Libre Baskerville',serif;font-weight:700;font-size:22px">LexGuard <i style="font-weight:400">AI</i></span>
+    <div style="display:flex;gap:26px;font-size:14px"><a href="#" style="color:#1F1B16">How it works</a><a href="#" style="color:#1F1B16">Cases</a><a href="#" style="color:#1F1B16">About</a></div>
+  </div>
+  <div style="display:flex;gap:56px;padding:30px 64px 0">
+    <div style="flex:0 0 430px;display:flex;flex-direction:column;gap:20px;padding-top:30px">
+      <h1 style="margin:0;font-family:'Libre Baskerville',serif;font-size:46px;line-height:1.15;font-weight:700">We read the contract.<br><i style="font-weight:400">You keep the rights.</i></h1>
+      <p style="margin:0;font-size:17px;line-height:1.65;color:#4E463C">Hand us the terms. We mark them up the way a careful friend with a law degree would: what's unfair, which law says so, and what you can do.</p>
+      <div style="display:flex;flex-direction:column;gap:10px;background:#FBF8F2;border:1px solid #D5CCBC;padding:16px;border-radius:4px">
+        <label for="te" style="font-size:13px;color:#6B6052">Paste, upload a PDF or a photo of the page</label>
+        <textarea id="te" style="height:74px;border:1px solid #D5CCBC;background:#fff;padding:10px;font:14px 'Work Sans';resize:none;border-radius:2px">Paste the terms here…</textarea>
+        <div style="display:flex;gap:10px">
+          <button style="font:600 15px 'Work Sans';padding:12px 20px;border:0;background:#9F1D1D;color:#fff;border-radius:2px">Mark it up</button>
+          <button style="font:500 14px 'Work Sans';padding:12px 16px;border:1px solid #1F1B16;background:transparent;color:#1F1B16;border-radius:2px">Try a sample</button>
+        </div>
+      </div>
+    </div>
+    <div style="flex:1 1 0;position:relative;height:740px">
+      <div style="position:absolute;left:40px;top:0;width:520px;height:700px;background:#FFFEFB;box-shadow:0 1px 0 #D5CCBC,0 18px 40px rgba(60,45,20,.18);transform:rotate(1.2deg);padding:44px 48px;box-sizing:border-box;font-family:'Libre Baskerville',serif;font-size:13.5px;line-height:1.9;color:#3A332B">
+        <div style="font-weight:700;font-size:15px;margin-bottom:14px;letter-spacing:.04em">SAMPLE APP — TERMS OF SERVICE</div>
+        <p style="margin:0 0 12px">3. Fees are listed on our plans page and include applicable taxes.</p>
+        <p style="margin:0 0 12px;position:relative">4. Your plan <span style="position:relative">renews automatically and your card is charged<svg width="300" height="14" viewBox="0 0 300 14" style="position:absolute;left:0;bottom:-8px" aria-hidden="true"><path class="draw" d="M2 9 C80 2,160 13,298 5" fill="none" stroke="#9F1D1D" stroke-width="2.5"/></svg></span> without further notice.</p>
+        <p style="margin:0 0 12px">5. We may improve features from time to time.</p>
+        <p style="margin:0 0 12px">7. Any dispute shall be decided by <span style="border:2px solid #9F1D1D;border-radius:40%;padding:0 4px">a sole arbitrator appointed by the Company</span>.</p>
+        <p style="margin:0 0 12px">8. Support is available by email on working days.</p>
+        <p style="margin:0">9. All payments are <span style="text-decoration:line-through;text-decoration-color:#9F1D1D;text-decoration-thickness:2px">non-refundable in all circumstances</span>.</p>
+        <div class="stamp" style="position:absolute;right:34px;bottom:58px;border:4px solid #9F1D1D;color:#9F1D1D;padding:10px 16px;font-family:'Work Sans';font-weight:600;text-align:center;opacity:.85;border-radius:6px">
+          <div style="font-size:34px;line-height:1">74 / 100</div><div style="font-size:13px;letter-spacing:.18em">THINK TWICE</div>
+        </div>
+      </div>
+      <div class="note" style="position:absolute;right:0;top:120px;width:150px;font-family:Caveat,cursive;font-size:21px;line-height:1.15;color:#9F1D1D;animation-delay:1.4s">Silent auto-renewal. You can stop the mandate in your bank app →</div>
+      <div class="note" style="position:absolute;right:0;top:300px;width:150px;font-family:Caveat,cursive;font-size:21px;line-height:1.15;color:#9F1D1D;animation-delay:1.8s">Company picks the judge? You may still have a consumer forum.</div>
+      <div class="note" style="position:absolute;right:10px;top:470px;width:140px;font-family:Caveat,cursive;font-size:21px;line-height:1.15;color:#9F1D1D;animation-delay:2.2s">"Never refundable" — ask for this in writing.</div>
+      <span style="position:absolute;left:60px;bottom:0;font-size:12px;padding:4px 10px;border:1px dashed #8A6D1F;color:#6E5414;background:#FBF3DC">Sample data</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
