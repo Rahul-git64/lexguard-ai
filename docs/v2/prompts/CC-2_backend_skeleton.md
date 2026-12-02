@@ -9,7 +9,9 @@ Required: Claude Sonnet 5.5 · Thinking: Medium
 
 # Task CC-2 — backend v2 skeleton (contract first)
 
-Repo `C:\Untrap-main`, branch `v2/backend` (pull first). Read `docs/v2/AGENT_RULES_V2.md`,
+Repo `C:\Untrap-main`, branch `v2/backend`. First rebase on `master`: the contract is now
+`2.0.0-draft.2` (CC-1's 5 proposals accepted — see `docs/v2/DECISIONS.md`); set those 5 rows in
+`docs/v2/CONTRACT_CHANGES.md` to `accepted`. Read `docs/v2/AGENT_RULES_V2.md`,
 `api/openapi.yaml`, `docs/v2/DESIGN.md`, and `backend/app/main.py`, `backend/app/lexguard.py`.
 
 Goal: every `/api/v2` endpoint in the contract exists and returns schema-valid JSON today, so
@@ -37,6 +39,8 @@ the web app can connect. `/analyze` is real; the rest are clearly marked stubs.
    (text) gives scores in the same order as `docs/DEMO_SPECTRUM.md`; a non-contract text gives
    422; v1 `/api/v1/analyze` still works.
 7. `docs/v2/API_RUN.md`: how to start the API and example `curl` calls.
+8. Measure the API process memory (RSS) after start-up and after one `/analyze`; record both
+   in STATUS (it decides the hosting tier).
 
 ## Don't
 - Don't touch `web/`, `deploy/`, `gates/`, `api/openapi.yaml`.
