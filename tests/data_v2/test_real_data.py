@@ -33,7 +33,7 @@ def test_meta_validates_against_schema(meta_path: Path) -> None:
     errors = list(Draft202012Validator(SCHEMA, format_checker=FormatChecker()).iter_errors(meta))
     assert not errors, [f"{list(e.path)}: {e.message}" for e in errors[:5]]
     assert meta["case_id"] == meta_path.parent.name
-    assert meta["status"] in ("collected", "verified")
+    assert meta["status"] in ("collected", "verified", "withdrawn")
 
 
 @pytest.mark.parametrize("meta_path", CASE_METAS, ids=lambda p: p.parent.name)
@@ -41,10 +41,12 @@ def test_quotes_and_hash_trace_back_to_the_files(meta_path: Path) -> None:
     folder = meta_path.parent
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     text = (folder / "text.txt").read_text(encoding="utf-8")
-    assert _flat(meta["outcome_quote"]) in _flat(text), "outcome_quote is not in text.txt"
+    if meta["status"] != "withdrawn":
+        assert _flat(meta["outcome_quote"]) in _flat(text), "outcome_quote is not in text.txt"
     for kp in meta.get("key_passages", []):
         assert text[kp["char_start"]:kp["char_end"]] == kp["text"]
-    if meta["penalty"]:
+    if meta.get("penalty") and meta["status"] == "collected":
+        # a human may correct OCR errors when marking a case `verified`; until then it is the OCR text
         assert meta["penalty"] in meta["outcome_quote"], "penalty must be written as in the quote"
     original = folder / meta["original_file"]
     if original.exists():
