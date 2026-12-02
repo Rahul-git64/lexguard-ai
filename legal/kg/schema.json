@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lexguard/legal/kg/schema.json",
+  "title": "LexGuard AI v2 knowledge-graph file",
+  "description": "One file under legal/kg/v1/ (YAML or JSON). A file holds nodes of one or more types and/or edges. See docs/v2/DESIGN.md section 1a. Case nodes are derived from data/cases/*/meta.json and are not stored here.",
+  "type": "object",
+  "required": ["kg_version"],
+  "additionalProperties": false,
+  "properties": {
+    "kg_version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "nodes": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+    "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{1,80}$"},
+    "date": {"type": "string", "format": "date"},
+    "verified": {"type": "string", "enum": ["pending", "checked_by_team", "checked_by_lawyer"]},
+    "provenance": {
+      "type": "object",
+      "required": ["source_url", "retrieved_on", "verified", "verified_by"],
+      "additionalProperties": false,
+      "properties": {
+        "source_url": {"type": "string", "format": "uri", "pattern": "^https://"},
+        "retrieved_on": {"$ref": "#/$defs/date"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "quote": {"type": "string", "minLength": 1, "description": "Verbatim extract from the source supporting this node/edge"},
+        "verified": {"$ref": "#/$defs/verified"},
+        "verified_by": {"type": "string", "description": "\"PENDING\" until a human checks it; agents never fill a name"},
+        "verified_on": {"anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+        "notes": {"type": "string"}
+      }
+    },
+    "node": {
+      "oneOf": [
+        {"$ref": "#/$defs/ClauseType"},
+        {"$ref": "#/$defs/Statute"},
+        {"$ref": "#/$defs/Provision"},
+        {"$ref": "#/$defs/Regulator"},
+        {"$ref": "#/$defs/Forum"},
+        {"$ref": "#/$defs/Remedy"},
+        {"$ref": "#/$defs/Deadline"}
+      ]
+    },
+    "ClauseType": {
+      "type": "object",
+      "required": ["type", "id", "name", "description", "detectors", "severity_default", "doc_types"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"const": "ClauseType"},
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "description": {"type": "string"},
+        "detectors": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["kind", "ref"], "additionalProperties": false,
+            "properties": {"kind": {"enum": ["model_label", "rule"]}, "ref": {"type": "string"}}
+          }
+        },
+        "severity_default": {"enum": ["low", "medium", "high"]},
+        "doc_types": {"type": "array", "items": {"enum": ["consumer_online"]}, "minItems": 1},
+        "search_terms": {"type": "array", "items": {"type": "string"}},
+        "if_signed": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "immediate_steps": {"type": "array", "items": {"type": "string"}},
+            "evidence_to_keep": {"type": "array", "items": {"type": "string"}},
+            "can_be_avoided": {"type": "string"},
+            "can_be_avoided_provision_ids": {"type": "array", "items": {"$ref": "#/$defs/id"}}
+          }
+        },
+        "negotiation_tips": {"type": "array", "items": {"type": "string"}},
+        "template_reviewed_by": {"type": "string", "description": "\"PENDING\" until a human reviews the templates"}
+      }
+    },
+    "Statute": {
+      "type": "object",
+      "required": ["type", "id", "name", "short_name", "year", "kind", "jurisdiction", "status", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"const": "Statute"},
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "short_name": {"type": "string"},
+        "aliases": {"type": "array", "items": {"type": "string"}},
+        "year": {"type": "integer", "minimum": 1800, "maximum": 2100},
+        "kind": {"enum": ["act", "rules", "regulation", "guidelines", "circular", "framework", "scheme"]},
+        "jurisdiction": {"type": "string", "pattern": "^(india|state:[A-Za-z ]+)$"},
+        "status": {"enum": ["in_force", "partly_in_force", "repealed", "not_yet_in_force"]},
+        "identifier": {"type": "string", "description": "Official number, e.g. circular or notification number, exactly as printed"},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "Provision": {
+      "type": "object",
+      "required": ["type", "id", "statute_id", "ref", "title", "plain_english", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"const": "Provision"},
+        "id": {"$ref": "#/$defs/id"},
+        "statute_id": {"$ref": "#/$defs/id"},
+        "ref": {"type": "string", "description": "As printed, e.g. \"Section 2(46)\""},
+        "title": {"type": "string"},
+        "plain_english": {"type": "string"},
+        "provenance": {
+          "allOf": [{"$ref": "#/$defs/provenance"}, {"required": ["quote"]}]
+        }
+      }
+    },
+    "Regulator": {
+      "type": "object",
+      "required": ["type", "id", "name", "kind", "site_url", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"const": "Regulator"},
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "aliases": {"type": "array", "items": {"type": "string"}},
+        "kind": {"enum": ["authority", "regulator", "ministry", "board"]},
+        "site_url": {"type": "string", "format": "uri"},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "Forum": {
+      "type": "object",
+      "required": ["type", "id", "name", "forum_type", "level", "how_to_file", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"const": "Forum"},
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "aliases": {"type": "array", "items": {"type": "string"}},
+        "forum_type": {"enum": ["consumer_commission", "regulator_complaint", "ombudsman", "grievance_officer", "helpline", "court", "tribunal", "board"]},
+        "level": {"enum": ["district", "state", "national", "n/a"]},
+        "how_to_file": {"type": "string"},
+        "link": {"type": "string", "format": "uri"},
+        "cost_note": {"type": "string"},
+        "steps": {"type": "array", "items": {"type": "string"}},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "Remedy": {
+      "type": "object",
+      "required": ["type", "id", "name", "plain_english", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"const": "Remedy"},
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "plain_english": {"type": "string"},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "Deadline": {
+      "type": "object",
+      "required": ["type", "id", "description", "period", "from_event", "provision_id", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"const": "Deadline"},
+        "id": {"$ref": "#/$defs/id"},
+        "description": {"type": "string"},
+        "period": {"anyOf": [{"type": "string", "pattern": "^P(\\d+Y)?(\\d+M)?(\\d+W)?(\\d+D)?$"}, {"type": "null"}]},
+        "from_event": {"type": "string"},
+        "provision_id": {"$ref": "#/$defs/id"},
+        "provenance": {"allOf": [{"$ref": "#/$defs/provenance"}, {"required": ["quote"]}]}
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["from", "rel", "to"],
+      "additionalProperties": false,
+      "properties": {
+        "from": {"$ref": "#/$defs/id"},
+        "rel": {"enum": ["MAY_ENGAGE", "PART_OF", "ADMINISTERED_BY", "ENFORCED_IN", "CAN_ORDER", "SUBJECT_TO", "DEFINED_BY", "DECIDED_BY", "APPLIES", "CONCERNS", "SUPERSEDES"]},
+        "to": {"$ref": "#/$defs/id"},
+        "conditions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "payment_method": {"enum": ["e_mandate", "card", "upi", "any"]},
+            "state": {"type": "string"},
+            "tenancy": {"type": "boolean"},
+            "claim_value_band": {"enum": ["district", "state", "national"]}
+          }
+        },
+        "provenance": {"$ref": "#/$defs/provenance"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"rel": {"enum": ["MAY_ENGAGE", "ENFORCED_IN", "CAN_ORDER", "SUBJECT_TO"]}}},
+          "then": {"required": ["provenance"]}
+        }
+      ]
+    }
+  }
+}
