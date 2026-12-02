@@ -179,9 +179,7 @@ export default function ReportChatPage() {
           <h1 className="font-heading text-2xl font-bold text-ink sm:text-3xl">
             Ask About This Document
           </h1>
-          {(report.meta?.stub || messages.some((m) => m.stub)) && (
-            <SampleDataBadge />
-          )}
+          {messages.some((m) => m.stub) && <SampleDataBadge />}
         </div>
         <p className="text-sm text-ink-muted">
           Answers cite only your document clauses, Indian statutes, forums, and

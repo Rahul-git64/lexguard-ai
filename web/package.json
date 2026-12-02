@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "gen:types": "openapi-typescript ../api/openapi.yaml -o src/lib/api/schema.d.ts"
+    "gen:types": "openapi-typescript ../api/openapi.yaml -o src/lib/api/schema.d.ts",
+    "test:e2e": "node ../tests/e2e/smoke.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.2.6",

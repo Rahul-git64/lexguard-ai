@@ -30,6 +30,15 @@ import type {
 import { useSessionReport } from "@/lib/useReportSession";
 import { formatDate } from "@/lib/utils";
 
+const SECTION_LINKS = [
+  { id: "section-clause", label: "Clause" },
+  { id: "section-laws", label: "Laws" },
+  { id: "section-actions", label: "What you can do" },
+  { id: "section-if-signed", label: "If you signed" },
+  { id: "section-tips", label: "Tips" },
+  { id: "section-cases", label: "Cases" },
+] as const;
+
 export default function FindingDetailPage() {
   const params = useParams<{ reportId: string; findingId: string }>();
   const reportId = params?.reportId ?? "";
@@ -174,8 +183,27 @@ export default function FindingDetailPage() {
         </div>
       </div>
 
+      {/* In-page section navigation: sticky on desktop, compact horizontal strip on mobile */}
+      <nav
+        aria-label="Finding sections"
+        className="sticky top-[57px] z-30 -mx-4 border-y border-border bg-bg/95 px-4 py-2 backdrop-blur-sm sm:mx-0 sm:rounded-xl sm:border sm:bg-surface/95 sm:px-3"
+      >
+        <ul className="flex items-center gap-1 overflow-x-auto text-xs sm:text-sm">
+          {SECTION_LINKS.map((item) => (
+            <li key={item.id} className="shrink-0">
+              <a
+                href={`#${item.id}`}
+                className="inline-flex items-center rounded-md px-2.5 py-1.5 font-medium text-ink-muted hover:bg-surface-muted hover:text-accent transition-colors"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
       {/* Quote in context + Why + SHAP reasons */}
-      <Card>
+      <Card id="section-clause" className="scroll-mt-28">
         <CardHeader className="pb-3">
           <CardTitle className="font-heading text-lg">
             Clause in Context &amp; Why It Matters
@@ -232,7 +260,11 @@ export default function FindingDetailPage() {
       </Card>
 
       {/* Laws involved */}
-      <section aria-labelledby="laws-heading" className="space-y-4">
+      <section
+        id="section-laws"
+        aria-labelledby="laws-heading"
+        className="space-y-4 scroll-mt-28"
+      >
         <div className="flex items-center justify-between gap-2">
           <h2
             id="laws-heading"
@@ -258,7 +290,11 @@ export default function FindingDetailPage() {
       </section>
 
       {/* What you can do */}
-      <section aria-labelledby="actions-heading" className="space-y-4">
+      <section
+        id="section-actions"
+        aria-labelledby="actions-heading"
+        className="space-y-4 scroll-mt-28"
+      >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2
@@ -302,16 +338,18 @@ export default function FindingDetailPage() {
       </section>
 
       {/* Have you already signed? */}
-      <IfSignedSection
-        signed={signed}
-        onSignedChange={setSigned}
-        ifSigned={guidance?.if_signed}
-        loading={guidanceLoading}
-      />
+      <div id="section-if-signed" className="scroll-mt-28">
+        <IfSignedSection
+          signed={signed}
+          onSignedChange={setSigned}
+          ifSigned={guidance?.if_signed}
+          loading={guidanceLoading}
+        />
+      </div>
 
       {/* Negotiation tips */}
       {guidance?.negotiation_tips && guidance.negotiation_tips.length > 0 && (
-        <Card>
+        <Card id="section-tips" className="scroll-mt-28">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 font-heading text-lg">
               <Lightbulb className="h-5 w-5 text-accent" aria-hidden="true" />
@@ -332,7 +370,11 @@ export default function FindingDetailPage() {
       )}
 
       {/* 3 Related Cases Preview */}
-      <section aria-labelledby="related-cases-heading" className="space-y-4">
+      <section
+        id="section-cases"
+        aria-labelledby="related-cases-heading"
+        className="space-y-4 scroll-mt-28"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h2

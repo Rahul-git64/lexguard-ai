@@ -24,10 +24,37 @@ import {
   ApiRefusalError,
   getConfig,
 } from "@/lib/api/client";
-import type { Config, LlmMode } from "@/lib/api/types";
+import type { Config, LlmMode, Refusal } from "@/lib/api/types";
 import { saveLlmMode, saveReport } from "@/lib/storage";
+import { startBackgroundSummary } from "@/lib/summaryQueue";
 import { useStoredLlmMode } from "@/lib/useReportSession";
 import { SAMPLE_CONTRACT_TEXT } from "@fixtures/report";
+
+const REFUSAL_COPY: Record<
+  Refusal["reason"],
+  { heading: string; hint: string }
+> = {
+  not_a_contract: {
+    heading: "This doesn't look like a contract or terms document",
+    hint: "Paste or upload app terms of service, subscription conditions, refund rules, or a privacy/user agreement.",
+  },
+  prompt_injection: {
+    heading: "Input looks like instructions rather than contract terms",
+    hint: "Please paste only the agreement text you want checked.",
+  },
+  unreadable: {
+    heading: "We couldn't read enough text from this file",
+    hint: "Try a sharper, well-lit photo or upload the original digital PDF.",
+  },
+  too_long: {
+    heading: "This document is too long for a single scan",
+    hint: "Try pasting the key sections (billing, cancellation, refunds, data sharing, dispute resolution).",
+  },
+  empty: {
+    heading: "Nothing to analyse yet",
+    hint: "Paste contract text or choose a PDF or photo first.",
+  },
+};
 
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -55,7 +82,11 @@ export function DocumentInputCard() {
   const [config, setConfig] = React.useState<Config | null>(null);
   const [isDragging, setIsDragging] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
-  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = React.useState<{
+    heading: string;
+    detail?: string;
+    hint?: string;
+  } | null>(null);
 
   React.useEffect(() => {
     getConfig()
@@ -65,7 +96,7 @@ export function DocumentInputCard() {
       .catch(() => {});
   }, []);
 
-  const localAvailable = config ? config.llm_modes.includes("local") : true;
+  const localAvailable = Boolean(config?.llm_modes.includes("local"));
   const llmMode: LlmMode = localAvailable
     ? (llmModeOverride ?? storedLlmMode)
     : "api";
@@ -90,28 +121,36 @@ export function DocumentInputCard() {
         filename = payload.file.name;
       }
 
-      const report = await analyzeDocument({
+      const baseReq = {
         text: payload.text,
         file_b64: fileB64,
         filename,
-        doc_type: "consumer_online",
-        include_summary: true,
+        doc_type: "consumer_online" as const,
+        include_summary: false,
         llm_mode: llmMode,
-      });
+      };
 
+      // Step 1: fast analyze without LLM summary so the report renders at once
+      const report = await analyzeDocument(baseReq);
       saveReport(report);
+
+      // Step 2: fetch plain-English summary in background (persists in sessionStorage even if user navigates away)
+      startBackgroundSummary(report.report_id, baseReq);
+
       router.push(`/report/${report.report_id}`);
     } catch (err) {
       if (err instanceof ApiRefusalError) {
-        setErrorMsg(
-          `Cannot analyse this input (${err.refusal.reason.replaceAll("_", " ")}): ${err.refusal.message}`
-        );
+        const copy = REFUSAL_COPY[err.refusal.reason];
+        setErrorMsg({
+          heading: copy.heading,
+          detail: err.refusal.message,
+          hint: copy.hint,
+        });
       } else {
-        setErrorMsg(
-          err instanceof Error
-            ? err.message
-            : "Unable to analyse this document right now."
-        );
+        setErrorMsg({
+          heading: "Unable to analyse this document right now",
+          detail: err instanceof Error ? err.message : undefined,
+        });
       }
     } finally {
       setSubmitting(false);
@@ -122,19 +161,25 @@ export function DocumentInputCard() {
     e.preventDefault();
     if (tab === "paste") {
       if (!text.trim()) {
-        setErrorMsg("Please paste contract or terms text before analysing.");
+        setErrorMsg(REFUSAL_COPY.empty);
         return;
       }
       await runAnalysis({ text });
     } else if (tab === "pdf") {
       if (!pdfFile) {
-        setErrorMsg("Please choose a PDF file to upload.");
+        setErrorMsg({
+          heading: "No PDF selected",
+          hint: "Drop a PDF file or tap the upload box to choose one.",
+        });
         return;
       }
       await runAnalysis({ file: pdfFile });
     } else {
       if (!photoFile) {
-        setErrorMsg("Please choose or take a photo of the terms.");
+        setErrorMsg({
+          heading: "No photo selected",
+          hint: "Take a photo or choose an image of the terms first.",
+        });
         return;
       }
       await runAnalysis({ file: photoFile });
@@ -282,34 +327,34 @@ export function DocumentInputCard() {
             </TabsContent>
           </Tabs>
 
-          <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface-muted/60 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <Lock
-                className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                aria-hidden="true"
-              />
-              <div>
-                <label
-                  htmlFor="private-mode-switch"
-                  className="text-sm font-semibold text-ink cursor-pointer"
-                >
-                  Private mode (local Ollama)
-                </label>
-                <p className="text-xs text-ink-muted">
-                  {localAvailable
-                    ? "Runs summaries and chat on your machine's local Ollama model — slower (30–100s), zero external calls."
-                    : "Local Ollama is not reachable on this hosted server; standard zero-retention API mode will be used."}
-                </p>
+          {localAvailable && (
+            <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface-muted/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <Lock
+                  className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+                  aria-hidden="true"
+                />
+                <div>
+                  <label
+                    htmlFor="private-mode-switch"
+                    className="text-sm font-semibold text-ink cursor-pointer"
+                  >
+                    Private mode (local Ollama)
+                  </label>
+                  <p className="text-xs text-ink-muted">
+                    Runs summaries and chat on your machine&apos;s local Ollama
+                    model — slower (30–100s), zero external calls.
+                  </p>
+                </div>
               </div>
+              <Switch
+                id="private-mode-switch"
+                checked={llmMode === "local"}
+                onCheckedChange={handleModeChange}
+                aria-label="Toggle Private mode"
+              />
             </div>
-            <Switch
-              id="private-mode-switch"
-              checked={llmMode === "local"}
-              disabled={!localAvailable}
-              onCheckedChange={handleModeChange}
-              aria-label="Toggle Private mode"
-            />
-          </div>
+          )}
 
           {errorMsg && (
             <div
@@ -317,7 +362,13 @@ export function DocumentInputCard() {
               className="flex items-start gap-2.5 rounded-lg border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] p-3.5 text-sm text-[var(--risk-high-ink)]"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{errorMsg}</span>
+              <div className="space-y-1">
+                <p className="font-semibold">{errorMsg.heading}</p>
+                {errorMsg.detail && <p className="text-xs">{errorMsg.detail}</p>}
+                {errorMsg.hint && (
+                  <p className="text-xs opacity-90">{errorMsg.hint}</p>
+                )}
+              </div>
             </div>
           )}
 
