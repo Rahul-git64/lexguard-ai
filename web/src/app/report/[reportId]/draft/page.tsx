@@ -133,7 +133,7 @@ export default function DraftPage() {
           <Badge variant="beta">
             Beta — draft types pending confirmation
           </Badge>
-          {(draft?.stub || report.meta?.stub) && <SampleDataBadge />}
+          {draft?.stub && <SampleDataBadge />}
         </div>
         <h1 className="font-heading text-2xl font-bold text-ink sm:text-3xl">
           Draft a Notice, Complaint or Email

@@ -13,21 +13,19 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SampleDataBadge } from "@/components/layout/SampleDataBadge";
-import { getClauseTypes, getHealth } from "@/lib/api/client";
-import type { ClauseType, Health } from "@/lib/api/types";
+import { getClauseTypes } from "@/lib/api/client";
+import type { ClauseType } from "@/lib/api/types";
 
 export default function AboutPage() {
   const [clauseTypes, setClauseTypes] = React.useState<ClauseType[]>([]);
-  const [health, setHealth] = React.useState<Health | null>(null);
 
   React.useEffect(() => {
     getClauseTypes().then(setClauseTypes).catch(() => {});
-    getHealth().then(setHealth).catch(() => {});
   }, []);
 
   const isStub =
-    health?.status === "degraded" ||
-    Object.values(health?.components ?? {}).some((v) => v === "stub");
+    clauseTypes.length > 0 &&
+    clauseTypes.every((c) => c.name.startsWith("SAMPLE"));
 
   return (
     <div className="space-y-8 max-w-3xl">

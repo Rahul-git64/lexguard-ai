@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { analyzeDocument } from "@/lib/api/client";
 import { saveReport } from "@/lib/storage";
+import { startBackgroundSummary } from "@/lib/summaryQueue";
 import { SAMPLE_CONTRACT_TEXT } from "@fixtures/report";
 
 export function ReportNotFoundState({
@@ -21,13 +22,15 @@ export function ReportNotFoundState({
   async function handleTrySample() {
     setLoadingSample(true);
     try {
-      const report = await analyzeDocument({
+      const baseReq = {
         text: SAMPLE_CONTRACT_TEXT,
-        doc_type: "consumer_online",
-        include_summary: true,
-        llm_mode: "api",
-      });
+        doc_type: "consumer_online" as const,
+        include_summary: false,
+        llm_mode: "api" as const,
+      };
+      const report = await analyzeDocument(baseReq);
       saveReport(report);
+      startBackgroundSummary(report.report_id, baseReq);
       router.push(`/report/${report.report_id}`);
     } finally {
       setLoadingSample(false);
