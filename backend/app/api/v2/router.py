@@ -64,6 +64,16 @@ def _predictor():
     return get()
 
 
+def _kg_status() -> str:
+    try:
+        from backend.app.kg.load import get_graph
+
+        get_graph()
+        return "ok"
+    except Exception:  # noqa: BLE001
+        return "unavailable"
+
+
 # --------------------------------------------------------------------------- real endpoints
 @router.get("/health", response_model=Health)
 def health() -> dict[str, object]:
@@ -74,7 +84,7 @@ def health() -> dict[str, object]:
         classifier = "unavailable"
     components = {
         "classifier": classifier,
-        "knowledge_graph": "stub",
+        "knowledge_graph": _kg_status(),
         "case_library": "stub",
         "chat": "stub",
         "drafter": "stub",
@@ -175,7 +185,12 @@ def analyze(req: AnalyzeRequest):  # noqa: ANN201
 # --------------------------------------------------------------------------- stub endpoints
 @router.post("/findings/guidance", response_model=Guidance, response_model_exclude_none=True)
 def findings_guidance(req: GuidanceRequest) -> dict[str, object]:
-    return stubs.guidance(req.finding.finding_id)
+    """Real (CC-4): deterministic guidance from the knowledge graph in legal/kg/v1/."""
+    from backend.app.kg.guidance import build_guidance
+    from backend.app.kg.load import get_graph
+
+    return build_guidance(get_graph(), req.finding.model_dump(), signed=req.signed, state=req.state,
+                          claim_value_inr=req.claim_value_inr)
 
 
 @router.post("/cases/search", response_model=CaseSearchResponse, response_model_exclude_none=True)

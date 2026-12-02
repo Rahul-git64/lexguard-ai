@@ -24,6 +24,43 @@
       "items": {
         "$ref": "#/$defs/edge"
       }
+    },
+    "general_templates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "steps",
+        "before_signing",
+        "if_signed",
+        "negotiation_tips"
+      ],
+      "properties": {
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "before_signing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "if_signed": {
+          "type": "object"
+        },
+        "negotiation_tips": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "description": "Templates used for clause types marked fallback: true"
     }
   },
   "$defs": {
@@ -88,6 +125,13 @@
           ]
         },
         "notes": {
+          "type": "string"
+        },
+        "rejected": {
+          "type": "boolean",
+          "description": "Set by apply_kg_review when the reviewer answers no; the loader drops rejected items"
+        },
+        "review_note": {
           "type": "string"
         }
       }
@@ -226,6 +270,26 @@
         "template_reviewed_by": {
           "type": "string",
           "description": "\"PENDING\" until a human reviews the templates"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Practical action steps (plain English; legal facts only as [NODE-ID] references)"
+        },
+        "before_signing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fallback": {
+          "type": "boolean",
+          "description": "true = no clause-specific templates yet; guidance uses the general templates"
+        },
+        "general_note": {
+          "type": "string"
         }
       }
     },
@@ -603,12 +667,32 @@
         "status": {
           "enum": [
             "proposal",
-            "confirmed"
+            "confirmed",
+            "rejected"
           ],
           "description": "RELATED_TO links are proposals until a human confirms them"
         },
         "rationale": {
           "type": "string"
+        },
+        "value_limit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provision_id"
+          ],
+          "properties": {
+            "gt_inr": {
+              "type": "number"
+            },
+            "lte_inr": {
+              "type": "number"
+            },
+            "provision_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "description": "ENFORCED_IN only: the claim-value band for which this forum is the right one, and the provision that sets it"
         }
       },
       "allOf": [
