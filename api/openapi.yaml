@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: LexGuard AI API v2
-  version: 2.0.0-draft.2
+  version: 2.0.0-draft.3
   description: |
     Contract between the backend (Claude Code, backend/) and the web app (Antigravity, web/).
     Owner: the human. Agents never edit this file; propose changes in docs/v2/CONTRACT_CHANGES.md.
@@ -283,6 +283,7 @@ components:
               deadline_provision_id: {type: string, description: KG Provision id that defines the deadline}
               cost_note: {type: string}
               steps: {type: array, items: {type: string}}
+              remedies: {type: array, items: {type: object, properties: {remedy_id: {type: string}, name: {type: string}, plain_english: {type: string}}}}
         if_signed:
           type: object
           properties:
@@ -291,13 +292,39 @@ components:
             can_be_avoided: {type: string, description: "Plain-English view of how binding the clause is, with law reference"}
         negotiation_tips: {type: array, items: {type: string}}
         related_case_ids: {type: array, items: {type: string}}
+        steps: {type: array, items: {type: string}, description: Clause-type action steps}
+        before_signing: {type: array, items: {type: string}, description: "Shown when signed = unsure / not_yet"}
+        note: {type: string, description: "Honest gap note, e.g. We haven't collected the law text for this yet"}
+        related_guidelines:
+          type: array
+          items:
+            type: object
+            properties:
+              dark_pattern_id: {type: string}
+              name: {type: string}
+              annexure_ref: {type: string}
+              definition: {type: string}
+              source_url: {type: string}
+              verified: {type: string, enum: [pending, checked_by_team, checked_by_lawyer]}
+              label: {type: string, example: "related guideline — pending check"}
+        references:
+          type: array
+          description: One entry per [NODE-ID] used in the text fields
+          items:
+            type: object
+            properties:
+              id: {type: string}
+              title: {type: string}
+              source_url: {type: string}
+              verified: {type: string, enum: [pending, checked_by_team, checked_by_lawyer]}
+        kg_version: {type: string}
         disclaimer: {type: string}
         stub: {type: boolean}
     LawRef:
       type: object
       required: [statute_id, name, provision, plain_english, source_url, verified]
       properties:
-        statute_id: {type: string}
+        statute_id: {type: string, description: "Knowledge-graph Provision id (e.g. CPA-2019-S2-47), not only a statute id"}
         name: {type: string, example: "Consumer Protection Act, 2019"}
         provision: {type: string, example: "Section 2(46) - unfair contract"}
         plain_english: {type: string}
@@ -363,7 +390,14 @@ components:
           type: object
           description: The report's document.clauses (sent by the client; not stored)
           properties:
-            clauses: {type: array, items: {type: object}}
+            clauses:
+              type: array
+              items:
+                type: object
+                required: [clause_id, text]
+                properties:
+                  clause_id: {type: string}
+                  text: {type: string}
         findings: {type: array, items: {$ref: "#/components/schemas/Finding"}}
         focus_finding_id: {type: string}
         llm_mode: {$ref: "#/components/schemas/LlmMode"}
