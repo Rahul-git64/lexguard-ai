@@ -13,8 +13,13 @@ import { SeverityBadge } from "@/components/layout/SeverityBadge";
 import { ReportNotFoundState } from "@/components/layout/ReportNotFoundState";
 import { LawRefCard } from "@/components/finding/LawRefCard";
 import { ActionCard } from "@/components/finding/ActionCard";
+import { CommissionActionCard } from "@/components/finding/CommissionActionCard";
 import { IfSignedSection } from "@/components/finding/IfSignedSection";
-import { RichRefText } from "@/components/finding/RichRefText";
+import {
+  CardFootnotes,
+  collectCardFootnotes,
+  RichRefText,
+} from "@/components/finding/RichRefText";
 import { getFindingGuidance, searchCases } from "@/lib/api/client";
 import type {
   CaseSummary,
@@ -65,6 +70,7 @@ export default function FindingDetailPage() {
     stub: boolean;
   } | null>(null);
   const [showContext, setShowContext] = React.useState(false);
+  const [showAllGuidelines, setShowAllGuidelines] = React.useState(false);
 
   const finding: Finding | undefined = React.useMemo(
     () => report?.findings.find((f) => f.finding_id === findingId),
@@ -159,7 +165,24 @@ export default function FindingDetailPage() {
   const references = guidance?.references ?? [];
   const laws = guidance?.laws ?? [];
   const relatedGuidelines = guidance?.related_guidelines ?? [];
+  const visibleGuidelines = showAllGuidelines
+    ? relatedGuidelines
+    : relatedGuidelines.slice(0, 2);
   const clauseSteps = guidance?.steps ?? [];
+  const clauseStepsRefs = collectCardFootnotes(clauseSteps, references, laws);
+  const tipsRefs = collectCardFootnotes(
+    guidance?.negotiation_tips ?? [],
+    references,
+    laws
+  );
+
+  const allActions = guidance?.possible_actions ?? [];
+  const commissionActions = allActions.filter((a) =>
+    a.forum_id.toLowerCase().includes("commission")
+  );
+  const otherActions = allActions.filter(
+    (a) => !a.forum_id.toLowerCase().includes("commission")
+  );
 
   return (
     <div className="grid gap-8 lg:grid-cols-[160px_minmax(0,1fr)] lg:items-start">
@@ -352,11 +375,24 @@ export default function FindingDetailPage() {
               {/* Separate, visually quieter block for related regulator guidelines */}
               {relatedGuidelines.length > 0 && (
                 <div className="space-y-2.5 pt-2">
-                  <span className="label-caps block">
-                    RELATED REGULATOR GUIDELINES
-                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="label-caps">
+                      RELATED REGULATOR GUIDELINES
+                    </span>
+                    {relatedGuidelines.length > 2 && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllGuidelines((v) => !v)}
+                        className="text-xs font-medium text-[var(--pen)] underline underline-offset-4 hover:text-[var(--pen-hover)] cursor-pointer"
+                      >
+                        {showAllGuidelines
+                          ? "Show fewer"
+                          : `Show all (${relatedGuidelines.length})`}
+                      </button>
+                    )}
+                  </div>
                   <div className="grid gap-3 md:grid-cols-2">
-                    {relatedGuidelines.map((g, idx) => (
+                    {visibleGuidelines.map((g, idx) => (
                       <div
                         key={g.dark_pattern_id ?? idx}
                         className="rounded-[2px] border border-dashed border-[var(--rule)] bg-[var(--paper-muted)] p-4 space-y-2"
@@ -460,35 +496,37 @@ export default function FindingDetailPage() {
                           <span>
                             <RichRefText
                               text={step}
-                              references={references}
-                              laws={laws}
+                              numberById={clauseStepsRefs.numberById}
+                              footnotes={clauseStepsRefs.footnotes}
                             />
                           </span>
                         </li>
                       ))}
                     </ul>
+                    <CardFootnotes footnotes={clauseStepsRefs.footnotes} />
                   </CardContent>
                 </Card>
               )}
 
-              {(guidance?.possible_actions ?? []).map((act) => {
-                const isMatchingCommission =
-                  claimValueInr !== undefined &&
-                  Boolean(
-                    act.how_to_file?.toLowerCase().includes("matching level") ||
-                      act.forum_id.includes("commission")
-                  );
-                return (
-                  <ActionCard
-                    key={`${act.forum_id}-${act.action}`}
-                    action={act}
-                    animate={firstView}
-                    references={references}
-                    laws={laws}
-                    highlighted={isMatchingCommission}
-                  />
-                );
-              })}
+              {commissionActions.length > 0 && (
+                <CommissionActionCard
+                  actions={commissionActions}
+                  claimValueInr={claimValueInr}
+                  animate={firstView}
+                  references={references}
+                  laws={laws}
+                />
+              )}
+
+              {otherActions.map((act) => (
+                <ActionCard
+                  key={`${act.forum_id}-${act.action}`}
+                  action={act}
+                  animate={firstView}
+                  references={references}
+                  laws={laws}
+                />
+              ))}
             </div>
           )}
         </section>
@@ -513,7 +551,7 @@ export default function FindingDetailPage() {
               NEGOTIATION &amp; OPT-OUT TIPS
             </span>
             <Card>
-              <CardContent className="p-5 sm:p-6">
+              <CardContent className="p-5 sm:p-6 space-y-3">
                 <ul className="space-y-2 text-sm text-[var(--ink)]">
                   {guidance.negotiation_tips.map((tip, i) => (
                     <li
@@ -524,13 +562,14 @@ export default function FindingDetailPage() {
                       <span>
                         <RichRefText
                           text={tip}
-                          references={references}
-                          laws={laws}
+                          numberById={tipsRefs.numberById}
+                          footnotes={tipsRefs.footnotes}
                         />
                       </span>
                     </li>
                   ))}
                 </ul>
+                <CardFootnotes footnotes={tipsRefs.footnotes} />
               </CardContent>
             </Card>
           </section>

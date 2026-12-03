@@ -1,7 +1,11 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { RichRefText } from "@/components/finding/RichRefText";
+import {
+  CardFootnotes,
+  collectCardFootnotes,
+  RichRefText,
+} from "@/components/finding/RichRefText";
 import type { Guidance, GuidanceReference, LawRef } from "@/lib/api/types";
 
 type SignedStatus = "not_yet" | "already_signed" | "unsure";
@@ -32,6 +36,17 @@ export function IfSignedSection({
   const showBeforeSigning =
     (signed === "not_yet" || signed === "unsure") &&
     Boolean(beforeSigning && beforeSigning.length > 0);
+
+  const { numberById, footnotes } = collectCardFootnotes(
+    [
+      ...(showBeforeSigning && beforeSigning ? beforeSigning : []),
+      ifSigned?.can_be_avoided,
+      ...(ifSigned?.immediate_steps ?? []),
+      ...(ifSigned?.evidence_to_keep ?? []),
+    ],
+    references,
+    laws
+  );
 
   return (
     <section aria-labelledby="if-signed-heading" className="space-y-3">
@@ -83,8 +98,8 @@ export function IfSignedSection({
                         <span>
                           <RichRefText
                             text={item}
-                            references={references}
-                            laws={laws}
+                            numberById={numberById}
+                            footnotes={footnotes}
                           />
                         </span>
                       </li>
@@ -99,8 +114,8 @@ export function IfSignedSection({
                   <p className="mt-1.5 text-sm text-[var(--ink)] leading-relaxed">
                     <RichRefText
                       text={ifSigned.can_be_avoided}
-                      references={references}
-                      laws={laws}
+                      numberById={numberById}
+                      footnotes={footnotes}
                     />
                   </p>
                 </div>
@@ -121,8 +136,8 @@ export function IfSignedSection({
                             <span>
                               <RichRefText
                                 text={step}
-                                references={references}
-                                laws={laws}
+                                numberById={numberById}
+                                footnotes={footnotes}
                               />
                             </span>
                           </li>
@@ -145,8 +160,8 @@ export function IfSignedSection({
                             <span>
                               <RichRefText
                                 text={item}
-                                references={references}
-                                laws={laws}
+                                numberById={numberById}
+                                footnotes={footnotes}
                               />
                             </span>
                           </li>
@@ -155,6 +170,8 @@ export function IfSignedSection({
                     </div>
                   )}
               </div>
+
+              <CardFootnotes footnotes={footnotes} />
             </>
           )}
         </CardContent>
