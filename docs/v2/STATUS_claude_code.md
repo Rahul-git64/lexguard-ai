@@ -3,7 +3,6 @@
 ## Earlier tasks (CC-2 merged; CC-3, CC-4 review)
 - CC-2: all `/api/v2` endpoints, contract-validated. CC-3: 11 instruments + 25 CCPA orders with provenance.
 - CC-4: KG v1.0.0 (79 nodes, 105 edges, 128 quoted items, all `pending`); `/findings/guidance` real.
-  Details: `KG_GAPS.md`, `KG_REVIEW.csv`, `CASE_REVIEW.csv`.
 
 ## CC-5 — case search + citation checker (review)
 **Index** (`scripts/v2/build_case_index.py` → `artifacts/case_index/`): 25 cases, 849 chunks (120–220 words,
@@ -39,10 +38,8 @@ KG + case aliases; quotes must be verbatim (whitespace and quote marks normalise
 `drop_failing_sentences`, and `failure_counts` (log counts only). 62 tests cover good, bad and tricky
 answers: a real section not allowed, the right number under the wrong statute, a 1986 vs 2019 Act,
 invented cases and reporters, altered or reordered quotes, invented amounts and days.
-**Run:** `python scripts/v2/export_case_encoder.py` (once; needs torch + `onnx`),
-`python scripts/v2/build_case_index.py`, `python scripts/v2/eval_case_retrieval.py [--tune]`,
-`python scripts/v2_measure_rss.py`.
-**Tests:** `pytest tests --ignore=tests/e2e` → 438 passed.
+**Run:** `scripts/v2/export_case_encoder.py` (once; torch + `onnx`), `scripts/v2/build_case_index.py`,
+`scripts/v2/eval_case_retrieval.py [--tune]`, `scripts/v2_measure_rss.py`. **Tests:** `pytest tests --ignore=tests/e2e` → 438 passed.
 **Files:** new `backend/app/v2/{case_index,case_search,citations}.py`, 3 scripts in `scripts/v2/`,
 `tests/cases_v2/`, `artifacts/case_index/` (small files tracked; `*.onnx` git-ignored). Changed:
 `api/v2/router.py` (API_VERSION now draft.3), `tests/api_v2/test_contract.py`, `scripts/v2_measure_rss.py`,
@@ -51,8 +48,7 @@ invented cases and reporters, altered or reordered quotes, invented amounts and 
 ## Open problems
 - The deployed API needs `artifacts/case_index/encoder/model_int8.onnx` (32 MB, git-ignored). AG-4 must
   run the export script in the image build or ship the file. Without it, search runs BM25-only (recall 0.38).
-- The chunker treats a line repeated 3+ times as a header. It also drops repeated screenshot OCR lines
-  (for example "Order Summary") from chunk text; the offsets are unaffected.
+- Lines repeated 3+ times count as headers, so repeated OCR screenshot lines are dropped from chunk text.
 - The citation checker is regex-based. It cannot tell which source a quote is attributed to (any allowed
   source counts), and lower-case generic forum words ("consumer court") are not checked.
 
