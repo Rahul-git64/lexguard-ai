@@ -1,7 +1,8 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
-import type { Guidance } from "@/lib/api/types";
+import { RichRefText } from "@/components/finding/RichRefText";
+import type { Guidance, GuidanceReference, LawRef } from "@/lib/api/types";
 
 type SignedStatus = "not_yet" | "already_signed" | "unsure";
 
@@ -15,13 +16,23 @@ export function IfSignedSection({
   signed,
   onSignedChange,
   ifSigned,
+  beforeSigning,
+  references = [],
+  laws = [],
   loading,
 }: {
   signed: SignedStatus;
   onSignedChange: (value: SignedStatus) => void;
   ifSigned: Guidance["if_signed"] | undefined;
+  beforeSigning?: string[];
+  references?: GuidanceReference[];
+  laws?: LawRef[];
   loading: boolean;
 }) {
+  const showBeforeSigning =
+    (signed === "not_yet" || signed === "unsure") &&
+    Boolean(beforeSigning && beforeSigning.length > 0);
+
   return (
     <section aria-labelledby="if-signed-heading" className="space-y-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -59,11 +70,38 @@ export function IfSignedSection({
             </p>
           ) : (
             <>
+              {showBeforeSigning && beforeSigning && (
+                <div className="border border-[var(--rule)] bg-[var(--paper-warm)] p-4 space-y-2">
+                  <span className="label-caps block">BEFORE YOU SIGN</span>
+                  <ul className="space-y-1.5 text-sm text-[var(--ink)]">
+                    {beforeSigning.map((item, i) => (
+                      <li
+                        key={i}
+                        className="flex items-start gap-2.5 leading-relaxed"
+                      >
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--pen)]" />
+                        <span>
+                          <RichRefText
+                            text={item}
+                            references={references}
+                            laws={laws}
+                          />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               {ifSigned.can_be_avoided && (
                 <div className="border border-[var(--rule)] bg-[var(--paper-warm)] p-4">
                   <span className="label-caps block">HOW BINDING IS THIS</span>
                   <p className="mt-1.5 text-sm text-[var(--ink)] leading-relaxed">
-                    {ifSigned.can_be_avoided}
+                    <RichRefText
+                      text={ifSigned.can_be_avoided}
+                      references={references}
+                      laws={laws}
+                    />
                   </p>
                 </div>
               )}
@@ -80,7 +118,13 @@ export function IfSignedSection({
                             className="flex items-start gap-2.5 leading-relaxed"
                           >
                             <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--pen)]" />
-                            <span>{step}</span>
+                            <span>
+                              <RichRefText
+                                text={step}
+                                references={references}
+                                laws={laws}
+                              />
+                            </span>
                           </li>
                         ))}
                       </ul>
@@ -98,7 +142,13 @@ export function IfSignedSection({
                             className="flex items-start gap-2.5 leading-relaxed"
                           >
                             <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
-                            <span>{item}</span>
+                            <span>
+                              <RichRefText
+                                text={item}
+                                references={references}
+                                laws={laws}
+                              />
+                            </span>
                           </li>
                         ))}
                       </ul>
