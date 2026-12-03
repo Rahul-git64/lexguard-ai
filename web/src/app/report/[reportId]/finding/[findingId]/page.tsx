@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,6 +14,7 @@ import { ReportNotFoundState } from "@/components/layout/ReportNotFoundState";
 import { LawRefCard } from "@/components/finding/LawRefCard";
 import { ActionCard } from "@/components/finding/ActionCard";
 import { IfSignedSection } from "@/components/finding/IfSignedSection";
+import { RichRefText } from "@/components/finding/RichRefText";
 import { getFindingGuidance, searchCases } from "@/lib/api/client";
 import type {
   CaseSummary,
@@ -72,7 +73,9 @@ export default function FindingDetailPage() {
 
   const parsedClaim = Number(claimValueInput);
   const claimValueInr =
-    claimValueInput.trim() !== "" && !Number.isNaN(parsedClaim) && parsedClaim > 0
+    claimValueInput.trim() !== "" &&
+    !Number.isNaN(parsedClaim) &&
+    parsedClaim > 0
       ? parsedClaim
       : undefined;
   const guidanceKey = finding
@@ -153,6 +156,10 @@ export default function FindingDetailPage() {
     clauseIdx >= 0 ? clauseIdx + 2 : 0
   );
   const marginNoteText = shortenForMarginNote(finding.why);
+  const references = guidance?.references ?? [];
+  const laws = guidance?.laws ?? [];
+  const relatedGuidelines = guidance?.related_guidelines ?? [];
+  const clauseSteps = guidance?.steps ?? [];
 
   return (
     <div className="grid gap-8 lg:grid-cols-[160px_minmax(0,1fr)] lg:items-start">
@@ -188,7 +195,7 @@ export default function FindingDetailPage() {
             <Badge variant="outline" className="font-mono text-xs">
               {finding.clause_type}
             </Badge>
-            {guidance?.stub && <SampleDataBadge />}
+            {guidance?.stub === true && <SampleDataBadge />}
           </div>
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -236,7 +243,6 @@ export default function FindingDetailPage() {
                 </span>
               </div>
 
-              {/* Caveat margin note strictly from finding.why (non-essential; full why is below) */}
               {marginNoteText && (
                 <div
                   aria-hidden="true"
@@ -292,7 +298,11 @@ export default function FindingDetailPage() {
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {finding.reasons.map((r, i) => (
-                    <Badge key={i} variant="secondary" className="font-mono text-xs">
+                    <Badge
+                      key={i}
+                      variant="secondary"
+                      className="font-mono text-xs"
+                    >
                       {r.feature}
                       {r.contribution !== undefined
                         ? ` (+${r.contribution.toFixed(2)})`
@@ -309,13 +319,13 @@ export default function FindingDetailPage() {
         <section
           id="section-laws"
           aria-labelledby="laws-heading"
-          className="scroll-mt-24 space-y-3"
+          className="scroll-mt-24 space-y-4"
         >
           <div className="flex items-center justify-between gap-2">
             <span id="laws-heading" className="label-caps">
               THE LAW
             </span>
-            {guidance?.stub && <SampleDataBadge />}
+            {guidance?.stub === true && <SampleDataBadge />}
           </div>
 
           {guidanceLoading ? (
@@ -324,11 +334,75 @@ export default function FindingDetailPage() {
               <Skeleton className="h-32 w-full" />
             </div>
           ) : (
-            <div className="grid gap-3.5 md:grid-cols-2">
-              {(guidance?.laws ?? []).map((law) => (
-                <LawRefCard key={law.statute_id} law={law} />
-              ))}
-            </div>
+            <>
+              {guidance?.note && (
+                <div className="border border-dashed border-[var(--amber-ink)] bg-[var(--paper-warm)] p-4 text-sm text-[var(--ink)] leading-relaxed">
+                  {guidance.note}
+                </div>
+              )}
+
+              {laws.length > 0 && (
+                <div className="grid gap-3.5 md:grid-cols-2">
+                  {laws.map((law) => (
+                    <LawRefCard key={law.statute_id} law={law} />
+                  ))}
+                </div>
+              )}
+
+              {/* Separate, visually quieter block for related regulator guidelines */}
+              {relatedGuidelines.length > 0 && (
+                <div className="space-y-2.5 pt-2">
+                  <span className="label-caps block">
+                    RELATED REGULATOR GUIDELINES
+                  </span>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {relatedGuidelines.map((g, idx) => (
+                      <div
+                        key={g.dark_pattern_id ?? idx}
+                        className="rounded-[2px] border border-dashed border-[var(--rule)] bg-[var(--paper-muted)] p-4 space-y-2"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <h3 className="font-serif text-sm font-bold text-[var(--ink-muted)]">
+                              {g.name}
+                            </h3>
+                            {g.annexure_ref && (
+                              <p className="text-xs text-[var(--ink-faint)]">
+                                {g.annexure_ref}
+                              </p>
+                            )}
+                          </div>
+                          {g.label && (
+                            <span className="shrink-0 rounded-[2px] border border-[var(--amber-ink)] bg-[var(--paper)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--amber-ink)]">
+                              {g.label}
+                            </span>
+                          )}
+                        </div>
+                        {g.definition && (
+                          <p className="text-xs leading-relaxed text-[var(--ink-faint)] line-clamp-4">
+                            {g.definition}
+                          </p>
+                        )}
+                        {g.source_url && (
+                          <a
+                            href={g.source_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ink-muted)] underline underline-offset-4 hover:text-[var(--pen)]"
+                          >
+                            Guideline source
+                            <ExternalLink
+                              className="h-3 w-3"
+                              aria-hidden="true"
+                            />
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </section>
 
@@ -336,7 +410,7 @@ export default function FindingDetailPage() {
         <section
           id="section-actions"
           aria-labelledby="actions-heading"
-          className="scroll-mt-24 space-y-3"
+          className="scroll-mt-24 space-y-4"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -344,8 +418,8 @@ export default function FindingDetailPage() {
                 WHAT YOU CAN DO
               </span>
               <p className="mt-1 text-sm text-[var(--ink-muted)]">
-                Optional: enter your disputed amount to match the right Consumer
-                Commission level.
+                Optional: enter your disputed amount to highlight the matching
+                Consumer Commission level.
               </p>
             </div>
             <div className="w-full sm:w-56">
@@ -370,13 +444,51 @@ export default function FindingDetailPage() {
             <Skeleton className="h-48 w-full" />
           ) : (
             <div className="space-y-4">
-              {(guidance?.possible_actions ?? []).map((act) => (
-                <ActionCard
-                  key={`${act.forum_id}-${act.action}`}
-                  action={act}
-                  animate={firstView}
-                />
-              ))}
+              {clauseSteps.length > 0 && (
+                <Card>
+                  <CardContent className="p-5 sm:p-6 space-y-2.5">
+                    <span className="label-caps block">
+                      PRACTICAL STEPS FOR THIS CLAUSE
+                    </span>
+                    <ul className="space-y-2 text-sm text-[var(--ink)]">
+                      {clauseSteps.map((step, i) => (
+                        <li
+                          key={i}
+                          className="flex items-start gap-2.5 leading-relaxed"
+                        >
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--pen)]" />
+                          <span>
+                            <RichRefText
+                              text={step}
+                              references={references}
+                              laws={laws}
+                            />
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              )}
+
+              {(guidance?.possible_actions ?? []).map((act) => {
+                const isMatchingCommission =
+                  claimValueInr !== undefined &&
+                  Boolean(
+                    act.how_to_file?.toLowerCase().includes("matching level") ||
+                      act.forum_id.includes("commission")
+                  );
+                return (
+                  <ActionCard
+                    key={`${act.forum_id}-${act.action}`}
+                    action={act}
+                    animate={firstView}
+                    references={references}
+                    laws={laws}
+                    highlighted={isMatchingCommission}
+                  />
+                );
+              })}
             </div>
           )}
         </section>
@@ -387,6 +499,9 @@ export default function FindingDetailPage() {
             signed={signed}
             onSignedChange={setSigned}
             ifSigned={guidance?.if_signed}
+            beforeSigning={guidance?.before_signing}
+            references={references}
+            laws={laws}
             loading={guidanceLoading}
           />
         </div>
@@ -394,7 +509,9 @@ export default function FindingDetailPage() {
         {/* Negotiation tips */}
         {guidance?.negotiation_tips && guidance.negotiation_tips.length > 0 && (
           <section id="section-tips" className="scroll-mt-24 space-y-3">
-            <span className="label-caps block">NEGOTIATION &amp; OPT-OUT TIPS</span>
+            <span className="label-caps block">
+              NEGOTIATION &amp; OPT-OUT TIPS
+            </span>
             <Card>
               <CardContent className="p-5 sm:p-6">
                 <ul className="space-y-2 text-sm text-[var(--ink)]">
@@ -404,7 +521,13 @@ export default function FindingDetailPage() {
                       className="flex items-start gap-2.5 leading-relaxed"
                     >
                       <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--pen)]" />
-                      <span>{tip}</span>
+                      <span>
+                        <RichRefText
+                          text={tip}
+                          references={references}
+                          laws={laws}
+                        />
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -463,7 +586,6 @@ export default function FindingDetailPage() {
                     key={c.case_id}
                     className="paper-card relative border border-[var(--rule)] p-4 pt-5 flex flex-col gap-1.5"
                   >
-                    {/* Tape strip */}
                     <span
                       aria-hidden="true"
                       className="absolute left-4 -top-2 h-3.5 w-9 rounded-[2px] bg-[var(--tape)]"
@@ -473,18 +595,18 @@ export default function FindingDetailPage() {
                         {metaParts.join(" · ")}
                       </span>
                     )}
-                  <h3 className="font-serif text-sm font-bold text-[var(--ink)] leading-snug">
-                    <Link
-                      href={`/cases/${c.case_id}?fromReport=${report.report_id}`}
-                      className="hover:text-[var(--pen)] hover:underline underline-offset-4"
-                    >
-                      {c.title}
-                    </Link>
-                  </h3>
-                  <p className="text-xs text-[var(--ink-muted)] line-clamp-3 leading-relaxed">
-                    &ldquo;{c.matched_passage}&rdquo;
-                  </p>
-                </div>
+                    <h3 className="font-serif text-sm font-bold text-[var(--ink)] leading-snug">
+                      <Link
+                        href={`/cases/${c.case_id}?fromReport=${report.report_id}`}
+                        className="hover:text-[var(--pen)] hover:underline underline-offset-4"
+                      >
+                        {c.title}
+                      </Link>
+                    </h3>
+                    <p className="text-xs text-[var(--ink-muted)] line-clamp-3 leading-relaxed">
+                      &ldquo;{c.matched_passage}&rdquo;
+                    </p>
+                  </div>
                 );
               })}
             </div>

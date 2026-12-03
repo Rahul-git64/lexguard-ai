@@ -27,4 +27,9 @@ export type ReportClause = NonNullable<
 >[number];
 
 export type GuidanceAction = Guidance["possible_actions"][number];
+export type GuidanceRemedy = NonNullable<GuidanceAction["remedies"]>[number];
+export type GuidanceGuideline = NonNullable<
+  Guidance["related_guidelines"]
+>[number];
+export type GuidanceReference = NonNullable<Guidance["references"]>[number];
 export type ChatCitation = ChatResponse["citations"][number];

@@ -99,18 +99,41 @@ async function run() {
     assert.equal(reportSampleBadges, 0, "Real /analyze report must not show Sample data badge");
     console.log(`[PASS] Predatory BNPL .txt analyzed -> ${scoreLabel} (no Sample data badge)`);
 
-    // Open first finding
-    const firstFindingLink = page.getByRole("link", { name: /Law & action/i }).first();
-    await firstFindingLink.click();
+    const reportUrl = page.url();
+
+    // Open Auto-renewal trap finding -> verify REAL guidance (stub: false, PENDING CHECK stamp, official source link)
+    const autoRenewalLink = page
+      .locator('a', { hasText: /Auto-renewal trap/i })
+      .first();
+    await autoRenewalLink.click();
     await page.waitForURL(/\/report\/.+\/finding\/.+/, { timeout: 10000 });
     await page.waitForSelector('nav[aria-label="Finding sections"]', { timeout: 10000 });
     const navText = await page.locator('nav[aria-label="Finding sections"]').textContent();
     for (const label of ["Clause", "Laws", "What you can do", "If you signed", "Tips", "Cases"]) {
       assert.ok(navText?.includes(label), `Finding section nav missing "${label}"`);
     }
-    // Guidance is still stub -> Sample data badge must appear
-    await page.waitForSelector("text=Sample data", { timeout: 10000 });
-    console.log("[PASS] Finding page loaded with section nav and stub Sample data badge");
+    await page.waitForSelector('#section-laws >> text=PENDING CHECK', { timeout: 10000 });
+    const lawLinks = page.locator('#section-laws a', { hasText: /Official source/i });
+    const lawLinkCount = await lawLinks.count();
+    assert.ok(lawLinkCount >= 1, "Expected at least one real law card with an Official source link");
+    const firstLawHref = await lawLinks.first().getAttribute("href");
+    assert.ok(
+      firstLawHref && firstLawHref.startsWith("https://") && !firstLawHref.includes("example.invalid"),
+      `Expected official https source link, got: ${firstLawHref}`
+    );
+    const lawSampleBadges = await page.locator('#section-laws').getByText("Sample data", { exact: true }).count();
+    assert.equal(lawSampleBadges, 0, "Real guidance (#section-laws) must not show Sample data badge when stub is false");
+    // Cases section is still stub -> Sample data badge must appear there
+    await page.waitForSelector('#section-cases >> text=Sample data', { timeout: 10000 });
+    console.log(`[PASS] Auto-renewal finding shows real laws (${lawLinkCount} official links, PENDING CHECK, no Sample badge on laws)`);
+
+    // Go back to report and open Data selling -> verify honest gap note
+    await page.goto(reportUrl, { waitUntil: "networkidle" });
+    const dataSellingLink = page.locator('a', { hasText: /Data selling/i }).first();
+    await dataSellingLink.click();
+    await page.waitForURL(/\/report\/.+\/finding\/.+/, { timeout: 10000 });
+    await page.waitForSelector("#section-laws >> text=haven't collected the law text", { timeout: 10000 });
+    console.log("[PASS] Data selling finding shows honest gap note");
 
     // Open Chat (stub SSE)
     await page.getByRole("link", { name: /Ask about this/i }).click();

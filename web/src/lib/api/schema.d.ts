@@ -541,6 +541,11 @@ export interface components {
                 deadline_provision_id?: string;
                 cost_note?: string;
                 steps: string[];
+                remedies?: {
+                    remedy_id?: string;
+                    name?: string;
+                    plain_english?: string;
+                }[];
             }[];
             if_signed: {
                 immediate_steps?: string[];
@@ -550,10 +555,37 @@ export interface components {
             };
             negotiation_tips?: string[];
             related_case_ids?: string[];
+            /** @description Clause-type action steps */
+            steps?: string[];
+            /** @description Shown when signed = unsure / not_yet */
+            before_signing?: string[];
+            /** @description Honest gap note, e.g. We haven't collected the law text for this yet */
+            note?: string;
+            related_guidelines?: {
+                dark_pattern_id?: string;
+                name?: string;
+                annexure_ref?: string;
+                definition?: string;
+                source_url?: string;
+                /** @enum {string} */
+                verified?: "pending" | "checked_by_team" | "checked_by_lawyer";
+                /** @example related guideline — pending check */
+                label?: string;
+            }[];
+            /** @description One entry per [NODE-ID] used in the text fields */
+            references?: {
+                id?: string;
+                title?: string;
+                source_url?: string;
+                /** @enum {string} */
+                verified?: "pending" | "checked_by_team" | "checked_by_lawyer";
+            }[];
+            kg_version?: string;
             disclaimer: string;
             stub?: boolean;
         };
         LawRef: {
+            /** @description Knowledge-graph Provision id (e.g. CPA-2019-S2-47), not only a statute id */
             statute_id: string;
             /** @example Consumer Protection Act, 2019 */
             name: string;
@@ -615,7 +647,10 @@ export interface components {
             messages: components["schemas"]["ChatMessage"][];
             /** @description The report's document.clauses (sent by the client; not stored) */
             document: {
-                clauses?: Record<string, never>[];
+                clauses?: {
+                    clause_id: string;
+                    text: string;
+                }[];
             };
             findings?: components["schemas"]["Finding"][];
             focus_finding_id?: string;

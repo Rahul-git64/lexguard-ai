@@ -109,10 +109,7 @@ export default function ReportChatPage() {
           content: m.content,
         })),
         document: {
-          clauses: (report.document?.clauses ?? []) as unknown as Record<
-            string,
-            never
-          >[],
+          clauses: report.document?.clauses ?? [],
         },
         findings: report.findings,
         focus_finding_id: focusFinding?.finding_id,

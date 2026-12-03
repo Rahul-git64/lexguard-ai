@@ -80,10 +80,12 @@ async function captureSet(browser, suffix, viewport) {
 
   const reportId = predatoryUrl.match(/\/report\/([^/?]+)/)?.[1];
 
-  // 3. Real Finding detail (Paper theme)
-  await page.getByRole("link", { name: /Law & action/i }).first().click();
+  // 3. Real Finding detail (Auto-renewal trap with real KG guidance, Paper theme)
+  await page.locator("a", { hasText: /Auto-renewal trap/i }).first().click();
   await page.waitForURL(/\/report\/.+\/finding\/.+/, { timeout: 10000 });
-  await page.waitForSelector("text=Sample data", { timeout: 10000 });
+  await page.waitForSelector("#section-laws >> text=PENDING CHECK", {
+    timeout: 10000,
+  });
   await page.waitForTimeout(1200);
   await page.screenshot({
     path: join(OUT_DIR, `finding-${suffix}.png`),
