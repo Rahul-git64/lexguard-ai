@@ -1,0 +1,320 @@
+{
+  "built_on": "2026-12-03",
+  "builder": "scripts/v2/build_case_index.py",
+  "chunking": {
+    "min_words": 120,
+    "max_words": 220,
+    "overlap_words": 30,
+    "boundaries": "paragraph > sentence > any word, never inside an open quote",
+    "stripped": "page numbers, lone punctuation, header/footer lines repeated 3+ times (see stripped.json)"
+  },
+  "lexical": {
+    "method": "Okapi BM25",
+    "k1": 1.5,
+    "b": 0.75
+  },
+  "fusion": {
+    "method": "RRF",
+    "k": 60,
+    "top_n_each": 50,
+    "clause_type_boost": "1/(k+1)"
+  },
+  "dense": {
+    "available": true,
+    "model_id": "BAAI/bge-small-en-v1.5",
+    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "licence": "mit",
+    "licence_source": "https://huggingface.co/BAAI/bge-small-en-v1.5 (model card front matter 'license: mit', README section 'License': FlagEmbedding is MIT; models free for commercial use)",
+    "onnx_sha256": "3db5733dce1f0cb17c3729a14d36c5826482dbe1afcfc93cb28b3b283af24b73",
+    "dim": 384,
+    "dtype": "float16",
+    "serve_onnx_file": "model_int8.onnx",
+    "serve_onnx_sha256": "6983aa51079f0bb9c9fb31cde770a743f04e68adee86bc163ccdb8224487ef21",
+    "query_encoder_parity_vs_sentence_transformers": 0.996764,
+    "chunk_vectors_built_with": "sentence-transformers",
+    "dense_npy_sha256": "cced064b3e4c8f4444c0bf41212cf69ef62a501c8274a28f725a9526e19caf2e"
+  },
+  "tau_dense": 0.7,
+  "tau_tuning": {
+    "set": "tests\\cases_v2\\relevance_set.yaml",
+    "queries": 12,
+    "date": "2026-12-03",
+    "objective": "mean recall@5 - fraction of negative queries returning any case; ties -> higher tau",
+    "mean_recall@5": 0.662,
+    "negatives": "0/4",
+    "caveat": "12 hand-judged queries over a 25-case library; rough setting, re-tune on the CC-8 set"
+  },
+  "n_cases": 25,
+  "n_chunks": 849,
+  "status_counts": {
+    "collected": 2,
+    "draft": 23
+  },
+  "chunks_json_sha256": "d6b1bdaf577c5b836c25c83374bc8f068dfeb0fa9bc54c60746deae04f812218",
+  "cases": {
+    "ccpa-2023-google-gpay": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "56bfc9015e4defc9d2ac2cb9047aca64667f7b9b56c680019767cf4750f64148",
+      "original_sha256": "07651cb300a1b0365e74085bc8fe96947b70584f329f24ce2ed7280fc563a80e",
+      "chunks": 4,
+      "chars": 4290,
+      "stripped_lines": 0,
+      "clause_types": []
+    },
+    "ccpa-2023-makemytrip": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "2109bbe21f07d4cf34478097919cb76087121ef39c3375f686c9223adc601ca7",
+      "original_sha256": "0fcacf20cb5e33062d46f75732dfe9f1344a4ab750d265aea4863f853fc018c3",
+      "chunks": 4,
+      "chars": 4510,
+      "stripped_lines": 0,
+      "clause_types": []
+    },
+    "ccpa-2023-unacademy": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "2be311231be370842aab95482b13cb083c3bb59d35e49978801687e9dc21e560",
+      "original_sha256": "0c250684ccae3c35655fc2707a584319c0bd3f7ed63cb98188dfb209d2b6f278",
+      "chunks": 20,
+      "chars": 19740,
+      "stripped_lines": 0,
+      "clause_types": []
+    },
+    "ccpa-2024-indigo-interglobe": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "314748dbc17dd29307e7e6779ca9aa700ef0001b1aaa7d7b682283c31c329b1e",
+      "original_sha256": "9380b1974880ec23908b1f0616db73eb9dc8743c760b35e729931613471625df",
+      "chunks": 9,
+      "chars": 9326,
+      "stripped_lines": 0,
+      "clause_types": []
+    },
+    "ccpa-2024-swiggy": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "718500f705bdd7db6570e57bac7af5238edd9320f38c3e31ba9985ec87b04013",
+      "original_sha256": "1f0ee196c3b014860164cef053c2ab4ef59c832ec556809c506995e692110bd0",
+      "chunks": 14,
+      "chars": 15429,
+      "stripped_lines": 0,
+      "clause_types": []
+    },
+    "ccpa-2024-zomato": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "25961735d2446e60b064d0e5212e736c58ff277ed3602a587070201a8e261cd8",
+      "original_sha256": "049f624b5ea74804e6aee95df7c976c6a1027a0b2be7cefd1b027abec32325c6",
+      "chunks": 2,
+      "chars": 2329,
+      "stripped_lines": 0,
+      "clause_types": []
+    },
+    "ccpa-2025-axelia-pharmeasy": {
+      "status": "collected",
+      "meta_file": "meta.json",
+      "text_sha256": "d8e8456ca7c1714bf92cfccf9c118a2523d754631d8dc34cecbcc30a31310957",
+      "original_sha256": "3013cc98334f2e731d88ee2dd234c226ba8116e30dfafd2459eb8411e9459bc8",
+      "chunks": 30,
+      "chars": 30041,
+      "stripped_lines": 13,
+      "clause_types": [
+        "auto_renewal_trap"
+      ]
+    },
+    "ccpa-2025-bookmyshow": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "1000fdee7754af49511ff847b1448fbd6a1df2c1a788fd251d51e816ffec6c7a",
+      "original_sha256": "9d2982f883e9e6abb6566fd295c03555da43fc6b88a00eab986846aa84477d6b",
+      "chunks": 17,
+      "chars": 17438,
+      "stripped_lines": 0,
+      "clause_types": []
+    },
+    "ccpa-2025-enroots-horizon": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "ceeba294d6ef0683c4288074a18bb4f77fce3fde6466977d91210b72cfa9d79f",
+      "original_sha256": "bbdfbbf37fb54873168866b1e11e059f4bc3fcd77f49de8fa14016a73f17129f",
+      "chunks": 27,
+      "chars": 29110,
+      "stripped_lines": 6,
+      "clause_types": []
+    },
+    "ccpa-2025-firstcry": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "998a11c123b0f0bc72430530069d401cf9b2c1e0c19c8b725efbfa55065723c7",
+      "original_sha256": "5b95523b89a479832f9c9780f825044be1b7ccd7894a8227568a6b98dd8b2944",
+      "chunks": 55,
+      "chars": 55016,
+      "stripped_lines": 22,
+      "clause_types": []
+    },
+    "ccpa-2025-jiomart": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "c3cd149b6de1ed020a5be4ad84feec25ce88038d0f8cdec42f15cbdf4f9f8ce2",
+      "original_sha256": "8b4e73800d52eecfa720399005c4c4a5d1fea598cda6b9a0d2b837a2ab060d2c",
+      "chunks": 24,
+      "chars": 26949,
+      "stripped_lines": 14,
+      "clause_types": []
+    },
+    "ccpa-2025-rapido": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "c2b824f6cd4c501fa49e7b97960bb16a094bab36fbf52a08d5c3b91481c63a54",
+      "original_sha256": "1d7b71319c8d3788a088367e4fbd6603659e9c729f1fa1a433e0aff1c355988d",
+      "chunks": 76,
+      "chars": 74815,
+      "stripped_lines": 101,
+      "clause_types": []
+    },
+    "ccpa-2025-talk-pro": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "0f7b5f194f5c7b5aa276148a4886c94b2c19eaae2fe6a36189ca9ccde808054f",
+      "original_sha256": "22c55e012252a848ecab75352401c0e4670d20dc9430152bee4c58a17af43c5f",
+      "chunks": 30,
+      "chars": 31787,
+      "stripped_lines": 7,
+      "clause_types": []
+    },
+    "ccpa-2025-zepto": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "e495a3aee6655f171946a88265fad4f39e8afc7eb245fad3108da3abb88cf5b8",
+      "original_sha256": "54a3ca42f126f0337578f3458ec0cd8a52f8b813965ee1c2413fbb06f31dceab",
+      "chunks": 32,
+      "chars": 31394,
+      "stripped_lines": 13,
+      "clause_types": []
+    },
+    "ccpa-2026-agoda": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "5faeffb1886e9455ef1863438bb2a3d522cb739825a43e0701637cbabe414a00",
+      "original_sha256": "41b90f92333fe9459b91106557562f358fa390ca17675dda160bfa7581fbd08d",
+      "chunks": 42,
+      "chars": 47226,
+      "stripped_lines": 21,
+      "clause_types": []
+    },
+    "ccpa-2026-amazon-inflated-price": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "2644e5fbdff0fa5716e3f8635546a69644d604cf2f1e3efc315c6d1387c93543",
+      "original_sha256": "8e0c5893aa74155d0f74f1eb23a10948a07f2033b43d25398b288f32cd15de63",
+      "chunks": 20,
+      "chars": 21310,
+      "stripped_lines": 3,
+      "clause_types": []
+    },
+    "ccpa-2026-dark-pattern-2026-07": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "cb0492f6cb713cc48f3b44d8a78596f4a8198e622537fabd81aca7b431f1eb03",
+      "original_sha256": "9603f82d5aeb3b0ae509e4e5dbce45baf9ffa7a8f330f991d266ab9acf1b1a95",
+      "chunks": 25,
+      "chars": 26866,
+      "stripped_lines": 8,
+      "clause_types": []
+    },
+    "ccpa-2026-flipkart-inflated-price": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "ee5bb1fe0e5345a7abfe84c0cc89dffb555d62916f46fcb3e10a64a62549cd10",
+      "original_sha256": "4fc6a24f0eefbbad94d3043d8531a81538155de18ee3101648b2efd2a7416e46",
+      "chunks": 19,
+      "chars": 20080,
+      "stripped_lines": 3,
+      "clause_types": []
+    },
+    "ccpa-2026-mcafee": {
+      "status": "collected",
+      "meta_file": "meta.json",
+      "text_sha256": "93e591b4db8c5c9b1434a91c7b229067126a37e5a893c442b147f44088840900",
+      "original_sha256": "b9d8b6be93961660d7d20182f0ef3138032cc7d209f6fb40f7730f5067a87b21",
+      "chunks": 38,
+      "chars": 40007,
+      "stripped_lines": 16,
+      "clause_types": [
+        "auto_renewal_trap"
+      ]
+    },
+    "ccpa-2026-meta-facebook-marketplace": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "67052683f71b5960bd1bbd651effef9420e0952b232cabf27e2c9e40cb85a6cc",
+      "original_sha256": "b11e6869ffc2ca65075cda953c8c928451e6346ed3a64c0f63c5144fe4d08a0b",
+      "chunks": 55,
+      "chars": 60963,
+      "stripped_lines": 20,
+      "clause_types": []
+    },
+    "ccpa-2026-namma-yatri": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "50b1a1c66ecda45b26155b77b37c914a3411b70b7cb130c6a7c5cc29404fda8c",
+      "original_sha256": "f2e69c585787ea828f2a1dd238fefbb75cbf1a1c40e5887984af1aa4d36e3433",
+      "chunks": 23,
+      "chars": 22576,
+      "stripped_lines": 0,
+      "clause_types": []
+    },
+    "ccpa-2026-ola-ani-technologies": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "ce7148a7f7a08b809fa906b5f376b2cc0e8a081a23cfcbf64daf011a0e63aab4",
+      "original_sha256": "6f2bdec4e51f9e15e8eac514a563555cc8721338ce747a54f3c8fd476404fe19",
+      "chunks": 137,
+      "chars": 130195,
+      "stripped_lines": 42,
+      "clause_types": []
+    },
+    "ccpa-2026-pavitra-rishta": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "81750be6a80a4886e8c831a01990defd3a652db81482e9381a119a23d8f5286d",
+      "original_sha256": "fe063c1614c2294b489516bebf786ccd3d9714f4c6b1495c1129abe6a55f039c",
+      "chunks": 17,
+      "chars": 18522,
+      "stripped_lines": 4,
+      "clause_types": []
+    },
+    "ccpa-2026-physicswallah": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "3b62d25c6c2369a7562704261a83fe6456327c74c8aa6d67898e778a4428020a",
+      "original_sha256": "889632d3408b14c0eed1e3ebb35511f63fd505ec6fb4c2fdfd77463126b2fa5c",
+      "chunks": 49,
+      "chars": 58868,
+      "stripped_lines": 145,
+      "clause_types": []
+    },
+    "ccpa-2026-roppen-rapido": {
+      "status": "draft",
+      "meta_file": "meta.draft.json",
+      "text_sha256": "de5b77d17a86bc68638e90d2bff4fed1648280eb74fca891bbe633262e75fdb9",
+      "original_sha256": "cf4f62f43db42653563adec190da1d011b4088bf9ab8949f20626dd380498b98",
+      "chunks": 80,
+      "chars": 78214,
+      "stripped_lines": 22,
+      "clause_types": []
+    }
+  },
+  "build_memory": {
+    "rss_start_mb": 33.0,
+    "rss_end_mb": 778.8,
+    "seconds": 109.5,
+    "note": "build-time process (sentence-transformers + torch); serve-time memory is in reports/v2_api_rss.json"
+  },
+  "index_bytes": {
+    "chunks_json": 1104355,
+    "dense_npy": 652160
+  }
+}
