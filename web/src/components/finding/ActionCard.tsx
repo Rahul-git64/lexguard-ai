@@ -1,7 +1,11 @@
 import { ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { RichRefText } from "@/components/finding/RichRefText";
+import {
+  CardFootnotes,
+  collectCardFootnotes,
+  RichRefText,
+} from "@/components/finding/RichRefText";
 import type {
   GuidanceAction,
   GuidanceReference,
@@ -22,6 +26,17 @@ export function ActionCard({
   laws?: LawRef[];
   highlighted?: boolean;
 }) {
+  const { numberById, footnotes } = collectCardFootnotes(
+    [
+      action.how_to_file,
+      action.deadline,
+      action.cost_note,
+      ...action.steps,
+    ],
+    references,
+    laws
+  );
+
   const deadlineLaw = action.deadline_provision_id
     ? laws.find((l) => l.statute_id === action.deadline_provision_id)
     : undefined;
@@ -57,8 +72,8 @@ export function ActionCard({
                 How to file:{" "}
                 <RichRefText
                   text={action.how_to_file}
-                  references={references}
-                  laws={laws}
+                  numberById={numberById}
+                  footnotes={footnotes}
                 />
               </p>
             )}
@@ -78,7 +93,7 @@ export function ActionCard({
         </div>
 
         {action.steps.length > 0 && (
-          <ul className="space-y-2.5">
+          <ul className="space-y-2">
             {action.steps.map((step, idx) => (
               <li
                 key={idx}
@@ -118,8 +133,8 @@ export function ActionCard({
                 <span>
                   <RichRefText
                     text={step}
-                    references={references}
-                    laws={laws}
+                    numberById={numberById}
+                    footnotes={footnotes}
                   />
                 </span>
               </li>
@@ -130,20 +145,19 @@ export function ActionCard({
         {action.remedies && action.remedies.length > 0 && (
           <div className="border-t border-dashed border-[var(--rule)] pt-3 space-y-2">
             <span className="label-caps block">REMEDIES YOU CAN ASK FOR</span>
-            <ul className="grid gap-2 sm:grid-cols-2">
+            <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2 text-xs leading-relaxed">
               {action.remedies.map((rem, idx) => (
                 <li
                   key={rem.remedy_id ?? idx}
-                  className="border border-[var(--rule)] bg-[var(--paper-warm)] p-3 space-y-1"
+                  className="flex items-start gap-2 text-[var(--ink-muted)]"
                 >
-                  <p className="text-xs font-semibold text-[var(--ink)]">
-                    {rem.name}
-                  </p>
-                  {rem.plain_english && (
-                    <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
-                      {rem.plain_english}
-                    </p>
-                  )}
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--pen)]" />
+                  <span>
+                    <strong className="font-semibold text-[var(--ink)]">
+                      {rem.name}
+                    </strong>
+                    {rem.plain_english ? ` — ${rem.plain_english}` : ""}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -160,8 +174,8 @@ export function ActionCard({
                 <span>
                   <RichRefText
                     text={action.deadline}
-                    references={references}
-                    laws={laws}
+                    numberById={numberById}
+                    footnotes={footnotes}
                   />
                 </span>
                 {action.deadline_provision_id &&
@@ -196,13 +210,15 @@ export function ActionCard({
                 </strong>{" "}
                 <RichRefText
                   text={action.cost_note}
-                  references={references}
-                  laws={laws}
+                  numberById={numberById}
+                  footnotes={footnotes}
                 />
               </span>
             )}
           </div>
         )}
+
+        <CardFootnotes footnotes={footnotes} />
       </CardContent>
     </Card>
   );
