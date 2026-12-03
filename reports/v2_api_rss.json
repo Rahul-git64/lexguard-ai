@@ -1,9 +1,18 @@
 {
-  "rss_mb_after_startup": 217.5,
-  "rss_mb_after_one_analyze": 220.4,
-  "first_analyze_ms": 32.9,
+  "rss_mb_after_startup": 344.7,
+  "rss_mb_after_one_analyze": 346.2,
+  "first_analyze_ms": 63.2,
+  "rss_mb_after_case_index_loaded": 349.1,
+  "first_case_search_ms": 33.5,
+  "warm_case_search_ms": 33.1,
+  "case_components": {
+    "case_library": "ok",
+    "case_dense": "ok"
+  },
+  "torch_loaded_in_api_process": false,
+  "onnxruntime_loaded_in_api_process": true,
   "document": "3_predatory_bnpl_loan.txt",
-  "model": "Track A (LightGBM + TreeSHAP); no transformer; Ollama not used (include_summary=false)",
+  "model": "Track A (LightGBM + TreeSHAP); no transformer; Ollama not used (include_summary=false); case search: BM25 + bge-small-en-v1.5 ONNX INT8 (per-channel QUInt8) via onnxruntime",
   "python": "3.13.3",
   "platform": "Windows-11-10.0.26100-SP0",
   "design_budget_mb": 512

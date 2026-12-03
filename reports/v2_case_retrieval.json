@@ -1,0 +1,547 @@
+{
+  "date": "2026-12-03",
+  "relevance_set": "tests\\cases_v2\\relevance_set.yaml",
+  "judged_by": "Claude Code (CC-5), not yet reviewed by a human",
+  "statuses_searched": "all (evaluation)",
+  "tuning": {
+    "grid": [
+      {
+        "tau": 0.5,
+        "recall@5": 0.825,
+        "neg": "4/4",
+        "objective": -0.175
+      },
+      {
+        "tau": 0.51,
+        "recall@5": 0.825,
+        "neg": "4/4",
+        "objective": -0.175
+      },
+      {
+        "tau": 0.52,
+        "recall@5": 0.825,
+        "neg": "4/4",
+        "objective": -0.175
+      },
+      {
+        "tau": 0.53,
+        "recall@5": 0.825,
+        "neg": "4/4",
+        "objective": -0.175
+      },
+      {
+        "tau": 0.54,
+        "recall@5": 0.825,
+        "neg": "4/4",
+        "objective": -0.175
+      },
+      {
+        "tau": 0.55,
+        "recall@5": 0.825,
+        "neg": "4/4",
+        "objective": -0.175
+      },
+      {
+        "tau": 0.56,
+        "recall@5": 0.825,
+        "neg": "4/4",
+        "objective": -0.175
+      },
+      {
+        "tau": 0.57,
+        "recall@5": 0.825,
+        "neg": "4/4",
+        "objective": -0.175
+      },
+      {
+        "tau": 0.58,
+        "recall@5": 0.825,
+        "neg": "4/4",
+        "objective": -0.175
+      },
+      {
+        "tau": 0.59,
+        "recall@5": 0.825,
+        "neg": "4/4",
+        "objective": -0.175
+      },
+      {
+        "tau": 0.6,
+        "recall@5": 0.825,
+        "neg": "4/4",
+        "objective": -0.175
+      },
+      {
+        "tau": 0.61,
+        "recall@5": 0.825,
+        "neg": "4/4",
+        "objective": -0.175
+      },
+      {
+        "tau": 0.62,
+        "recall@5": 0.825,
+        "neg": "4/4",
+        "objective": -0.175
+      },
+      {
+        "tau": 0.63,
+        "recall@5": 0.825,
+        "neg": "4/4",
+        "objective": -0.175
+      },
+      {
+        "tau": 0.64,
+        "recall@5": 0.825,
+        "neg": "4/4",
+        "objective": -0.175
+      },
+      {
+        "tau": 0.65,
+        "recall@5": 0.775,
+        "neg": "4/4",
+        "objective": -0.225
+      },
+      {
+        "tau": 0.66,
+        "recall@5": 0.8,
+        "neg": "3/4",
+        "objective": 0.05
+      },
+      {
+        "tau": 0.67,
+        "recall@5": 0.775,
+        "neg": "3/4",
+        "objective": 0.025
+      },
+      {
+        "tau": 0.68,
+        "recall@5": 0.725,
+        "neg": "2/4",
+        "objective": 0.225
+      },
+      {
+        "tau": 0.69,
+        "recall@5": 0.725,
+        "neg": "2/4",
+        "objective": 0.225
+      },
+      {
+        "tau": 0.7,
+        "recall@5": 0.662,
+        "neg": "0/4",
+        "objective": 0.662
+      },
+      {
+        "tau": 0.71,
+        "recall@5": 0.637,
+        "neg": "0/4",
+        "objective": 0.637
+      },
+      {
+        "tau": 0.72,
+        "recall@5": 0.487,
+        "neg": "0/4",
+        "objective": 0.487
+      },
+      {
+        "tau": 0.73,
+        "recall@5": 0.463,
+        "neg": "0/4",
+        "objective": 0.463
+      },
+      {
+        "tau": 0.74,
+        "recall@5": 0.463,
+        "neg": "0/4",
+        "objective": 0.463
+      },
+      {
+        "tau": 0.75,
+        "recall@5": 0.463,
+        "neg": "0/4",
+        "objective": 0.463
+      },
+      {
+        "tau": 0.76,
+        "recall@5": 0.438,
+        "neg": "0/4",
+        "objective": 0.438
+      },
+      {
+        "tau": 0.77,
+        "recall@5": 0.375,
+        "neg": "0/4",
+        "objective": 0.375
+      },
+      {
+        "tau": 0.78,
+        "recall@5": 0.375,
+        "neg": "0/4",
+        "objective": 0.375
+      },
+      {
+        "tau": 0.79,
+        "recall@5": 0.375,
+        "neg": "0/4",
+        "objective": 0.375
+      },
+      {
+        "tau": 0.8,
+        "recall@5": 0.375,
+        "neg": "0/4",
+        "objective": 0.375
+      },
+      {
+        "tau": 0.81,
+        "recall@5": 0.375,
+        "neg": "0/4",
+        "objective": 0.375
+      },
+      {
+        "tau": 0.82,
+        "recall@5": 0.375,
+        "neg": "0/4",
+        "objective": 0.375
+      },
+      {
+        "tau": 0.83,
+        "recall@5": 0.375,
+        "neg": "0/4",
+        "objective": 0.375
+      },
+      {
+        "tau": 0.84,
+        "recall@5": 0.375,
+        "neg": "0/4",
+        "objective": 0.375
+      },
+      {
+        "tau": 0.85,
+        "recall@5": 0.375,
+        "neg": "0/4",
+        "objective": 0.375
+      },
+      {
+        "tau": 0.86,
+        "recall@5": 0.375,
+        "neg": "0/4",
+        "objective": 0.375
+      },
+      {
+        "tau": 0.87,
+        "recall@5": 0.375,
+        "neg": "0/4",
+        "objective": 0.375
+      },
+      {
+        "tau": 0.88,
+        "recall@5": 0.375,
+        "neg": "0/4",
+        "objective": 0.375
+      },
+      {
+        "tau": 0.89,
+        "recall@5": 0.375,
+        "neg": "0/4",
+        "objective": 0.375
+      },
+      {
+        "tau": 0.9,
+        "recall@5": 0.375,
+        "neg": "0/4",
+        "objective": 0.375
+      }
+    ],
+    "chosen_tau": 0.7
+  },
+  "hybrid": {
+    "tau_dense": 0.7,
+    "mean_recall@5": 0.662,
+    "n_positive_queries": 8,
+    "negative_queries_returning_cases": "0/4",
+    "objective": 0.662,
+    "per_query": [
+      {
+        "id": "q01_gym_auto_renewal",
+        "clause_type": "auto_renewal_trap",
+        "relevant": [
+          "ccpa-2025-axelia-pharmeasy",
+          "ccpa-2026-mcafee"
+        ],
+        "returned": [
+          "ccpa-2025-axelia-pharmeasy",
+          "ccpa-2026-mcafee"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q02_gym_price_increase_on_renewal",
+        "clause_type": "price_increase_on_renewal",
+        "relevant": [
+          "ccpa-2025-axelia-pharmeasy",
+          "ccpa-2026-mcafee"
+        ],
+        "returned": [
+          "ccpa-2025-axelia-pharmeasy"
+        ],
+        "recall@5": 0.5
+      },
+      {
+        "id": "q03_gym_no_refunds",
+        "clause_type": "no_refunds",
+        "relevant": [
+          "ccpa-2023-google-gpay",
+          "ccpa-2023-makemytrip",
+          "ccpa-2024-swiggy",
+          "ccpa-2024-zomato",
+          "ccpa-2025-bookmyshow",
+          "ccpa-2025-rapido",
+          "ccpa-2026-agoda",
+          "ccpa-2026-pavitra-rishta"
+        ],
+        "returned": [
+          "ccpa-2025-bookmyshow",
+          "ccpa-2023-makemytrip"
+        ],
+        "recall@5": 0.4
+      },
+      {
+        "id": "q04_bnpl_data_selling",
+        "clause_type": "data_selling",
+        "relevant": [
+          "ccpa-2026-dark-pattern-2026-07",
+          "ccpa-2026-physicswallah"
+        ],
+        "returned": [],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q05_bnpl_auto_debit",
+        "clause_type": "auto_renewal_trap",
+        "relevant": [
+          "ccpa-2025-axelia-pharmeasy",
+          "ccpa-2026-mcafee"
+        ],
+        "returned": [
+          "ccpa-2025-axelia-pharmeasy",
+          "ccpa-2026-mcafee",
+          "ccpa-2025-bookmyshow",
+          "ccpa-2025-rapido"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q06_bnpl_forced_arbitration",
+        "clause_type": "forced_arbitration",
+        "relevant": [],
+        "returned": [],
+        "returned_anything": false
+      },
+      {
+        "id": "q07_bnpl_unilateral_change",
+        "clause_type": "unilateral_change",
+        "relevant": [
+          "ccpa-2025-axelia-pharmeasy"
+        ],
+        "returned": [
+          "ccpa-2026-roppen-rapido",
+          "ccpa-2025-axelia-pharmeasy"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q08_bnpl_class_action_waiver",
+        "clause_type": "class_action_waiver",
+        "relevant": [],
+        "returned": [],
+        "returned_anything": false
+      },
+      {
+        "id": "q09_bnpl_no_refund_fee",
+        "clause_type": "no_refunds",
+        "relevant": [
+          "ccpa-2023-google-gpay",
+          "ccpa-2023-makemytrip",
+          "ccpa-2024-swiggy",
+          "ccpa-2024-zomato",
+          "ccpa-2025-bookmyshow",
+          "ccpa-2025-rapido",
+          "ccpa-2026-agoda",
+          "ccpa-2026-pavitra-rishta"
+        ],
+        "returned": [
+          "ccpa-2023-makemytrip",
+          "ccpa-2025-firstcry",
+          "ccpa-2025-bookmyshow"
+        ],
+        "recall@5": 0.4
+      },
+      {
+        "id": "q10_bnpl_penalty_fee",
+        "clause_type": "penalty_fee",
+        "relevant": [],
+        "returned": [],
+        "returned_anything": false
+      },
+      {
+        "id": "q11_streaming_upi_autopay",
+        "clause_type": "auto_renewal_trap",
+        "relevant": [
+          "ccpa-2025-axelia-pharmeasy",
+          "ccpa-2026-mcafee"
+        ],
+        "returned": [
+          "ccpa-2025-axelia-pharmeasy",
+          "ccpa-2026-mcafee",
+          "ccpa-2025-bookmyshow",
+          "ccpa-2025-rapido"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q12_one_sided_arbitrator",
+        "clause_type": "one_sided_arbitrator",
+        "relevant": [],
+        "returned": [],
+        "returned_anything": false
+      }
+    ]
+  },
+  "bm25_only": {
+    "tau_dense": 0.7,
+    "mean_recall@5": 0.375,
+    "n_positive_queries": 8,
+    "negative_queries_returning_cases": "0/4",
+    "objective": 0.375,
+    "per_query": [
+      {
+        "id": "q01_gym_auto_renewal",
+        "clause_type": "auto_renewal_trap",
+        "relevant": [
+          "ccpa-2025-axelia-pharmeasy",
+          "ccpa-2026-mcafee"
+        ],
+        "returned": [
+          "ccpa-2025-axelia-pharmeasy",
+          "ccpa-2026-mcafee"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q02_gym_price_increase_on_renewal",
+        "clause_type": "price_increase_on_renewal",
+        "relevant": [
+          "ccpa-2025-axelia-pharmeasy",
+          "ccpa-2026-mcafee"
+        ],
+        "returned": [],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q03_gym_no_refunds",
+        "clause_type": "no_refunds",
+        "relevant": [
+          "ccpa-2023-google-gpay",
+          "ccpa-2023-makemytrip",
+          "ccpa-2024-swiggy",
+          "ccpa-2024-zomato",
+          "ccpa-2025-bookmyshow",
+          "ccpa-2025-rapido",
+          "ccpa-2026-agoda",
+          "ccpa-2026-pavitra-rishta"
+        ],
+        "returned": [],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q04_bnpl_data_selling",
+        "clause_type": "data_selling",
+        "relevant": [
+          "ccpa-2026-dark-pattern-2026-07",
+          "ccpa-2026-physicswallah"
+        ],
+        "returned": [],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q05_bnpl_auto_debit",
+        "clause_type": "auto_renewal_trap",
+        "relevant": [
+          "ccpa-2025-axelia-pharmeasy",
+          "ccpa-2026-mcafee"
+        ],
+        "returned": [
+          "ccpa-2025-axelia-pharmeasy",
+          "ccpa-2026-mcafee"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q06_bnpl_forced_arbitration",
+        "clause_type": "forced_arbitration",
+        "relevant": [],
+        "returned": [],
+        "returned_anything": false
+      },
+      {
+        "id": "q07_bnpl_unilateral_change",
+        "clause_type": "unilateral_change",
+        "relevant": [
+          "ccpa-2025-axelia-pharmeasy"
+        ],
+        "returned": [],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q08_bnpl_class_action_waiver",
+        "clause_type": "class_action_waiver",
+        "relevant": [],
+        "returned": [],
+        "returned_anything": false
+      },
+      {
+        "id": "q09_bnpl_no_refund_fee",
+        "clause_type": "no_refunds",
+        "relevant": [
+          "ccpa-2023-google-gpay",
+          "ccpa-2023-makemytrip",
+          "ccpa-2024-swiggy",
+          "ccpa-2024-zomato",
+          "ccpa-2025-bookmyshow",
+          "ccpa-2025-rapido",
+          "ccpa-2026-agoda",
+          "ccpa-2026-pavitra-rishta"
+        ],
+        "returned": [],
+        "recall@5": 0.0
+      },
+      {
+        "id": "q10_bnpl_penalty_fee",
+        "clause_type": "penalty_fee",
+        "relevant": [],
+        "returned": [],
+        "returned_anything": false
+      },
+      {
+        "id": "q11_streaming_upi_autopay",
+        "clause_type": "auto_renewal_trap",
+        "relevant": [
+          "ccpa-2025-axelia-pharmeasy",
+          "ccpa-2026-mcafee"
+        ],
+        "returned": [
+          "ccpa-2025-axelia-pharmeasy",
+          "ccpa-2026-mcafee"
+        ],
+        "recall@5": 1.0
+      },
+      {
+        "id": "q12_one_sided_arbitrator",
+        "clause_type": "one_sided_arbitrator",
+        "relevant": [],
+        "returned": [],
+        "returned_anything": false
+      }
+    ]
+  }
+}

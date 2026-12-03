@@ -1,0 +1,83 @@
+# CC-5 relevance sanity set for /cases/search (12 queries).
+# Queries are findings produced by /api/v2/analyze on demo_docs/ (clause_type + quote, verbatim), covering
+# the 8 priority clause types (DECISIONS 2026-12-02) plus account_termination and penalty_fee.
+# `relevant` = case ids judged relevant by Claude Code (CC-5) after reading the case texts in data/cases/
+# (2026-12-03). A human should review these judgements; they are not a gold standard.
+# Empty `relevant` = no case in the library is a close match; the search should then return nothing.
+# Used by scripts/v2/eval_case_retrieval.py (recall@5, tau tuning). Evaluated over ALL indexed cases
+# whatever their status (evaluation use is allowed for collected cases, DESIGN 1b).
+judged_by: Claude Code (CC-5), not yet reviewed by a human
+judged_on: '2026-12-03'
+queries:
+  - id: q01_gym_auto_renewal
+    source: demo_docs/2_moderate_gym_membership.txt
+    clause_type: auto_renewal_trap
+    quote: The annual membership fee is Rs. 18,000, payable upfront or in 12 monthly instalments through e-NACH.
+    relevant: [ccpa-2025-axelia-pharmeasy, ccpa-2026-mcafee]
+    why: PharmEasy auto-added a paid membership at renewal without explicit consent; McAfee nudged users into subscription renewal.
+  - id: q02_gym_price_increase_on_renewal
+    source: demo_docs/2_moderate_gym_membership.txt
+    clause_type: price_increase_on_renewal
+    quote: Annual memberships renew automatically for another year at the then-current price unless you cancel before the renewal date.
+    relevant: [ccpa-2025-axelia-pharmeasy, ccpa-2026-mcafee]
+    why: Both concern automatic or nudged renewal of a paid subscription. No case is about a price rise on renewal as such.
+  - id: q03_gym_no_refunds
+    source: demo_docs/2_moderate_gym_membership.txt
+    clause_type: no_refunds
+    quote: Fees already paid for the current month are not refundable.
+    relevant: [ccpa-2024-swiggy, ccpa-2024-zomato, ccpa-2023-google-gpay, ccpa-2023-makemytrip, ccpa-2025-bookmyshow, ccpa-2026-agoda, ccpa-2025-rapido, ccpa-2026-pavitra-rishta]
+    why: Orders about paid amounts not refunded (NCH grievances) and, for Pavitra Rishta, a non-refundable registration charge buried in the terms.
+  - id: q04_bnpl_data_selling
+    source: demo_docs/3_predatory_bnpl_loan.txt
+    clause_type: data_selling
+    quote: You agree that QuickRupee may share your contact list, location and purchase history with marketing partners and lead buyers, who may contact you.
+    relevant: [ccpa-2026-dark-pattern-2026-07, ccpa-2026-physicswallah]
+    why: Partial match only - consent to processing personal information bundled with marketing opt-in (SpiceJet), and forced disclosure of personal information (PhysicsWallah). No case is about selling data to third parties.
+  - id: q05_bnpl_auto_debit
+    source: demo_docs/3_predatory_bnpl_loan.txt
+    clause_type: auto_renewal_trap
+    quote: All dues are collected automatically through your e-NACH mandate
+    relevant: [ccpa-2025-axelia-pharmeasy, ccpa-2026-mcafee]
+    why: Same clause type as q01; the closest cases are about automatic charging for a subscription.
+  - id: q06_bnpl_forced_arbitration
+    source: demo_docs/3_predatory_bnpl_loan.txt
+    clause_type: forced_arbitration
+    quote: Any dispute shall be decided by a sole arbitrator appointed by QuickRupee, whose decision shall be final, and you agree not to approach any consumer forum or court
+    relevant: []
+    why: No case in the library deals with arbitration clauses.
+  - id: q07_bnpl_unilateral_change
+    source: demo_docs/3_predatory_bnpl_loan.txt
+    clause_type: unilateral_change
+    quote: QuickRupee may change these terms, fees and interest rates at any time without notice.
+    relevant: [ccpa-2025-axelia-pharmeasy]
+    why: The PharmEasy order discusses membership terms that let the company add, alter or modify services at any time.
+  - id: q08_bnpl_class_action_waiver
+    source: demo_docs/3_predatory_bnpl_loan.txt
+    clause_type: class_action_waiver
+    quote: You also waive any right to join a class action.
+    relevant: []
+    why: No case deals with class-action waivers (orders mention "consumers as a class" only as CCPA's mandate).
+  - id: q09_bnpl_no_refund_fee
+    source: demo_docs/3_predatory_bnpl_loan.txt
+    clause_type: no_refunds
+    quote: A late fee of Rs. 750 applies to each missed payment, and the processing fee is non-refundable.
+    relevant: [ccpa-2026-pavitra-rishta, ccpa-2024-swiggy, ccpa-2024-zomato, ccpa-2023-google-gpay, ccpa-2023-makemytrip, ccpa-2025-bookmyshow, ccpa-2026-agoda, ccpa-2025-rapido]
+    why: Pavitra Rishta (non-refundable registration charge) is the closest; the others are non-refund orders.
+  - id: q10_bnpl_penalty_fee
+    source: demo_docs/3_predatory_bnpl_loan.txt
+    clause_type: penalty_fee
+    quote: A processing fee of Rs. 999 is charged every month whether or not you use your limit
+    relevant: []
+    why: No case is about a recurring fee charged regardless of use (drip-pricing orders are about charges revealed late, a different practice).
+  - id: q11_streaming_upi_autopay
+    source: demo_docs/1_fair_streaming_terms.txt
+    clause_type: auto_renewal_trap
+    quote: You may pay through UPI AutoPay
+    relevant: [ccpa-2025-axelia-pharmeasy, ccpa-2026-mcafee]
+    why: Same clause type as q01 (the finding itself is weak - the fair document).
+  - id: q12_one_sided_arbitrator
+    source: demo_docs/3_predatory_bnpl_loan.txt
+    clause_type: one_sided_arbitrator
+    quote: Any dispute shall be decided by a sole arbitrator appointed by QuickRupee, whose decision shall be final
+    relevant: []
+    why: No case in the library deals with arbitrator appointment.
