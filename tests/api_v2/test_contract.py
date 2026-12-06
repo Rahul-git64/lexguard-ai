@@ -110,18 +110,19 @@ def test_guidance_is_real(client, check) -> None:
     assert "SAMPLE" not in json.dumps(body)
 
 
-def test_cases_search_stub(client, check) -> None:
+def test_cases_search_is_real(client, check) -> None:
     r = client.post("/api/v2/cases/search", json={"finding": _finding(), "top_k": 3})
     check("/api/v2/cases/search", "post", r)
-    assert r.json()["stub"] is True
-    assert r.json()["results"][0]["title"].startswith("SAMPLE CASE")
+    body = r.json()
+    assert body["stub"] is False
+    assert "SAMPLE" not in json.dumps(body)
+    assert len(body["results"]) <= 3
+    if not body["results"]:
+        assert body["note"] == "No close matches in our library for this clause."
 
 
-def test_case_detail_stub_and_404(client) -> None:
-    r = client.get("/api/v2/cases/sample-case")
-    assert r.status_code == 200
-    validate(r.json(), {"$ref": "#/components/schemas/CaseDetail"})
-    assert r.json()["stub"] is True
+def test_case_detail_404(client) -> None:
+    assert client.get("/api/v2/cases/sample-case").status_code == 404
     assert client.get("/api/v2/cases/does-not-exist").status_code == 404
 
 

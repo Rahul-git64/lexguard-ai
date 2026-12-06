@@ -6,6 +6,10 @@ artifacts/*
 !artifacts/transformer/
 artifacts/transformer/*
 !artifacts/transformer/MANIFEST.json
+# CC-5 case index: small index files are tracked; the ONNX encoder files are rebuilt with
+# scripts/v2/export_case_encoder.py (ENCODER.json keeps their sha256)
+!artifacts/case_index/
+artifacts/case_index/encoder/*.onnx
 
 # Virtual environment and JS dependencies
 .venv/
