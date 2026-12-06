@@ -1,0 +1,20 @@
+{
+  "model_id": "BAAI/bge-small-en-v1.5",
+  "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+  "licence": "mit",
+  "licence_source": "https://huggingface.co/BAAI/bge-small-en-v1.5 (model card front matter 'license: mit', README section 'License': FlagEmbedding is MIT; models free for commercial use)",
+  "pooling": "cls, L2-normalised",
+  "query_instruction": "Represent this sentence for searching relevant passages: ",
+  "dim": 384,
+  "onnx_file": "model.onnx",
+  "onnx_sha256": "3db5733dce1f0cb17c3729a14d36c5826482dbe1afcfc93cb28b3b283af24b73",
+  "onnx_bytes": 133043679,
+  "parity_min_cosine_vs_sentence_transformers": 1.0,
+  "int8_file": "model_int8.onnx",
+  "int8_sha256": "6983aa51079f0bb9c9fb31cde770a743f04e68adee86bc163ccdb8224487ef21",
+  "int8_bytes": 33988285,
+  "int8_parity_min_cosine_vs_sentence_transformers": 0.996764,
+  "serve_onnx_file": "model_int8.onnx",
+  "exported_on": "2026-12-03",
+  "exporter": "torch 2.7.1+cpu torch.onnx.export(dynamo=False, opset 17)"
+}

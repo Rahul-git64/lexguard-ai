@@ -1,7 +1,7 @@
 """`/api/v2` router: contract-first skeleton (CC-2).
 
-`/analyze`, `/health`, `/config` and `/knowledge/clause-types` are real. Everything else returns
-clearly-marked sample data with `"stub": true`.
+`/analyze`, `/health`, `/config`, `/knowledge/clause-types`, `/findings/guidance` (CC-4) and
+`/cases/*` (CC-5) are real. Everything else returns clearly-marked sample data with `"stub": true`.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ from backend.app.api.v2.models import (
     Report,
 )
 
-API_VERSION = "2.0.0-draft.2"
+API_VERSION = "2.0.0-draft.3"
 MAX_TEXT_CHARS = 200_000
 _NO_TEXT_MSG = "No readable text was found in the file. Try pasting the text instead."
 DRAFT_TYPES = ["legal_notice", "consumer_complaint", "negotiation_email", "fair_clause"]
@@ -82,10 +82,14 @@ def health() -> dict[str, object]:
         classifier = "ok"
     except Exception:  # noqa: BLE001
         classifier = "unavailable"
+    from backend.app.v2 import case_search
+
+    case_library, case_dense = case_search.status()
     components = {
         "classifier": classifier,
         "knowledge_graph": _kg_status(),
-        "case_library": "stub",
+        "case_library": case_library,
+        "case_dense": case_dense,
         "chat": "stub",
         "drafter": "stub",
         "llm_local": "ok" if _local_llm_model() else "unavailable",
@@ -182,30 +186,46 @@ def analyze(req: AnalyzeRequest):  # noqa: ANN201
     }
 
 
-# --------------------------------------------------------------------------- stub endpoints
+# --------------------------------------------------------------------------- KG + case endpoints
 @router.post("/findings/guidance", response_model=Guidance, response_model_exclude_none=True)
 def findings_guidance(req: GuidanceRequest) -> dict[str, object]:
     """Real (CC-4): deterministic guidance from the knowledge graph in legal/kg/v1/."""
     from backend.app.kg.guidance import build_guidance
     from backend.app.kg.load import get_graph
+    from backend.app.v2 import case_search
 
-    return build_guidance(get_graph(), req.finding.model_dump(), signed=req.signed, state=req.state,
-                          claim_value_inr=req.claim_value_inr)
+    finding = req.finding.model_dump()
+    out = build_guidance(get_graph(), finding, signed=req.signed, state=req.state,
+                         claim_value_inr=req.claim_value_inr)
+    ids = case_search.related_case_ids(finding)  # CC-5: same search as /cases/search, verified only
+    if ids is not None:
+        out["related_case_ids"] = ids
+    return out
 
 
 @router.post("/cases/search", response_model=CaseSearchResponse, response_model_exclude_none=True)
 def cases_search(req: CaseSearchRequest) -> dict[str, object]:
-    return stubs.case_search()
+    """Real (CC-5): hybrid BM25 + dense search over data/cases; verified cases only; never padded."""
+    from backend.app.v2 import case_search
+
+    f = req.filters
+    return case_search.search(req.finding.model_dump() if req.finding else None, req.query, top_k=req.top_k,
+                              forum_type=f.forum_type if f else None, year_from=f.year_from if f else None)
 
 
 @router.get("/cases/{case_id}", response_model=CaseDetail, response_model_exclude_none=True,
             responses={404: {"description": "Unknown case_id"}})
 def case_detail(case_id: str):  # noqa: ANN201
-    if case_id != stubs.SAMPLE_CASE_ID:
+    """Real (CC-5): verified cases only (unverified ones are 404 unless the local dev flag is on)."""
+    from backend.app.v2 import case_search
+
+    d = case_search.detail(case_id)
+    if d is None:
         return JSONResponse(status_code=404, content={"detail": "Unknown case_id"})
-    return stubs.case_detail()
+    return d
 
 
+# --------------------------------------------------------------------------- stub endpoints
 @router.post("/chat", response_model=ChatResponse, response_model_exclude_none=True)
 def chat(req: ChatRequest) -> dict[str, object]:
     return stubs.chat()
