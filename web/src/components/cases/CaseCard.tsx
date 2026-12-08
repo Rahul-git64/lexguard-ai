@@ -2,7 +2,15 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { CaseSummary } from "@/lib/api/types";
-import { formatValidCaseDate } from "@/lib/utils";
+import { formatValidCaseDate, parseCaseTitle } from "@/lib/utils";
+
+export function UnverifiedCaseStamp() {
+  return (
+    <span className="inline-flex items-center rounded-[2px] border border-[var(--ink-faint)] bg-[var(--paper-muted)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-faint)]">
+      UNVERIFIED
+    </span>
+  );
+}
 
 export function CaseCard({
   item,
@@ -15,6 +23,7 @@ export function CaseCard({
     ? `/cases/${item.case_id}?fromReport=${encodeURIComponent(fromReportId)}`
     : `/cases/${item.case_id}`;
   const validDate = formatValidCaseDate(item.date);
+  const { title, unverified } = parseCaseTitle(item.title);
   const pct =
     item.relevance && item.relevance > 0
       ? Math.round(item.relevance * 100)
@@ -44,6 +53,7 @@ export function CaseCard({
               {item.citation}
             </Badge>
           )}
+          {unverified && <UnverifiedCaseStamp />}
         </div>
         {pct !== null && (
           <span className="font-medium text-[var(--ink)]">
@@ -57,7 +67,7 @@ export function CaseCard({
           href={detailHref}
           className="hover:text-[var(--pen)] hover:underline underline-offset-4"
         >
-          {item.title}
+          {title}
         </Link>
       </h3>
 
