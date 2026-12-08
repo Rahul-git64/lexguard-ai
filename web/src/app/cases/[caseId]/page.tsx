@@ -9,9 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/input";
 import { SampleDataBadge } from "@/components/layout/SampleDataBadge";
+import { UnverifiedCaseStamp } from "@/components/cases/CaseCard";
 import { getCaseDetail } from "@/lib/api/client";
 import type { CaseDetail } from "@/lib/api/types";
-import { formatValidCaseDate } from "@/lib/utils";
+import { formatValidCaseDate, parseCaseTitle } from "@/lib/utils";
 
 export default function CaseDetailPage() {
   const params = useParams<{ caseId: string }>();
@@ -62,12 +63,8 @@ export default function CaseDetailPage() {
     );
   }
 
-  const isSample = detail.title.startsWith("SAMPLE CASE");
+  const { title, unverified, sample: isSample } = parseCaseTitle(detail.title);
   const validDate = formatValidCaseDate(detail.date);
-  const pct =
-    detail.relevance && detail.relevance > 0
-      ? Math.round(detail.relevance * 100)
-      : null;
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -89,21 +86,24 @@ export default function CaseDetailPage() {
         />
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {isSample && <SampleDataBadge />}
+          {isSample ? (
+            <SampleDataBadge />
+          ) : unverified ? (
+            <UnverifiedCaseStamp />
+          ) : (
+            <span className="inline-flex items-center rounded-[2px] border border-[var(--ok-ink)] bg-[var(--paper-warm)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--ok-ink)]">
+              VERIFIED ORDER
+            </span>
+          )}
           {detail.citation && (
             <Badge variant="outline" className="font-mono text-xs">
               {detail.citation}
             </Badge>
           )}
-          {pct !== null && (
-            <span className="text-xs font-medium text-[var(--ink-faint)]">
-              {pct}% relevance
-            </span>
-          )}
         </div>
 
         <h1 className="font-serif text-2xl font-bold text-[var(--ink)] sm:text-3xl leading-snug">
-          {detail.title}
+          {title}
         </h1>
 
         <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--ink-muted)]">
