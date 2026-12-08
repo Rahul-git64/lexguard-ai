@@ -92,7 +92,7 @@ export default function CaseDetailPage() {
             <UnverifiedCaseStamp />
           ) : (
             <span className="inline-flex items-center rounded-[2px] border border-[var(--ok-ink)] bg-[var(--paper-warm)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--ok-ink)]">
-              VERIFIED ORDER
+              CHECKED BY TEAM
             </span>
           )}
           {detail.citation && (
