@@ -2,25 +2,25 @@
   "nodes_by_type": {
     "ClauseType": 15,
     "DarkPattern": 13,
-    "Deadline": 1,
-    "Forum": 4,
-    "Provision": 35,
+    "Deadline": 3,
+    "Forum": 5,
+    "Provision": 40,
     "Regulator": 1,
     "Remedy": 5,
-    "Statute": 5
+    "Statute": 6
   },
   "edges_by_rel": {
     "RELATED_TO": 4,
-    "PART_OF": 35,
+    "PART_OF": 40,
     "ADMINISTERED_BY": 1,
-    "ENFORCED_IN": 32,
+    "ENFORCED_IN": 33,
     "CAN_ORDER": 14,
-    "SUBJECT_TO": 3,
-    "DEFINED_BY": 1,
+    "SUBJECT_TO": 5,
+    "DEFINED_BY": 3,
     "MAY_ENGAGE": 15
   },
   "provenance_verified": {
-    "pending": 128
+    "pending": 140
   },
   "schema_errors": [],
   "quote_failures": [],

@@ -105,7 +105,14 @@ def config() -> dict[str, object]:
         "doc_types": ["consumer_online"],
         "llm_modes": ["local"] if _local_llm_model() else [],
         "draft_types": DRAFT_TYPES,
+        "draft_type_status": _draft_type_status(),
     }
+
+
+def _draft_type_status() -> dict[str, str]:
+    from backend.app.v2.drafter import READY_TYPES, STUB_TYPES
+
+    return {**{t: "ready" for t in READY_TYPES}, **{t: "stub" for t in STUB_TYPES}}
 
 
 @router.get("/knowledge/clause-types", response_model=list[ClauseType], response_model_exclude_none=True)
@@ -246,4 +253,36 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
 
 @router.post("/draft", response_model=DraftResponse, response_model_exclude_none=True)
 def draft(req: DraftRequest) -> dict[str, object]:
-    return stubs.draft(req.draft_type)
+    """Real for grievance_officer_complaint, legal_notice and consumer_complaint (CC-7). The other two
+    types are sample-only stubs (`stub: true`; "stub" in /config draft_type_status).
+    Personal fields are never logged."""
+    from backend.app.kg.load import get_graph
+    from backend.app.v2.drafter import build_draft
+
+    return build_draft(get_graph(), req.model_dump())
+
+
+DOCX_MEDIA = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+@router.post("/draft/docx", responses={
+    200: {"content": {DOCX_MEDIA: {}}}, 422: {"description": "Details missing"},
+    501: {"description": "python-docx is not installed on the server"}})
+def draft_docx(req: DraftRequest):  # noqa: ANN201
+    """Proposed (CC-7): the same draft as /draft, as a Word file."""
+    from fastapi.responses import Response
+
+    from backend.app.kg.load import get_graph
+    from backend.app.v2.drafter import build_draft, to_docx
+
+    out = build_draft(get_graph(), req.model_dump())
+    if out.get("missing_fields") and not out.get("sections"):
+        return JSONResponse(status_code=422, content={
+            "message": "Some required details are missing.", "missing_fields": out["missing_fields"]})
+    try:
+        data = to_docx(out)
+    except ImportError:
+        msg = "Word export is not available: python-docx is not installed on the server."
+        return JSONResponse(status_code=501, content={"message": msg})
+    return Response(content=data, media_type=DOCX_MEDIA,
+                    headers={"Content-Disposition": f'attachment; filename="{req.draft_type}.docx"'})

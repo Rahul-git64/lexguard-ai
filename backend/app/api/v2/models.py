@@ -12,6 +12,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 LlmMode = Literal["api", "local"]
 DraftType = Literal["legal_notice", "consumer_complaint", "negotiation_email", "fair_clause"]
+# CC-7: `grievance_officer_complaint` is a proposed enum value (docs/v2/CONTRACT_CHANGES.md)
+DraftTypeV2 = Literal["legal_notice", "consumer_complaint", "negotiation_email", "fair_clause",
+                      "grievance_officer_complaint"]
+RemedyWanted = Literal["refund", "compensation", "stop_practice", "fix_service", "void_unfair_terms",
+                       "cancel_subscription"]
 Severity = Literal["low", "medium", "high"]
 
 
@@ -97,13 +102,30 @@ class DraftDetails(_Base):
     dates: str | None = None
     amount_inr: float | None = None
     facts: str | None = None
+    # CC-7 proposed additions (all optional; facts come only from the user)
+    user_email: str | None = None
+    user_phone: str | None = None
+    order_or_account_id: str | None = None
+    purchase_date: str | None = None
+    problem_date: str | None = None
+    place: str | None = None
+    reply_within_days: int | None = Field(default=None, ge=1, le=365)
+    letter_date: str | None = None
+    remedy_details: str | None = None
+    documents: list[str] | None = None
 
 
 class DraftRequest(_Base):
-    draft_type: DraftType
+    draft_type: DraftTypeV2
     finding: Finding
     details: DraftDetails | None = None
     llm_mode: LlmMode | None = None
+    # CC-7 proposed additions
+    findings: list[Finding] | None = None
+    signed: bool | None = None
+    claim_value_inr: float | None = Field(default=None, ge=0)
+    remedy_wanted: list[RemedyWanted] | None = None
+    allow_blanks: bool = False
 
 
 # --------------------------------------------------------------------------- responses
@@ -117,6 +139,8 @@ class Config(_Base):
     doc_types: list[Literal["consumer_online"]]
     llm_modes: list[LlmMode]
     draft_types: list[DraftType]
+    # CC-7 proposed: which draft types are real ("ready") and which are sample-only ("stub")
+    draft_type_status: dict[str, Literal["ready", "stub"]] | None = None
 
 
 class Refusal(_Base):
@@ -253,6 +277,17 @@ class ChatResponse(_Base):
     stub: bool | None = None
 
 
+class DraftSection(_Base):
+    heading: str
+    body: str
+    citation_ids: list[str]
+
+
+class MissingField(_Base):
+    field: str
+    question: str
+
+
 class DraftResponse(_Base):
     title: str
     body_markdown: str
@@ -260,6 +295,11 @@ class DraftResponse(_Base):
     placeholders: list[str]
     disclaimer: str
     stub: bool | None = None
+    # CC-7 proposed additions
+    sections: list[DraftSection] | None = None
+    warnings: list[str] | None = None
+    missing_fields: list[MissingField] | None = None
+    metadata: dict[str, Any] | None = None
 
 
 class ClauseType(_Base):

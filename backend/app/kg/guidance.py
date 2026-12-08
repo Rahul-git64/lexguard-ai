@@ -83,22 +83,18 @@ def _templates(kg: KnowledgeGraph, ct: dict | None) -> tuple[dict, str | None]:
     return ct, None
 
 
-def build_guidance(kg: KnowledgeGraph, finding: dict, signed: str = "unsure", state: str | None = None,
-                   claim_value_inr: float | None = None) -> dict:
-    ct_id = finding.get("clause_type", "")
-    ct = kg.nodes.get(ct_id) if kg.nodes.get(ct_id, {}).get("type") == "ClauseType" else None
-    tpl, tpl_note = _templates(kg, ct)
+def engaged_provisions(kg: KnowledgeGraph, clause_type: str, state: str | None = None) -> list[dict]:
+    """Provision nodes linked to a clause type by MAY_ENGAGE (shared by guidance and the drafter)."""
+    if kg.nodes.get(clause_type, {}).get("type") != "ClauseType":
+        return []
+    return [p for e, p in kg.targets(clause_type, "MAY_ENGAGE") if _state_ok(e, state)]
 
-    # ---- laws
-    provisions = [p for e, p in kg.targets(ct_id, "MAY_ENGAGE") if _state_ok(e, state)] if ct else []
-    laws = []
-    for p in provisions:
-        statute = kg.nodes[p["statute_id"]]
-        laws.append({"statute_id": p["id"], "name": statute["name"], "provision": f"{p['ref']} - {p['title']}",
-                     "plain_english": p["plain_english"], "source_url": p["provenance"]["source_url"],
-                     "verified": _verified(p)})
 
-    # ---- forums and actions
+def select_forums(kg: KnowledgeGraph, provisions: list[dict], claim_value_inr: float | None = None,
+                  state: str | None = None) -> dict[str, list[dict]]:
+    """Forum id -> the ENFORCED_IN edges that reach it from `provisions`. With a claim value, only forums whose
+    edge value band (from the quoted Rules / Act) contains it; without one, every level. Shared by guidance and
+    the drafter, so the Commission level is chosen in one place."""
     by_forum: dict[str, list[dict]] = {}
     for p in provisions:
         for e, forum in kg.targets(p["id"], "ENFORCED_IN"):
@@ -107,8 +103,28 @@ def build_guidance(kg: KnowledgeGraph, finding: dict, signed: str = "unsure", st
             if claim_value_inr is not None and not in_band(e.get("value_limit"), claim_value_inr):
                 continue
             by_forum.setdefault(forum["id"], []).append(e)
+    return dict(sorted(by_forum.items(), key=lambda kv: (LEVEL_ORDER.get(kg.nodes[kv[0]]["level"], 9), kv[0])))
+
+
+def build_guidance(kg: KnowledgeGraph, finding: dict, signed: str = "unsure", state: str | None = None,
+                   claim_value_inr: float | None = None) -> dict:
+    ct_id = finding.get("clause_type", "")
+    ct = kg.nodes.get(ct_id) if kg.nodes.get(ct_id, {}).get("type") == "ClauseType" else None
+    tpl, tpl_note = _templates(kg, ct)
+
+    # ---- laws
+    provisions = engaged_provisions(kg, ct_id, state)
+    laws = []
+    for p in provisions:
+        statute = kg.nodes[p["statute_id"]]
+        laws.append({"statute_id": p["id"], "name": statute["name"], "provision": f"{p['ref']} - {p['title']}",
+                     "plain_english": p["plain_english"], "source_url": p["provenance"]["source_url"],
+                     "verified": _verified(p)})
+
+    # ---- forums and actions
+    by_forum = select_forums(kg, provisions, claim_value_inr, state)
     actions = []
-    for fid in sorted(by_forum, key=lambda f: (LEVEL_ORDER.get(kg.nodes[f]["level"], 9), f)):
+    for fid in by_forum:
         forum = kg.nodes[fid]
         bands = sorted({band_text(e["value_limit"]) for e in by_forum[fid] if e.get("value_limit")})
         how = _strip_missing(kg, forum.get("how_to_file", ""))

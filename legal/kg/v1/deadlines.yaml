@@ -2,6 +2,40 @@
 kg_version: 1.0.0
 nodes:
 - type: Deadline
+  id: DL-GRIEVANCE-ACK-48H
+  description: The grievance officer must acknowledge your complaint within forty-eight hours of receiving it.
+  period: PT48H
+  from_event: receipt of the complaint by the grievance officer
+  provision_id: ECOM-2020-R4-5
+  provenance:
+    source_url: https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf
+    retrieved_on: '2026-12-02'
+    sha256: 3012b37f6f6dba2d29523abf10f43fbb3a503768e578ef0fa02e4b9e4593bd0c
+    quote: "(5) \nEvery e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4) acknowledges\
+      \ \nthe receipt of any consumer complaint within forty-eight hours and redresses the complaint within one\
+      \ \nmonth from the date of receipt of the complaint."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Same period in the 2026 amended wording (ECOM-2020-R4-5-AMEND-2026).
+- type: Deadline
+  id: DL-GRIEVANCE-REDRESS-1M
+  description: The grievance officer must resolve your complaint within one month of receiving it.
+  period: P1M
+  from_event: the date of receipt of the complaint
+  provision_id: ECOM-2020-R4-5
+  provenance:
+    source_url: https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf
+    retrieved_on: '2026-12-02'
+    sha256: 3012b37f6f6dba2d29523abf10f43fbb3a503768e578ef0fa02e4b9e4593bd0c
+    quote: "(5) \nEvery e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4) acknowledges\
+      \ \nthe receipt of any consumer complaint within forty-eight hours and redresses the complaint within one\
+      \ \nmonth from the date of receipt of the complaint."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Same period in the 2026 amended wording (ECOM-2020-R4-5-AMEND-2026).
+- type: Deadline
   id: DL-COMPLAINT-2Y
   description: File within two years of the date the problem (cause of action) arose; a late complaint needs sufficient
     cause.
