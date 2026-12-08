@@ -27,7 +27,10 @@ Environment variables
 | `GET /api/v2/health`, `GET /api/v2/config`, `GET /api/v2/knowledge/clause-types` | real |
 | `POST /api/v2/analyze` | real (text, PDF or image; guardrail refusals are HTTP 422 `Refusal`) |
 | `POST /api/v2/findings/guidance` | **real** (CC-4): deterministic, from the knowledge graph in `legal/kg/v1/`; `claim_value_inr` picks the Commission level, `signed` switches `if_signed`; extras `steps`, `note`, `related_guidelines`, `references`, `kg_version` |
-| `/cases/search`, `GET /cases/{id}`, `/chat`, `/chat/stream`, `/draft` | **stub**: `"stub": true` plus text starting `SAMPLE` |
+| `POST /api/v2/cases/search`, `GET /api/v2/cases/{id}` | **real** (CC-5): verified cases only |
+| `POST /api/v2/draft` | **real** (CC-7) for `grievance_officer_complaint`, `legal_notice`, `consumer_complaint`; `negotiation_email` and `fair_clause` stay stubs (`/config` `draft_type_status`). See `docs/v2/DRAFTER.md` |
+| `POST /api/v2/draft/docx` | **real** (CC-7, proposed endpoint): the same draft as a Word file; 422 with `missing_fields`; 501 if python-docx is missing |
+| `/chat`, `/chat/stream` | **stub**: `"stub": true` plus text starting `SAMPLE` |
 
 The only case id the stub knows is `sample-case`; any other id returns 404.
 `/chat/stream` sends real Server-Sent Events: several `event: token` blocks (`data:` is a text

@@ -106,6 +106,21 @@ edges:
 - from: DP-2023-C5
   rel: PART_OF
   to: DP-GUIDELINES-2023
+- from: ECOM-2020-R4-4
+  rel: PART_OF
+  to: ECOM-RULES-2020
+- from: ECOM-2020-R4-5
+  rel: PART_OF
+  to: ECOM-RULES-2020
+- from: ECOM-2020-R4-5-AMEND-2026
+  rel: PART_OF
+  to: ECOM-RULES-2020
+- from: PROC-2020-R7-1
+  rel: PART_OF
+  to: PROC-REGS-2020
+- from: PROC-2020-R7-4
+  rel: PART_OF
+  to: PROC-REGS-2020
 - from: DP-GUIDELINES-2023
   rel: ADMINISTERED_BY
   to: CCPA
@@ -965,6 +980,55 @@ edges:
 - from: DL-COMPLAINT-2Y
   rel: DEFINED_BY
   to: CPA-2019-S69-1
+- from: ECOM-2020-R4-4
+  rel: ENFORCED_IN
+  to: platform-grievance-officer
+  provenance:
+    source_url: https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf
+    retrieved_on: '2026-12-02'
+    sha256: 3012b37f6f6dba2d29523abf10f43fbb3a503768e578ef0fa02e4b9e4593bd0c
+    quote: "(4) \nEvery e-commerce entity shall establish an adequate grievance redressal mechanism having regard\
+      \ to \nthe number of grievances ordinarily received by such entity from India, and shall appoint a grievance\
+      \ \nofficer for consumer grievance redressal, and shall display the name, contact details, and designation\
+      \ of \nsuch officer on its platform."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Quote taken from node ECOM-2020-R4-4.
+- from: platform-grievance-officer
+  rel: SUBJECT_TO
+  to: DL-GRIEVANCE-ACK-48H
+  provenance:
+    source_url: https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf
+    retrieved_on: '2026-12-02'
+    sha256: 3012b37f6f6dba2d29523abf10f43fbb3a503768e578ef0fa02e4b9e4593bd0c
+    quote: "(5) \nEvery e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4) acknowledges\
+      \ \nthe receipt of any consumer complaint within forty-eight hours and redresses the complaint within one\
+      \ \nmonth from the date of receipt of the complaint."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Quote taken from node ECOM-2020-R4-5.
+- from: DL-GRIEVANCE-ACK-48H
+  rel: DEFINED_BY
+  to: ECOM-2020-R4-5
+- from: platform-grievance-officer
+  rel: SUBJECT_TO
+  to: DL-GRIEVANCE-REDRESS-1M
+  provenance:
+    source_url: https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf
+    retrieved_on: '2026-12-02'
+    sha256: 3012b37f6f6dba2d29523abf10f43fbb3a503768e578ef0fa02e4b9e4593bd0c
+    quote: "(5) \nEvery e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4) acknowledges\
+      \ \nthe receipt of any consumer complaint within forty-eight hours and redresses the complaint within one\
+      \ \nmonth from the date of receipt of the complaint."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Quote taken from node ECOM-2020-R4-5.
+- from: DL-GRIEVANCE-REDRESS-1M
+  rel: DEFINED_BY
+  to: ECOM-2020-R4-5
 - from: auto_renewal_trap
   rel: MAY_ENGAGE
   to: CPA-2019-S2-47

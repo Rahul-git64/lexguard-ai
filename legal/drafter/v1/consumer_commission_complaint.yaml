@@ -1,0 +1,36 @@
+# Requirements spec: complaint to a Consumer Commission under the Consumer Protection Act, 2019 (CC-7).
+# Structure follows the texts we hold (CPA s.34, s.35, s.39, s.69; Procedure Regulations 2020 reg. 7).
+# The official e-Daakhil / e-Jagriti form is not collected yet (KG_GAPS G8), so this is not a copy of it.
+spec_version: 1.0.0
+draft_type: consumer_complaint
+contract_status: existing enum value (`consumer_complaint`)
+title: Consumer complaint
+base_provisions: [CPA-2019-S35-1-a, CPA-2019-S69-1, PROC-2020-R7-4]
+fields:
+  required:
+    - {id: user_name, label: Your full name, question: "What is your full name?", placeholder: "[YOUR NAME]", personal: true}
+    - {id: user_address, label: Your postal address, question: "What is your postal address?", placeholder: "[YOUR ADDRESS]", personal: true}
+    - {id: other_party, label: Company name, question: "What is the company's legal name (as on the invoice or terms)?", placeholder: "[COMPANY NAME]", personal: false}
+    - {id: other_party_address, label: Company address, question: "What is the company's address (registered office, from its website or invoice)?", placeholder: "[COMPANY ADDRESS]", personal: false}
+    - {id: facts, label: What happened, question: "In a few sentences, what happened? Include dates and amounts you know.", placeholder: "[WHAT HAPPENED]", personal: true}
+    - {id: remedy_wanted, label: Relief you want, question: "What do you want the Commission to order (refund, compensation, stop the practice, fix the service, declare the term void)?", placeholder: "[RELIEF CLAIMED]", personal: false}
+    - {id: claim_value_inr, label: Value paid for the goods or service (INR), question: "How much did you pay for the goods or service (in rupees)? This decides which Commission hears it.", placeholder: "[VALUE PAID IN RUPEES]", personal: false}
+    - {id: problem_date, label: Date the problem arose, question: "On what date did the problem first happen (for example the first wrong charge)?", placeholder: "[DATE THE PROBLEM AROSE]", personal: true}
+    - {id: place, label: Your district or city, question: "Which district or city do you live or work in?", placeholder: "[DISTRICT OR CITY]", personal: true}
+  optional:
+    - {id: order_or_account_id, label: Order or account number, personal: true}
+    - {id: documents, label: Documents you will attach, personal: true}
+    - {id: remedy_details, label: More about the relief, personal: true}
+    - {id: letter_date, label: Date of signing, personal: false}
+sections:
+  - {id: before, heading: Before the Commission, builder: before_commission, may_cite: [Forum, Provision, Statute]}
+  - {id: parties, heading: Parties, builder: parties_complaint, may_cite: []}
+  - {id: jurisdiction, heading: Jurisdiction, builder: jurisdiction, may_cite: [Forum, Provision, Statute]}
+  - {id: facts, heading: Facts, builder: facts, may_cite: []}
+  - {id: term, heading: The term complained of, builder: terms, may_cite: []}
+  - {id: grounds, heading: Grounds, builder: legal_position, may_cite: [Provision, Statute]}
+  - {id: limitation, heading: Limitation, builder: limitation, may_cite: [Provision, Statute]}
+  - {id: relief, heading: Relief claimed, builder: relief, may_cite: [Provision, Statute]}
+  - {id: documents, heading: Documents, builder: documents, may_cite: [Provision, Statute]}
+  - {id: filing, heading: Filing note, builder: filing_note, may_cite: [Provision, Statute]}
+  - {id: signoff, heading: Sign-off, builder: signoff, may_cite: []}

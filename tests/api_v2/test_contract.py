@@ -149,10 +149,17 @@ def test_chat_stream_emits_sse(client) -> None:
     assert final["stub"] is True
 
 
-def test_draft_stub(client, check) -> None:
-    r = client.post("/api/v2/draft", json={"draft_type": "legal_notice", "finding": _finding()})
+def test_draft_stub_types_stay_stubs(client, check) -> None:
+    # CC-7: legal_notice / consumer_complaint are real now; negotiation_email and fair_clause stay sample-only
+    r = client.post("/api/v2/draft", json={"draft_type": "negotiation_email", "finding": _finding()})
     check("/api/v2/draft", "post", r)
     assert r.json()["stub"] is True and r.json()["placeholders"]
+
+
+def test_draft_real_without_details_asks_questions(client, check) -> None:
+    r = client.post("/api/v2/draft", json={"draft_type": "legal_notice", "finding": _finding()})
+    check("/api/v2/draft", "post", r)
+    assert r.json()["stub"] is False and r.json()["missing_fields"]
 
 
 def test_cors(client) -> None:

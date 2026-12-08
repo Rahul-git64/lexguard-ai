@@ -34,6 +34,7 @@ SRC = {
     "DPG": "ccpa_dark_patterns_guidelines_2023.pdf",
     "JR": "jurisdiction_rules_file_1.pdf",
     "CDRC": "consumer_commission_rules_2020.pdf",
+    "PROC": "consumer_commission_procedure_regulations_2020.pdf",
 }
 HEADER_NOISE = re.compile(r"THE GAZETTE OF INDIA|भाग II|भारत का|\[PART II|\[PART III")
 LAKH, CRORE = 100_000, 10_000_000
@@ -60,6 +61,10 @@ STATUTES = [
     dict(id="CDRC-RULES-2020", name="Consumer Protection (Consumer Disputes Redressal Commissions) Rules, 2020", short_name="Commission Rules 2020", year=2020, kind="rules", status="in_force",
          src="CDRC", q=("These rules may be called the Consumer Protection (Consumer Disputes Redressal Commissions) Rules, 2020", None),
          notes="The Acts and Rules page also lists Amendment Rules of 2022 and 2023, which we have not collected (see KG_GAPS.md)."),
+    dict(id="PROC-REGS-2020", name="Consumer Protection (Consumer Commission Procedure) Regulations, 2020", short_name="Commission Procedure Regulations 2020",
+         year=2020, kind="regulation", status="in_force", src="PROC",
+         q=("These regulations may be called the Consumer Protection (Consumer Commission Procedure) Regulations, 2020.", None),
+         notes="Regulations as published in 2020; later amendments, if any, were not collected."),
 ]
 
 P = dict  # provision spec
@@ -173,6 +178,28 @@ PROVISIONS = [
     P(id="DP-2023-C5", statute_id="DP-GUIDELINES-2023", ref="Clause 5", title="Practices listed in Annexure 1",
       plain_english="Using any practice listed in Annexure 1 of the Guidelines counts as using a dark pattern.",
       src="DPG", q=("5. Conditions for dark patterns.", "specified in Annexure 1 of the guidelines."), notes="Guidelines as published in 2023. The Annexure patterns are in dark_patterns.yaml."),
+    # ---- CC-7: grievance officer duties and the contents of a complaint
+    P(id="ECOM-2020-R4-4", statute_id="ECOM-RULES-2020", ref="Rule 4(4)", title="Grievance officer must be appointed and displayed",
+      plain_english="An e-commerce business must have a way to handle complaints, appoint a grievance officer, and show the officer's name, contact details and designation on its platform.",
+      src="ECOM", q=("(4) Every e-commerce entity shall establish an adequate grievance redressal mechanism", "designation of such officer on its platform."),
+      notes=NOTE_ECOM + " The 2026 Amendment Rules substitute sub-rules (4) to (7); their new text asks for the grievance officer's contact details to be displayed (first sub-rule number not legible in our text). Whether the 2026 text is in force is unknown."),
+    P(id="ECOM-2020-R4-5", statute_id="ECOM-RULES-2020", ref="Rule 4(5)", title="Grievance officer: acknowledge in 48 hours, resolve in one month",
+      plain_english="The grievance officer must acknowledge your complaint within forty-eight hours and resolve it within one month of receiving it.",
+      src="ECOM", q=("(5) Every e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4)", "within one month from the date of receipt of the complaint."),
+      notes="Quoted from the principal Rules (2020). The 2026 Amendment Rules substitute this sub-rule with wording that keeps the 48-hour and one-month periods and adds a copy of the complaint as recorded (node ECOM-2020-R4-5-AMEND-2026). Which version is in force is unknown: the 2026 commencement date is not legible in our text."),
+    P(id="ECOM-2020-R4-5-AMEND-2026", statute_id="ECOM-RULES-2020", ref="Rule 4(5) as substituted by the 2026 Amendment Rules (number not legible)",
+      title="Grievance officer duties as amended in 2026",
+      plain_english="As amended in 2026, the grievance officer must also give you a copy of your complaint as recorded, besides acknowledging it within forty-eight hours and resolving it within one month.",
+      src="ECOM26", q=("Every e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4) acknowledges the receipt", "within one month from the date of receipt of the complaint."),
+      notes="Quoted from the E-Commerce (Amendment) Rules, 2026. The sub-rule number and the commencement date are not legible in our extracted text; whether it is in force is unknown (KG_GAPS G10)."),
+    P(id="PROC-2020-R7-1", statute_id="PROC-REGS-2020", ref="Regulation 7(1)", title="District Commission complaints: number of sets",
+      plain_english="A complaint to a District Commission is filed in three sets, plus one more set for each opposite party.",
+      src="PROC", q=("(1) Where a Complaint is filed in the District Commission,", "with additional sets equal to the number of opposite parties."),
+      notes="Regulations as published in 2020; later amendments, if any, were not collected."),
+    P(id="PROC-2020-R7-4", statute_id="PROC-REGS-2020", ref="Regulation 7(4)", title="What a complaint must contain",
+      plain_english="A complaint must clearly set out the details of the dispute and the relief asked for, and come with copies of the documents needed to prove the claim.",
+      src="PROC", q=("(4) Every complaint shall clearly contain particulars of dispute and the relief claimed", "necessary to prove the claim made in the complaint."),
+      notes="Regulations as published in 2020; later amendments, if any, were not collected."),
 ]
 
 REGULATORS = [
@@ -206,7 +233,24 @@ FORUMS = [
          src="CPA", q=("17. A complaint relating to violation of consumer rights", "the Commissioner of regional office or the Central Authority."), notes=NOTE_CPA),
 ]
 
+FORUMS.append(dict(
+    id="platform-grievance-officer", name="The platform's grievance officer", forum_type="grievance_officer", level="n/a",
+    how_to_file="Write to the grievance officer whose name and contact details the platform must display [ECOM-2020-R4-4].",
+    steps=["Find the grievance officer's details on the platform (often in the footer, Contact or Help pages).",
+           "Send your complaint in writing and keep a copy and proof of sending.",
+           "Note the date: the officer has set time limits to acknowledge and resolve it [ECOM-2020-R4-5]."],
+    src="ECOM", q=("(4) Every e-commerce entity shall establish an adequate grievance redressal mechanism", "designation of such officer on its platform."),
+    notes="Duty to appoint and display the officer, from rule 4(4) of the principal Rules."))
+
 DEADLINES = [
+    dict(id="DL-GRIEVANCE-ACK-48H", description="The grievance officer must acknowledge your complaint within forty-eight hours of receiving it.",
+         period="PT48H", from_event="receipt of the complaint by the grievance officer", provision_id="ECOM-2020-R4-5",
+         src="ECOM", q=("(5) Every e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4)", "within one month from the date of receipt of the complaint."),
+         notes="Same period in the 2026 amended wording (ECOM-2020-R4-5-AMEND-2026)."),
+    dict(id="DL-GRIEVANCE-REDRESS-1M", description="The grievance officer must resolve your complaint within one month of receiving it.",
+         period="P1M", from_event="the date of receipt of the complaint", provision_id="ECOM-2020-R4-5",
+         src="ECOM", q=("(5) Every e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4)", "within one month from the date of receipt of the complaint."),
+         notes="Same period in the 2026 amended wording (ECOM-2020-R4-5-AMEND-2026)."),
     dict(id="DL-COMPLAINT-2Y", description="File within two years of the date the problem (cause of action) arose; a late complaint needs sufficient cause.",
          period="P2Y", from_event="the date on which the cause of action has arisen", provision_id="CPA-2019-S69-1",
          src="CPA", q=("69. (1) The District Commission, the State Commission or the National Commission shall not admit a complaint", "the cause of action has arisen."), notes=NOTE_CPA),
@@ -256,6 +300,11 @@ def edge_specs() -> list[dict]:
     for f in ("district-commission", "state-commission", "national-commission"):
         e.append(dict(frm=f, rel="SUBJECT_TO", to="DL-COMPLAINT-2Y", quote_of="CPA-2019-S69-1"))
     e.append(dict(frm="DL-COMPLAINT-2Y", rel="DEFINED_BY", to="CPA-2019-S69-1"))
+    # CC-7: the grievance officer route
+    e.append(dict(frm="ECOM-2020-R4-4", rel="ENFORCED_IN", to="platform-grievance-officer", quote_of="ECOM-2020-R4-4"))
+    for dl in ("DL-GRIEVANCE-ACK-48H", "DL-GRIEVANCE-REDRESS-1M"):
+        e.append(dict(frm="platform-grievance-officer", rel="SUBJECT_TO", to=dl, quote_of="ECOM-2020-R4-5"))
+        e.append(dict(frm=dl, rel="DEFINED_BY", to="ECOM-2020-R4-5"))
     # MAY_ENGAGE: clause type -> provision, only where the quoted text supports it. Rationale says why.
     may = [
         ("auto_renewal_trap", "CPA-2019-S2-47", "A renewal or charge the consumer did not knowingly agree to can be an unfair or deceptive practice used to sell a service."),
