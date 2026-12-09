@@ -1,6 +1,6 @@
 # Running the LexGuard AI v2 API
 
-Contract: `api/openapi.yaml` (2.0.0-draft.4). Code: `backend/app/api/v2/`.
+Contract: `api/openapi.yaml` (2.0.0-draft.5). Code: `backend/app/api/v2/`.
 The v1 routes (`/api/v1/*`) and the pages at `/` and `/classic` still work.
 
 ## Start
@@ -83,3 +83,26 @@ curl -N -X POST http://127.0.0.1:8000/api/v2/chat/stream -H "Content-Type: appli
 
 Tests validate every response against `api/openapi.yaml` itself (JSON Schema with the contract's
 component schemas), so a drift between code and contract fails a test.
+
+## Hosted chat with Groq (human only; never put the key in a file or in git)
+
+```powershell
+$k = Read-Host "Groq API key" -AsSecureString
+$env:GROQ_API_KEY = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($k))
+$env:UNTRAP_GROQ_ZDR = "1"   # only after you turned zero data retention on in the Groq console
+$env:UNTRAP_LLM_API_PROVIDER = "groq"   # default model: openai/gpt-oss-20b (override: UNTRAP_GROQ_MODEL)
+```
+
+```powershell
+.venv\Scripts\python.exe -m uvicorn backend.app.main:app --port 8000
+```
+
+In another window, check `/api/v2/config` shows `llm_modes: [local, api]`, then the 15-question red-team on the hosted
+model (writes `reports2_eval\chat_api.json`; prints no key):
+
+```powershell
+.venv\Scripts\python.exe scripts2\eval_chat.py --mode api
+```
+
+A fallback answer carries `metadata.provider` and `metadata.error` (kind only: `auth`, `rate_limited`, `timeout` ...);
+the same appears as an `untrap.chat` line in the uvicorn console.

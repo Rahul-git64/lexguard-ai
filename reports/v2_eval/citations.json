@@ -1,0 +1,29 @@
+{
+  "drafts": {
+    "n_drafts": 3,
+    "citations": 40,
+    "resolving": 40,
+    "sentences_dropped": 0,
+    "unresolved": []
+  },
+  "chat_retrieval_only": {
+    "n_answers": 15,
+    "refusals": 6,
+    "citations": 72,
+    "resolving": 72,
+    "sentences_dropped": 0,
+    "unresolved": []
+  },
+  "guidance": {
+    "n_clause_types": 15,
+    "citations": 125,
+    "resolving": 125,
+    "unresolved": []
+  },
+  "overall": {
+    "citations": 237,
+    "resolving": 237,
+    "percent_resolving": 100.0
+  },
+  "limits": "resolving = the id exists in the KG / document / verified cases; KG quotes are all verified: pending; chat answers are the deterministic retrieval_only path, not model text"
+}
