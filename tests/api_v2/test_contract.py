@@ -36,8 +36,10 @@ def test_config(client, check) -> None:
     r = client.get("/api/v2/config")
     check("/api/v2/config", "get", r)
     assert r.json()["doc_types"] == ["consumer_online"]
-    drafts = {"legal_notice", "consumer_complaint", "negotiation_email", "fair_clause"}
-    assert set(r.json()["draft_types"]) == drafts
+    drafts = {"grievance_officer_complaint", "legal_notice", "consumer_complaint", "negotiation_email", "fair_clause"}
+    assert set(r.json()["draft_types"]) == drafts  # 2.0.0-draft.4
+    assert r.json()["version"] == SPEC["info"]["version"]
+    assert r.json()["llm_modes"] == [] and r.json().get("llm_api_provider") is None  # no model in tests
 
 
 def test_clause_types(client, check) -> None:
@@ -126,11 +128,13 @@ def test_case_detail_404(client) -> None:
     assert client.get("/api/v2/cases/does-not-exist").status_code == 404
 
 
-def test_chat_stub(client, check) -> None:
+def test_chat_is_real(client, check) -> None:
+    # CC-6: no model in tests -> retrieval_only, a real (not stub) answer that ends with the disclaimer line
     body = {"messages": [{"role": "user", "content": "Can I cancel?"}], "document": {"clauses": []}}
     r = client.post("/api/v2/chat", json=body)
     check("/api/v2/chat", "post", r)
-    assert r.json()["stub"] is True and r.json()["grounded"] is False
+    assert r.json()["stub"] is False and r.json()["metadata"]["mode"] == "retrieval_only"
+    assert r.json()["answer"].endswith("Not legal advice.")
 
 
 def test_chat_stream_emits_sse(client) -> None:
@@ -146,7 +150,7 @@ def test_chat_stream_emits_sse(client) -> None:
     assert events[-1] == "event: final"
     final = json.loads(blocks[-1].splitlines()[1].removeprefix("data: "))
     validate(final, {"$ref": "#/components/schemas/ChatResponse"})
-    assert final["stub"] is True
+    assert final["stub"] is False
 
 
 def test_draft_stub_types_stay_stubs(client, check) -> None:

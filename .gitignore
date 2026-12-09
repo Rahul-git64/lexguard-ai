@@ -31,3 +31,7 @@ data/catalogs/raw_pages/
 # meta.json keeps source_url + sha256, so any original can be re-downloaded and checked.
 data/cases/*/original.*
 legal/sources/*.pdf
+
+# local secrets (CC-6): never commit; .env.example lists the names
+.env
+.env.local

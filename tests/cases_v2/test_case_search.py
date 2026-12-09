@@ -98,18 +98,21 @@ def test_every_chunk_passage_is_a_substring(ix) -> None:
         assert p and p in text and text[c["char_start"]: c["char_end"]] == p
 
 
-def _make_verified(ix, monkeypatch, case_id: str) -> None:
-    entry = dict(ix.library[case_id])
-    entry["status"] = "verified"
-    monkeypatch.setitem(ix.library, case_id, entry)
+def _review_state(ix, monkeypatch, verified: set[str] = frozenset(), draft: set[str] = frozenset()) -> None:
+    """Pin every case's review status for one test, independent of the live review in data/cases (which is not
+    touched): the listed ids are verified / draft, every other case is "collected" (unreviewed)."""
+    lib = {cid: {**e, "status": "verified" if cid in verified else "draft" if cid in draft else "collected"}
+           for cid, e in ix.library.items()}
+    monkeypatch.setattr(ix, "library", lib)
 
 
 @needs_index
 def test_default_returns_only_verified(ix, monkeypatch) -> None:
     monkeypatch.delenv("LEXGUARD_INCLUDE_UNVERIFIED", raising=False)
     q = "automatic renewal of subscription and auto debit without consent"
-    assert all(ix.library[r["case_id"]]["status"] == "verified" for r in ix.search(q, "auto_renewal_trap"))
-    _make_verified(ix, monkeypatch, "ccpa-2025-axelia-pharmeasy")
+    _review_state(ix, monkeypatch)
+    assert ix.search(q, "auto_renewal_trap") == [], "nothing verified -> nothing returned"
+    _review_state(ix, monkeypatch, verified={"ccpa-2025-axelia-pharmeasy"})
     res = ix.search(q, "auto_renewal_trap")
     assert [r["case_id"] for r in res] == ["ccpa-2025-axelia-pharmeasy"]
     r = res[0]
@@ -121,6 +124,7 @@ def test_default_returns_only_verified(ix, monkeypatch) -> None:
 
 @needs_index
 def test_dev_flag_includes_collected_with_prefix(ix, monkeypatch) -> None:
+    _review_state(ix, monkeypatch)
     monkeypatch.setenv("LEXGUARD_INCLUDE_UNVERIFIED", "1")
     res = ix.search("hidden charges added at checkout drip pricing", None, top_k=10)
     assert res, "expected unverified matches under the dev flag"
@@ -150,8 +154,9 @@ def test_filters(ix, monkeypatch) -> None:
 @needs_index
 def test_detail_verified_only(ix, monkeypatch) -> None:
     monkeypatch.delenv("LEXGUARD_INCLUDE_UNVERIFIED", raising=False)
+    _review_state(ix, monkeypatch, draft={"ccpa-2024-zomato"})
     assert ix.detail("ccpa-2025-axelia-pharmeasy") is None
-    _make_verified(ix, monkeypatch, "ccpa-2025-axelia-pharmeasy")
+    _review_state(ix, monkeypatch, verified={"ccpa-2025-axelia-pharmeasy"}, draft={"ccpa-2024-zomato"})
     d = ix.detail("ccpa-2025-axelia-pharmeasy")
     text = ix.library["ccpa-2025-axelia-pharmeasy"]["text"]
     assert d is not None and d["clause_types"] == ["auto_renewal_trap"]
@@ -184,14 +189,18 @@ def test_api_search_and_guidance_verified_only(client, check, monkeypatch) -> No
     check("/api/v2/cases/search", "post", r)
     ix = case_search.get_index()
     assert all(ix.library[x["case_id"]]["status"] == "verified" for x in r.json()["results"])
+    _review_state(ix, monkeypatch, verified={"ccpa-2025-axelia-pharmeasy"})
+    r = client.post("/api/v2/cases/search", json={"finding": f})
+    assert [x["case_id"] for x in r.json()["results"]] == ["ccpa-2025-axelia-pharmeasy"]
     g = client.post("/api/v2/findings/guidance", json={"finding": f}).json()
     assert all(ix.library[c]["status"] == "verified" for c in g["related_case_ids"])
 
     monkeypatch.setenv("LEXGUARD_INCLUDE_UNVERIFIED", "1")
     r = client.post("/api/v2/cases/search", json={"finding": f, "top_k": 5})
     check("/api/v2/cases/search", "post", r)
+    assert any(x["title"].startswith("[UNVERIFIED] ") for x in r.json()["results"])
     for x in r.json()["results"]:
-        assert x["title"].startswith("[UNVERIFIED] ")
+        assert x["title"].startswith("[UNVERIFIED] ") == (ix.library[x["case_id"]]["status"] != "verified")
         assert x["matched_passage"] in ix.library[x["case_id"]]["text"]
     g = client.post("/api/v2/findings/guidance", json={"finding": f}).json()
     assert all(ix.library[c]["status"] == "verified" for c in g["related_case_ids"]), "guidance ignores the dev flag"

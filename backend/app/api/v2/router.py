@@ -1,19 +1,20 @@
 """`/api/v2` router: contract-first skeleton (CC-2).
 
-`/analyze`, `/health`, `/config`, `/knowledge/clause-types`, `/findings/guidance` (CC-4) and
-`/cases/*` (CC-5) are real. Everything else returns clearly-marked sample data with `"stub": true`.
+`/analyze`, `/health`, `/config`, `/knowledge/clause-types`, `/findings/guidance` (CC-4), `/cases/*` (CC-5),
+`/draft` (CC-7) and `/chat`, `/chat/stream` (CC-6) are real. The two stub draft types return clearly-marked
+sample data with `"stub": true`.
 """
 
 from __future__ import annotations
 
-import json
+import os
 import time
-from collections.abc import Iterator
+from collections import deque
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from backend.app.api.v2 import mapping, stubs
+from backend.app.api.v2 import mapping
 from backend.app.api.v2.models import (
     AnalyzeRequest,
     CaseDetail,
@@ -32,10 +33,11 @@ from backend.app.api.v2.models import (
     Report,
 )
 
-API_VERSION = "2.0.0-draft.3"
+API_VERSION = "2.0.0-draft.4"
 MAX_TEXT_CHARS = 200_000
 _NO_TEXT_MSG = "No readable text was found in the file. Try pasting the text instead."
-DRAFT_TYPES = ["legal_notice", "consumer_complaint", "negotiation_email", "fair_clause"]
+DRAFT_TYPES = ["grievance_officer_complaint", "legal_notice", "consumer_complaint", "negotiation_email",
+               "fair_clause"]
 
 router = APIRouter(prefix="/api/v2")
 
@@ -45,17 +47,34 @@ def _refusal(reason: str, message: str) -> JSONResponse:
     return JSONResponse(status_code=422, content=Refusal(reason=reason, message=message).model_dump())  # type: ignore[arg-type]
 
 
-_ollama_cache: dict[str, object] = {"t": 0.0, "model": None}
-
-
 def _local_llm_model() -> str | None:
-    """Ollama model name if reachable (cached 15 s so /health and /config stay cheap)."""
-    now = time.monotonic()
-    if now - float(_ollama_cache["t"]) > 15:  # type: ignore[arg-type]
-        from backend.app import lexguard
+    from backend.app.v2 import llm
 
-        _ollama_cache.update(t=now, model=lexguard.pick_model())
-    return _ollama_cache["model"]  # type: ignore[return-value]
+    return llm.local_model()
+
+
+# per-IP limit on /chat (DESIGN: cost and abuse); counters only, no content
+_hits: dict[str, deque[float]] = {}
+
+
+def _rate_limited(request: Request) -> bool:
+    limit = int(os.environ.get("UNTRAP_CHAT_RATE_PER_MIN") or 20)
+    if limit <= 0:
+        return False
+    ip = request.client.host if request.client else "unknown"
+    now = time.monotonic()
+    q = _hits.setdefault(ip, deque())
+    while q and now - q[0] > 60:
+        q.popleft()
+    if len(q) >= limit:
+        return True
+    q.append(now)
+    if len(_hits) > 10_000:
+        _hits.clear()
+    return False
+
+
+_RATE_MSG = {"detail": "Too many questions in a minute. Please wait a little and try again."}
 
 
 def _predictor():
@@ -82,18 +101,19 @@ def health() -> dict[str, object]:
         classifier = "ok"
     except Exception:  # noqa: BLE001
         classifier = "unavailable"
-    from backend.app.v2 import case_search
+    from backend.app.v2 import case_search, llm
 
     case_library, case_dense = case_search.status()
+    components_kg = _kg_status()
     components = {
         "classifier": classifier,
-        "knowledge_graph": _kg_status(),
+        "knowledge_graph": components_kg,
         "case_library": case_library,
         "case_dense": case_dense,
-        "chat": "stub",
-        "drafter": "stub",
+        "chat": "ok" if components_kg == "ok" else "unavailable",
+        "drafter": "ok" if components_kg == "ok" else "unavailable",
         "llm_local": "ok" if _local_llm_model() else "unavailable",
-        "llm_api": "unavailable",
+        "llm_api": "ok" if llm.api_provider() else "unavailable",
     }
     return {"status": "ok" if classifier == "ok" else "degraded", "components": components}
 
@@ -103,10 +123,23 @@ def config() -> dict[str, object]:
     return {
         "version": API_VERSION,
         "doc_types": ["consumer_online"],
-        "llm_modes": ["local"] if _local_llm_model() else [],
+        "llm_modes": _llm_modes(),
+        "llm_api_provider": _api_provider_name(),
         "draft_types": DRAFT_TYPES,
         "draft_type_status": _draft_type_status(),
     }
+
+
+def _llm_modes() -> list[str]:
+    from backend.app.v2 import llm
+
+    return llm.available_modes()
+
+
+def _api_provider_name() -> str | None:
+    from backend.app.v2 import llm
+
+    return llm.api_provider_name() if llm.api_provider() else None
 
 
 def _draft_type_status() -> dict[str, str]:
@@ -232,23 +265,28 @@ def case_detail(case_id: str):  # noqa: ANN201
     return d
 
 
-# --------------------------------------------------------------------------- stub endpoints
+# --------------------------------------------------------------------------- chat (CC-6)
 @router.post("/chat", response_model=ChatResponse, response_model_exclude_none=True)
-def chat(req: ChatRequest) -> dict[str, object]:
-    return stubs.chat()
+def chat(req: ChatRequest, request: Request):  # noqa: ANN201
+    """Grounded answer from the document, the KG and verified cases. Uses only the provider the user
+    selected (llm_mode); without one, retrieval_only. Nothing is logged except counts and timings."""
+    if _rate_limited(request):
+        return JSONResponse(status_code=429, content=_RATE_MSG)
+    from backend.app.v2 import chat as chat_mod
+
+    return chat_mod.answer(req.model_dump())
 
 
 @router.post("/chat/stream")
-def chat_stream(req: ChatRequest) -> StreamingResponse:
-    """Server-Sent Events: several `token` events, then one `final` (ChatResponse JSON)."""
-    final = stubs.chat()
+def chat_stream(req: ChatRequest, request: Request):  # noqa: ANN201
+    """Server-Sent Events: `token` events carry only text that already passed the citation check, then one
+    `final` (ChatResponse JSON), or `error`."""
+    if _rate_limited(request):
+        return JSONResponse(status_code=429, content=_RATE_MSG)
+    from backend.app.v2 import chat as chat_mod
 
-    def events() -> Iterator[str]:
-        for word in str(final["answer"]).split(" "):
-            yield f"event: token\ndata: {word} \n\n"
-        yield f"event: final\ndata: {json.dumps(final)}\n\n"
-
-    return StreamingResponse(events(), media_type="text/event-stream")
+    return StreamingResponse(chat_mod.stream(req.model_dump()), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 
 @router.post("/draft", response_model=DraftResponse, response_model_exclude_none=True)
