@@ -36,7 +36,7 @@ def test_config(client, check) -> None:
     r = client.get("/api/v2/config")
     check("/api/v2/config", "get", r)
     assert r.json()["doc_types"] == ["consumer_online"]
-    drafts = {"grievance_officer_complaint", "legal_notice", "consumer_complaint", "negotiation_email", "fair_clause"}
+    drafts = {"grievance_officer_complaint", "legal_notice", "consumer_complaint", "negotiation_email", "fair_clause"}  # noqa: E501
     assert set(r.json()["draft_types"]) == drafts  # 2.0.0-draft.4
     assert r.json()["version"] == SPEC["info"]["version"]
     assert r.json()["llm_modes"] == [] and r.json().get("llm_api_provider") is None  # no model in tests

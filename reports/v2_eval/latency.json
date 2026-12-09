@@ -1,0 +1,64 @@
+{
+  "machine": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD / Windows 11",
+  "python": "3.13.3",
+  "runs_per_call": 5,
+  "llm": "none (rule + classifier path)",
+  "calls": {
+    "analyze_text": {
+      "input_chars": 1176,
+      "n": 5,
+      "cold_ms": 4956,
+      "median_ms": 52,
+      "max_ms": 4956,
+      "min_ms": 51
+    },
+    "analyze_pdf": {
+      "input_bytes": 2538,
+      "n": 5,
+      "cold_ms": 225,
+      "median_ms": 55,
+      "max_ms": 225,
+      "min_ms": 54
+    },
+    "analyze_photo": {
+      "input_bytes": 69568,
+      "n": 3,
+      "cold_ms": 1699,
+      "median_ms": 957,
+      "max_ms": 1699,
+      "min_ms": 952
+    },
+    "guidance": {
+      "n": 5,
+      "cold_ms": 920,
+      "median_ms": 45,
+      "max_ms": 920,
+      "min_ms": 45
+    },
+    "case_search": {
+      "n": 5,
+      "cold_ms": 34,
+      "median_ms": 39,
+      "max_ms": 44,
+      "min_ms": 33
+    },
+    "draft": {
+      "n": 5,
+      "cold_ms": 147,
+      "median_ms": 117,
+      "max_ms": 147,
+      "min_ms": 85
+    },
+    "chat_retrieval_only": {
+      "n": 5,
+      "cold_ms": 505,
+      "median_ms": 483,
+      "max_ms": 506,
+      "min_ms": 432
+    },
+    "chat_local": {
+      "skipped": "Ollama not running during this measurement"
+    }
+  },
+  "ollama_up": false
+}

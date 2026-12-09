@@ -33,7 +33,7 @@ from backend.app.api.v2.models import (
     Report,
 )
 
-API_VERSION = "2.0.0-draft.4"
+API_VERSION = "2.0.0-draft.5"
 MAX_TEXT_CHARS = 200_000
 _NO_TEXT_MSG = "No readable text was found in the file. Try pasting the text instead."
 DRAFT_TYPES = ["grievance_officer_complaint", "legal_notice", "consumer_complaint", "negotiation_email",
