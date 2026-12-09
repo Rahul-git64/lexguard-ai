@@ -38,3 +38,28 @@ export type GuidanceGuideline = NonNullable<
 >[number];
 export type GuidanceReference = NonNullable<Guidance["references"]>[number];
 export type ChatCitation = ChatResponse["citations"][number];
+export type ChatMetadata = NonNullable<ChatResponse["metadata"]>;
+export type ChatRefusedReason = NonNullable<ChatResponse["refused_reason"]>;
+export type LlmApiProvider = NonNullable<Config["llm_api_provider"]>;
+
+export interface LlmProviderInfo {
+  id: LlmApiProvider;
+  name: string;
+  termsUrl: string;
+  termsLabel: string;
+}
+
+export const LLM_API_PROVIDERS: Record<LlmApiProvider, LlmProviderInfo> = {
+  groq: {
+    id: "groq",
+    name: "Groq",
+    termsUrl: "https://console.groq.com/docs/your-data",
+    termsLabel: "Groq data terms",
+  },
+  gemini: {
+    id: "gemini",
+    name: "Google Gemini (paid tier)",
+    termsUrl: "https://ai.google.dev/gemini-api/terms",
+    termsLabel: "Gemini API paid-tier terms",
+  },
+};

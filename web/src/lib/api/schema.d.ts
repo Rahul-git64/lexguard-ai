@@ -282,6 +282,17 @@ export interface paths {
                         "application/json": components["schemas"]["ChatResponse"];
                     };
                 };
+                /** @description Too many chat requests from this address (UNTRAP_CHAT_RATE_PER_MIN, default 20 per minute) */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            detail?: string;
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -302,6 +313,9 @@ export interface paths {
         /**
          * Same as /chat, streamed as Server-Sent Events
          * @description Events: `token` (data = text chunk), then one `final` (data = ChatResponse JSON), or `error`.
+         *     `token` events carry only text that already passed the citation check, sentence by sentence;
+         *     tokens are never retracted, and the concatenated tokens equal `final.answer`.
+         *     Multi-line token data is sent as several `data:` lines (standard SSE): join them with a newline.
          */
         post: {
             parameters: {
@@ -322,6 +336,17 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description Too many chat requests from this address (UNTRAP_CHAT_RATE_PER_MIN, default 20 per minute) */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            detail?: string;
+                        };
+                    };
                 };
             };
         };
@@ -487,6 +512,11 @@ export interface components {
             draft_type_status?: {
                 [key: string]: "ready" | "stub";
             };
+            /**
+             * @description Which hosted provider llm_mode "api" uses on this server; null when api is not available. The About page names it and links its data terms.
+             * @enum {string|null}
+             */
+            llm_api_provider?: "groq" | "gemini" | null;
         };
         /**
          * @description api = hosted model on a provider with no training and zero/limited retention.
@@ -745,11 +775,25 @@ export interface components {
             }[];
             /** @description false = the answer could not be supported by sources and says so */
             grounded: boolean;
-            /** @description e.g. asks how to defraud the other party */
-            refused_reason?: string;
+            /** @enum {string} */
+            refused_reason?: "unlawful_request" | "off_topic" | "no_question";
             suggested_questions?: string[];
             disclaimer: string;
             stub?: boolean;
+            /** @description Short plain notes shown outside the answer, e.g. a sentence was removed because its source could not be checked */
+            notes?: string[];
+            metadata?: {
+                /** @enum {string} */
+                mode?: "llm_local" | "llm_api" | "retrieval_only" | "none";
+                provider?: string | null;
+                model?: string | null;
+                /** @enum {string} */
+                intent?: "general" | "way_around" | "cancel" | "waiver" | "unsafe" | "off_topic";
+                sentences_dropped?: number;
+                kg_version?: string;
+            } & {
+                [key: string]: unknown;
+            };
         };
         /**
          * @description ready: grievance_officer_complaint, legal_notice, consumer_complaint. stub: negotiation_email, fair_clause (see Config.draft_type_status).
@@ -802,6 +846,11 @@ export interface components {
              * @default false
              */
             allow_blanks: boolean;
+            /**
+             * @description The selected model may rephrase only the facts paragraph; changed numbers, ids, names, legal references or quotes keep the user's words, with a warning
+             * @default false
+             */
+            rephrase_facts: boolean;
         };
         DraftResponse: {
             title: string;

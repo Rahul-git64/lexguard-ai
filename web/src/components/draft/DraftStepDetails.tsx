@@ -33,6 +33,9 @@ export function DraftStepDetails({
   onToggleRemedy,
   allowBlanks,
   onAllowBlanksChange,
+  showRephraseOption,
+  rephraseFacts,
+  onRephraseFactsChange,
   submitting,
   validationNotice,
   onBack,
@@ -51,6 +54,9 @@ export function DraftStepDetails({
   onToggleRemedy: (r: RemedyWanted) => void;
   allowBlanks: boolean;
   onAllowBlanksChange: (val: boolean) => void;
+  showRephraseOption: boolean;
+  rephraseFacts: boolean;
+  onRephraseFactsChange: (val: boolean) => void;
   submitting: boolean;
   validationNotice: string | null;
   onBack: () => void;
@@ -230,8 +236,8 @@ export function DraftStepDetails({
           </div>
         </fieldset>
 
-        {/* Allow blanks checkbox */}
-        <div className="border-t border-dashed border-[var(--rule)] pt-4">
+        {/* Allow blanks & optional AI rephrase checkboxes */}
+        <div className="space-y-3 border-t border-dashed border-[var(--rule)] pt-4">
           <label className="flex items-start gap-2.5 text-sm text-[var(--ink)] cursor-pointer">
             <input
               id="draft-allow-blanks"
@@ -250,6 +256,28 @@ export function DraftStepDetails({
               </span>
             </span>
           </label>
+
+          {showRephraseOption && (
+            <label className="flex items-start gap-2.5 text-sm text-[var(--ink)] cursor-pointer">
+              <input
+                id="draft-rephrase-facts"
+                type="checkbox"
+                checked={rephraseFacts}
+                onChange={(e) => onRephraseFactsChange(e.target.checked)}
+                className="mt-1 h-4 w-4 accent-[var(--pen)] cursor-pointer"
+              />
+              <span>
+                <strong className="font-medium">
+                  Rephrase my facts in plain English
+                </strong>
+                <span className="block text-xs text-[var(--ink-muted)]">
+                  Polishes only your facts paragraph — law sections are never
+                  rewritten, and your original words are kept if any number,
+                  name, or date would change.
+                </span>
+              </span>
+            </label>
+          )}
         </div>
       </div>
 
