@@ -133,9 +133,10 @@ def test_penalty_defaults_to_the_ocr_quote(tmp_path: Path) -> None:
 def test_approve_yes_without_a_clause_type_is_refused(tmp_path: Path, capsys) -> None:
     cid = "ccpa-2024-indigo-interglobe"  # no clause type and no dark pattern in the sheet
     sheet, cases = _make_workspace(tmp_path, {cid: {"approve": "yes"}})
+    before = {p: p.read_bytes() for p in (cases / cid).iterdir()}  # the copied folder may already hold a reviewed meta.json
     assert apply_mod.run(sheet, cases, "N. Rahul", apply=True, schema_path=cases / "schema.json") == 1
     assert "proposed_dark_patterns" in capsys.readouterr().out
-    assert not (cases / cid / "meta.json").exists(), "nothing may be written when a row has an error"
+    assert {p: p.read_bytes() for p in (cases / cid).iterdir()} == before, "nothing may be written when a row has an error"
 
 
 def test_bad_values_and_edited_quotes(tmp_path: Path) -> None:

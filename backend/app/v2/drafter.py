@@ -10,7 +10,9 @@ template sections + knowledge-graph quotes -> CC-5 citation check -> draft.
   section is checked by backend.app.v2.citations; failing sentences are dropped and only counts are logged.
 - The Commission level comes from backend.app.kg.guidance.select_forums (the same function guidance uses).
 - Personal fields are never logged and never put into warnings or errors.
-- `rewrite_facts` is the single hook a later LLM step (CC-6) may use, for the facts paragraph only.
+- `rewrite_facts` is the only LLM step (CC-6): behind `rephrase_facts` (default off) the selected model may
+  rephrase the facts paragraph; anything new (a number, id, email, name, legal reference or quote) or any
+  failure keeps the user's own words.
 """
 
 from __future__ import annotations
@@ -95,9 +97,57 @@ def present(v: object) -> bool:
     return True
 
 
-def rewrite_facts(facts: str, llm_mode: str | None = None) -> str:  # noqa: ARG001
-    """CC-6 hook: may later rephrase ONLY the facts paragraph. Today it returns the user's words unchanged."""
-    return facts.strip()
+FACTS_SYSTEM = ("Rewrite the user's account of what happened as one clear, polite paragraph in plain English for a "
+                "formal letter. Keep every fact, name, number, date, amount and id exactly as given. Do not add facts, "
+                "opinions, laws, sections, deadlines or threats, and do not leave anything out. Reply with the "
+                "rewritten paragraph only.")
+FACTS_KEPT = "Your facts were kept as you wrote them, because the rephrased version could not be checked."
+FACTS_NO_MODEL = "Your facts were kept as you wrote them, because no AI model is available."
+_TOKENS = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\d[\d,./:-]*\d|\d")
+_WORDS = re.compile(r"[A-Za-z][\w'-]*")
+
+
+def facts_preserved(original: str, new: str) -> bool:
+    """True only if the rephrased text adds and drops no number/date/id/email, adds no capitalised name, and
+    contains no legal reference, quote or amount that the user's own text does not support."""
+    if not new or not 0.5 <= len(new) / max(len(original), 1) <= 1.8:
+        return False
+    if set(_TOKENS.findall(original)) != set(_TOKENS.findall(new)):
+        return False
+    known = {w.lower() for w in _WORDS.findall(original)}
+    for m in _WORDS.finditer(new):
+        w = m.group(0)
+        prev = new[: m.start()]
+        before = prev.rstrip()
+        starts_sentence = not before or before[-1] in ".!?:" or "\n" in prev[len(before):]
+        if w[0].isupper() and not starts_sentence and w.lower() not in known and w != "I":
+            return False
+    src = C.AllowList.of([C.Source("clause", "facts", "your facts", text=original)])
+    orig_n = C.norm_text(original)
+    return all(C.norm_text(f.text) in orig_n for f in C.check(new, src).failures)
+
+
+def rewrite_facts(facts: str, llm_mode: str | None = None, enabled: bool = False) -> tuple[str, str | None]:
+    """(facts text, warning or None). Off by default: the user's words, unchanged. When enabled, only the
+    provider the user selected is used; on any failure or doubt the original is kept. Never logs the text."""
+    original = facts.strip()
+    if not enabled or not original:
+        return original, None
+    from backend.app.v2 import llm
+
+    provider = llm.resolve(llm_mode)
+    if provider is None:
+        return original, FACTS_NO_MODEL
+    try:
+        new = provider.complete(FACTS_SYSTEM, [{"role": "user", "content": original}], max_tokens=600)
+    except llm.LLMError as e:
+        log.info("rephrase_facts failed: %s", e.kind)
+        return original, FACTS_KEPT
+    new = re.sub(r"<think>.*?</think>", "", new, flags=re.S | re.I).strip().strip('"').strip()
+    if not facts_preserved(original, new):
+        log.info("rephrase_facts rejected (changed details)")
+        return original, FACTS_KEPT
+    return new, None
 
 
 # --------------------------------------------------------------------------- draft context
@@ -188,7 +238,10 @@ def b_parties_complaint(c: Ctx) -> str:
 
 
 def b_facts(c: Ctx) -> str:
-    return rewrite_facts(str(c.v["facts"]), c.v.get("llm_mode"))
+    text, warning = rewrite_facts(str(c.v["facts"]), c.v.get("llm_mode"), bool(c.v.get("rephrase_facts")))
+    if warning:
+        c.warn(warning)
+    return text
 
 
 def b_terms(c: Ctx) -> str:
@@ -368,7 +421,7 @@ BUILDERS = {name[2:]: fn for name, fn in globals().items() if name.startswith("b
 def _values(req: dict) -> dict:
     details = dict(req.get("details") or {})
     vals = {k: v for k, v in details.items() if v is not None}
-    for key in ("claim_value_inr", "remedy_wanted", "llm_mode"):
+    for key in ("claim_value_inr", "remedy_wanted", "llm_mode", "rephrase_facts"):
         if req.get(key) is not None:
             vals[key] = req[key]
     return vals
@@ -426,7 +479,7 @@ def build_draft(kg: KnowledgeGraph, req: dict) -> dict:
                 vals.pop("claim_value_inr", None)
             placeholders.append(f["placeholder"])
     c = Ctx(kg, spec, vals, findings, req.get("signed"))
-    user_parts = [str(v) for k, v in vals.items() if k not in ("remedy_wanted", "llm_mode") and isinstance(v, str | int | float)]
+    user_parts = [str(v) for k, v in vals.items() if k not in ("remedy_wanted", "llm_mode", "rephrase_facts") and isinstance(v, str | int | float)]
     user_parts += [d for d in vals.get("documents") or []]
     for k in ("amount_inr", "claim_value_inr"):
         if isinstance(vals.get(k), int | float):
