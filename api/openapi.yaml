@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: LexGuard AI API v2
-  version: 2.0.0-draft.3
+  version: 2.0.0-draft.4
   description: |
     Contract between the backend (Claude Code, backend/) and the web app (Antigravity, web/).
     Owner: the human. Agents never edit this file; propose changes in docs/v2/CONTRACT_CHANGES.md.
@@ -124,7 +124,7 @@ paths:
           description: text/event-stream
   /api/v2/draft:
     post:
-      summary: Draft a document from a finding (types pending the dean's confirmation)
+      summary: Draft a document from one or more findings (deterministic; law only from the knowledge graph)
       requestBody:
         required: true
         content:
@@ -132,10 +132,36 @@ paths:
             schema: {$ref: "#/components/schemas/DraftRequest"}
       responses:
         "200":
-          description: Draft
+          description: Draft. If required facts are missing and allow_blanks is false, sections is empty, body_markdown is empty and missing_fields lists the questions (metadata.status = needs_details).
           content:
             application/json:
               schema: {$ref: "#/components/schemas/DraftResponse"}
+  /api/v2/draft/docx:
+    post:
+      summary: The same draft as /draft, as a Word file
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/DraftRequest"}
+      responses:
+        "200":
+          description: Word file, filename <draft_type>.docx
+          content:
+            application/vnd.openxmlformats-officedocument.wordprocessingml.document:
+              schema: {type: string, format: binary}
+        "422":
+          description: Required details are missing
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message: {type: string}
+                  missing_fields: {type: array, items: {$ref: "#/components/schemas/MissingField"}}
+        "501":
+          description: python-docx is not installed on the server
   /api/v2/knowledge/clause-types:
     get:
       summary: All clause types the system knows, with plain-English names (for filters and the about page)
@@ -157,6 +183,7 @@ components:
         components:
           type: object
           additionalProperties: {type: string, enum: [ok, unavailable, stub]}
+          description: "Includes case_dense: ok when the ONNX sentence encoder is loaded, unavailable when case search runs BM25-only."
     Config:
       type: object
       required: [doc_types, llm_modes, draft_types, version]
@@ -167,6 +194,10 @@ components:
           type: array
           items: {$ref: "#/components/schemas/LlmMode"}
         draft_types: {type: array, items: {$ref: "#/components/schemas/DraftType"}}
+        draft_type_status:
+          type: object
+          description: Per draft type, ready or stub. The web app hides or badges stub types.
+          additionalProperties: {type: string, enum: [ready, stub]}
     LlmMode:
       type: string
       enum: [api, local]
@@ -367,14 +398,25 @@ components:
         matched_passage: {type: string, description: Verbatim passage from the case text}
         source_url: {type: string}
     CaseDetail:
-      allOf:
-        - $ref: "#/components/schemas/CaseSummary"
-        - type: object
-          properties:
-            summary: {type: string}
-            key_passages: {type: array, items: {type: string}}
-            statute_ids: {type: array, items: {type: string}}
-            clause_types: {type: array, items: {type: string}}
+      description: Same fields as CaseSummary, but relevance and matched_passage are optional (no query on the detail page; the web app must not show relevance here).
+      type: object
+      required: [case_id, title, forum, date, source_url]
+      properties:
+        case_id: {type: string}
+        title: {type: string}
+        forum: {type: string}
+        forum_type: {type: string}
+        date: {type: string, format: date}
+        citation: {type: string}
+        outcome: {type: string}
+        penalty: {type: string}
+        relevance: {type: number, minimum: 0, maximum: 1}
+        matched_passage: {type: string}
+        source_url: {type: string}
+        summary: {type: string}
+        key_passages: {type: array, items: {type: string}}
+        statute_ids: {type: array, items: {type: string}}
+        clause_types: {type: array, items: {type: string}}
     ChatMessage:
       type: object
       required: [role, content]
@@ -423,8 +465,24 @@ components:
         stub: {type: boolean}
     DraftType:
       type: string
-      enum: [legal_notice, consumer_complaint, negotiation_email, fair_clause]
-      description: PENDING the dean's confirmation; may change.
+      enum: [grievance_officer_complaint, legal_notice, consumer_complaint, negotiation_email, fair_clause]
+      description: "ready: grievance_officer_complaint, legal_notice, consumer_complaint. stub: negotiation_email, fair_clause (see Config.draft_type_status)."
+    RemedyWanted:
+      type: string
+      enum: [refund, compensation, stop_practice, fix_service, void_unfair_terms, cancel_subscription]
+    MissingField:
+      type: object
+      required: [field, question]
+      properties:
+        field: {type: string}
+        question: {type: string, description: Plain-English question to ask the user}
+    DraftSection:
+      type: object
+      required: [heading, body, citation_ids]
+      properties:
+        heading: {type: string}
+        body: {type: string}
+        citation_ids: {type: array, items: {type: string}}
     DraftRequest:
       type: object
       required: [draft_type, finding]
@@ -442,7 +500,22 @@ components:
             dates: {type: string}
             amount_inr: {type: number}
             facts: {type: string}
+            user_email: {type: string}
+            user_phone: {type: string}
+            order_or_account_id: {type: string}
+            purchase_date: {type: string}
+            problem_date: {type: string}
+            place: {type: string}
+            reply_within_days: {type: integer, minimum: 1, maximum: 365}
+            letter_date: {type: string}
+            remedy_details: {type: string}
+            documents: {type: array, items: {type: string}}
         llm_mode: {$ref: "#/components/schemas/LlmMode"}
+        findings: {type: array, items: {$ref: "#/components/schemas/Finding"}, description: More findings in one draft}
+        signed: {type: boolean}
+        claim_value_inr: {type: number, minimum: 0}
+        remedy_wanted: {type: array, items: {$ref: "#/components/schemas/RemedyWanted"}}
+        allow_blanks: {type: boolean, default: false, description: "true: missing facts become visible [PLACEHOLDERS] instead of questions"}
     DraftResponse:
       type: object
       required: [title, body_markdown, citations, placeholders, disclaimer]
@@ -453,6 +526,19 @@ components:
         placeholders: {type: array, items: {type: string}, description: Fields the user must still fill}
         disclaimer: {type: string}
         stub: {type: boolean}
+        sections: {type: array, items: {$ref: "#/components/schemas/DraftSection"}}
+        warnings: {type: array, items: {type: string}}
+        missing_fields: {type: array, items: {$ref: "#/components/schemas/MissingField"}}
+        metadata:
+          type: object
+          properties:
+            draft_type: {type: string}
+            spec_version: {type: string}
+            kg_version: {type: string}
+            status: {type: string, enum: [ready, needs_details, stub]}
+            pending_check: {type: array, items: {type: string}}
+            sentences_dropped: {type: integer}
+          additionalProperties: true
     ClauseType:
       type: object
       required: [id, name, description]
