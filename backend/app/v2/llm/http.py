@@ -16,6 +16,8 @@ from collections.abc import Iterator
 from backend.app.v2.llm.base import LLMError
 
 urlopen = urllib.request.urlopen  # replaced in tests
+# Groq sits behind Cloudflare, which rejects the default "Python-urllib" agent with 403 (seen as "auth").
+USER_AGENT = "LexGuard-AI/2.0"
 
 
 def _kind_for_status(code: int) -> str:
@@ -30,7 +32,7 @@ def _kind_for_status(code: int) -> str:
 
 def _open(url: str, payload: dict, headers: dict[str, str], timeout: float):  # noqa: ANN202
     req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), method="POST",
-                                 headers={"Content-Type": "application/json", **headers})
+                                 headers={"Content-Type": "application/json", "User-Agent": USER_AGENT, **headers})
     try:
         return urlopen(req, timeout=timeout)  # noqa: S310 (fixed provider URLs only)
     except urllib.error.HTTPError as e:
