@@ -1,0 +1,19 @@
+{
+  "case_id": "ccpa-2026-pavitra-rishta",
+  "title": "In matter Of Pavitra Rishta Match Making LLP",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2026-08-14",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/ab108991b63f5b9f2f088f1f9cdfb846f2d29a76d145d63595dfc9a206acda07.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "fe063c1614c2294b489516bebf786ccd3d9714f4c6b1495c1129abe6a55f039c",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "original_in_git": false,
+  "status": "withdrawn",
+  "verified_by": "N. Rahul",
+  "verified_on": "2026-12-09",
+  "withdrawn_reason": "Real order checked by reviewer; set aside because no clause type or dark pattern tag fits yet."
+}

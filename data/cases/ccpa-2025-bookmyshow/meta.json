@@ -1,0 +1,36 @@
+{
+  "case_id": "ccpa-2025-bookmyshow",
+  "title": "BookMyShow",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2025-02-11",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/bookmyshow.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "9d2982f883e9e6abb6566fd295c03555da43fc6b88a00eab986846aa84477d6b",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "original_in_git": false,
+  "parties": {
+    "complainant": [
+      "Central Consumer Protection Authority"
+    ],
+    "respondent": [
+      "BookMyShow"
+    ],
+    "individuals_initialised": false
+  },
+  "outcome": "The order issues directions or closes the matter without a penalty (see outcome_quote).",
+  "outcome_quote": "CCPA hereby issues the following directions to the Opposite Party:\n\na. Furnish details regarding the initiation of the BookASmile initiative, including\n\nthe total amount received through this initiative.",
+  "penalty": null,
+  "statute_ids": [],
+  "clause_types": [],
+  "dark_patterns": [
+    "basket_sneaking"
+  ],
+  "status": "verified",
+  "verified_by": "N. Rahul",
+  "verified_on": "2026-12-09",
+  "verification": "checked_by_team"
+}

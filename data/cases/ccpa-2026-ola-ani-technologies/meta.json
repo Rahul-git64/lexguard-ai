@@ -1,0 +1,36 @@
+{
+  "case_id": "ccpa-2026-ola-ani-technologies",
+  "title": "In matter Of misleading advertisement, unfair trade practices, violation of consumer rights and use of dark patterns by ANI Technologies Private Limited (operating under the brand name ‘Ola’).",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2026-11-10",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/f9862b3d98c685b4bffb22c3016c50b859ae714fc64fdb786d248eb437ffc740.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "6f2bdec4e51f9e15e8eac514a563555cc8721338ce747a54f3c8fd476404fe19",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "original_in_git": false,
+  "parties": {
+    "complainant": [
+      "Central Consumer Protection Authority"
+    ],
+    "respondent": [
+      "ANI Technologies Private Limited"
+    ],
+    "individuals_initialised": false
+  },
+  "outcome": "The order directs the respondent to pay a penalty (see penalty and outcome_quote).",
+  "outcome_quote": "the opposite party is directed to\npay a penalty of 710,00,000/- (Rupees Ten Lakh only) under Section 21(2) of the\nConsumer Protection Act, 2019 for the misleading advertisement found hereinabove,\nwithin 15 days of receipt of this Order.",
+  "penalty": "₹10,00,000",
+  "statute_ids": [],
+  "clause_types": [],
+  "dark_patterns": [
+    "confirm_shaming"
+  ],
+  "status": "verified",
+  "verified_by": "N. Rahul",
+  "verified_on": "2026-12-09",
+  "verification": "checked_by_team"
+}

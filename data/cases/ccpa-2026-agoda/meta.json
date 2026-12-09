@@ -1,0 +1,19 @@
+{
+  "case_id": "ccpa-2026-agoda",
+  "title": "In matter Of Agoda Company Pte. Ltd.",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2026-10-14",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/46da5721570739f2b13ee203ed40850e635750308e46d803f4019c226c8604e7.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "41b90f92333fe9459b91106557562f358fa390ca17675dda160bfa7581fbd08d",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "original_in_git": false,
+  "status": "withdrawn",
+  "verified_by": "N. Rahul",
+  "verified_on": "2026-12-09",
+  "withdrawn_reason": "Real order checked by reviewer; set aside because no clause type or dark pattern tag fits yet."
+}

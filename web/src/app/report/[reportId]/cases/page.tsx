@@ -55,9 +55,16 @@ export default function ReportCasesPage() {
   React.useEffect(() => {
     if (!report || !searchKey) return;
     let active = true;
+    const fallbackQuery =
+      !activeFinding && !query.trim() && report.findings.length > 0
+        ? report.findings
+            .slice(0, 3)
+            .map((f) => f.title)
+            .join(" ")
+        : undefined;
     searchCases({
       finding: activeFinding,
-      query: query.trim() || undefined,
+      query: query.trim() || fallbackQuery,
       top_k: 10,
       filters:
         forumType || validYear
@@ -204,17 +211,18 @@ export default function ReportCasesPage() {
           <Skeleton className="h-44 w-full" />
         </div>
       ) : !response || response.results.length === 0 ? (
-        <Card>
-          <CardContent className="p-8 text-center space-y-3">
-            <h2 className="font-serif text-xl font-bold text-[var(--ink)]">
-              {response?.note || "No close matches in our library"}
-            </h2>
-            <p className="mx-auto max-w-md text-sm text-[var(--ink-muted)]">
-              We never invent cases to fill empty results. Try broadening your
-              forum or year filter, or check the statute guidance on the finding
-              page.
-            </p>
-            <div className="pt-2 flex flex-wrap justify-center gap-2.5">
+        <div className="rounded-[2px] border border-dashed border-[var(--rule)] bg-[var(--paper-warm)] p-8 text-center space-y-3">
+          <h2 className="font-serif text-xl font-bold text-[var(--ink)]">
+            {response?.note || "No close matches in our library for this clause."}
+          </h2>
+          <p className="mx-auto max-w-md text-sm leading-relaxed text-[var(--ink-muted)]">
+            LexGuard only cites verified Indian consumer orders and court
+            judgments — we never invent cases to fill empty results. Try
+            broadening your search or check the statute guidance on the finding
+            page.
+          </p>
+          <div className="pt-2 flex flex-wrap justify-center gap-2.5">
+            {(query || forumType || yearFrom) && (
               <Button
                 type="button"
                 variant="outline"
@@ -227,12 +235,12 @@ export default function ReportCasesPage() {
               >
                 Reset filters
               </Button>
-              <Button size="sm" asChild>
-                <Link href={`/report/${reportId}`}>Back to Report</Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+            )}
+            <Button size="sm" asChild>
+              <Link href={`/report/${reportId}`}>Back to Report</Link>
+            </Button>
+          </div>
+        </div>
       ) : (
         <div className="space-y-5 pt-2">
           <div className="flex items-center justify-between text-xs text-[var(--ink-faint)]">

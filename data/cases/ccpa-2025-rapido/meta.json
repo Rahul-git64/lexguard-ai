@@ -1,0 +1,19 @@
+{
+  "case_id": "ccpa-2025-rapido",
+  "title": "In matter Of Rapido (Roppen Transportation Services Pvt Ltd.)",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2025-08-20",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1755685770-CCPA%20Final%20Order%20dated%2020.08.2025-%20Rapido.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "1d7b71319c8d3788a088367e4fbd6603659e9c729f1fa1a433e0aff1c355988d",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "original_in_git": false,
+  "status": "withdrawn",
+  "verified_by": "N. Rahul",
+  "verified_on": "2026-12-09",
+  "withdrawn_reason": "Real order checked by reviewer; set aside because no clause type or dark pattern tag fits yet."
+}

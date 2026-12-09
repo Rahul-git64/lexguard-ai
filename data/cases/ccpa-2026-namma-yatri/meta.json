@@ -1,0 +1,19 @@
+{
+  "case_id": "ccpa-2026-namma-yatri",
+  "title": "In matter Of Moving Tech Innovations Private Limited (Namma Yatri)",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2026-09-01",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/62527618144afbb83dbefc887b6472c0c97cbedb444a0675c1169bd13a1130f8.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "f2e69c585787ea828f2a1dd238fefbb75cbf1a1c40e5887984af1aa4d36e3433",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "original_in_git": false,
+  "status": "withdrawn",
+  "verified_by": "N. Rahul",
+  "verified_on": "2026-12-09",
+  "withdrawn_reason": "Real order checked by reviewer; set aside because no clause type or dark pattern tag fits yet."
+}

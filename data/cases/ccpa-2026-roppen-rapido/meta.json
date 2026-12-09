@@ -1,0 +1,37 @@
+{
+  "case_id": "ccpa-2026-roppen-rapido",
+  "title": "In matter Of Misleading advertisement, unfair trade practices and use of dark patterns by Roppen Transportation Services Private Limited (operating under the brand name 'Rapido').",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2026-08-31",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/7e222c5263554cdee2734ea3e37f0c5ad412ef8b2811a9f5bc4da7864d747baf.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "cf4f62f43db42653563adec190da1d011b4088bf9ab8949f20626dd380498b98",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "original_in_git": false,
+  "parties": {
+    "complainant": [
+      "Central Consumer Protection Authority"
+    ],
+    "respondent": [
+      "Roppen Transportation Services Private Limited"
+    ],
+    "individuals_initialised": false
+  },
+  "outcome": "The order directs the respondent to pay a penalty (see penalty and outcome_quote).",
+  "outcome_quote": "directed to pay a penalty of Rs. 10,00,000/-\n\n30\n\n(Rupees Ten Lakh) for misleading advertisement and unfair trade practice under\n\nConsumer Protection Act, 2019.",
+  "penalty": "penalty of Rs. 10,00,000/-",
+  "statute_ids": [],
+  "clause_types": [],
+  "dark_patterns": [
+    "confirm_shaming",
+    "interface_interference"
+  ],
+  "status": "verified",
+  "verified_by": "N. Rahul",
+  "verified_on": "2026-12-09",
+  "verification": "checked_by_team"
+}
