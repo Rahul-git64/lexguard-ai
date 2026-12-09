@@ -19,6 +19,7 @@ import type {
   Guidance,
   GuidanceRequest,
   Health,
+  MissingField,
   Refusal,
   Report,
 } from "./types";
@@ -317,4 +318,77 @@ export async function generateDraft(req: DraftRequest): Promise<DraftResponse> {
     },
     () => getStubDraft(req)
   );
+}
+
+export type DocxDownloadResult =
+  | { ok: true; blob: Blob; filename: string }
+  | {
+      ok: false;
+      status: 422;
+      message: string;
+      missing_fields: MissingField[];
+    }
+  | { ok: false; status: 501; message: string }
+  | { ok: false; status: number; message: string };
+
+export async function downloadDraftDocx(
+  req: DraftRequest
+): Promise<DocxDownloadResult> {
+  try {
+    const res = await fetch(`${API_BASE}/api/v2/draft/docx`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(req),
+    });
+
+    if (res.status === 200) {
+      const blob = await res.blob();
+      const cd = res.headers.get("content-disposition") || "";
+      const m = cd.match(/filename="?([^";]+)"?/i);
+      const filename = m?.[1] || `${req.draft_type}.docx`;
+      return { ok: true, blob, filename };
+    }
+
+    if (res.status === 422) {
+      let message = "Some required details are missing before we can build the Word file.";
+      let missing_fields: MissingField[] = [];
+      try {
+        const body = (await res.json()) as {
+          message?: string;
+          missing_fields?: MissingField[];
+          detail?: { message?: string; missing_fields?: MissingField[] };
+        };
+        const payload = body.missing_fields ? body : body.detail ?? body;
+        if (payload.message) message = payload.message;
+        if (Array.isArray(payload.missing_fields)) {
+          missing_fields = payload.missing_fields;
+        }
+      } catch {
+        // Use default message
+      }
+      return { ok: false, status: 422, message, missing_fields };
+    }
+
+    if (res.status === 501) {
+      return {
+        ok: false,
+        status: 501,
+        message:
+          "Word download isn't available on this server — copy the text instead",
+      };
+    }
+
+    return {
+      ok: false,
+      status: res.status,
+      message: `Could not download Word file (HTTP ${res.status}). Copy the text instead.`,
+    };
+  } catch {
+    return {
+      ok: false,
+      status: 0,
+      message:
+        "Could not reach the server to build the Word file. Copy the text instead.",
+    };
+  }
 }

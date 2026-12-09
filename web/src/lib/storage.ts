@@ -1,7 +1,14 @@
-import type { ChatMessage, LlmMode, Report } from "./api/types";
+import type {
+  ChatMessage,
+  DraftType,
+  LlmMode,
+  RemedyWanted,
+  Report,
+} from "./api/types";
 
 const REPORT_PREFIX = "lexguard:report:";
 const CHAT_PREFIX = "lexguard:chat:";
+const DRAFT_PREFIX = "lexguard:draft:";
 const LAST_REPORT_KEY = "lexguard:last_report_id";
 const LLM_MODE_KEY = "lexguard:llm_mode";
 const THEME_KEY = "lexguard:theme";
@@ -124,5 +131,49 @@ export function loadThemePreference(): "light" | "dark" | null {
     return val === "light" || val === "dark" ? val : null;
   } catch {
     return null;
+  }
+}
+
+export interface StoredDraftDetails {
+  draft_type?: DraftType;
+  fields: Record<string, string>;
+  signed?: boolean;
+  claim_value_inr?: string;
+  remedy_wanted?: RemedyWanted[];
+  allow_blanks?: boolean;
+}
+
+export function saveDraftDetails(
+  reportId: string,
+  data: StoredDraftDetails
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(
+      `${DRAFT_PREFIX}${reportId}`,
+      JSON.stringify(data)
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadDraftDetails(reportId: string): StoredDraftDetails | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(`${DRAFT_PREFIX}${reportId}`);
+    if (!raw) return null;
+    return JSON.parse(raw) as StoredDraftDetails;
+  } catch {
+    return null;
+  }
+}
+
+export function clearDraftDetails(reportId: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(`${DRAFT_PREFIX}${reportId}`);
+  } catch {
+    // Ignore storage errors
   }
 }

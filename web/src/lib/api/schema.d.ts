@@ -340,7 +340,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Draft a document from a finding (types pending the dean's confirmation) */
+        /** Draft a document from one or more findings (deterministic; law only from the knowledge graph) */
         post: {
             parameters: {
                 query?: never;
@@ -354,7 +354,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Draft */
+                /** @description Draft. If required facts are missing and allow_blanks is false, sections is empty, body_markdown is empty and missing_fields lists the questions (metadata.status = needs_details). */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -362,6 +362,65 @@ export interface paths {
                     content: {
                         "application/json": components["schemas"]["DraftResponse"];
                     };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/draft/docx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The same draft as /draft, as a Word file */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DraftRequest"];
+                };
+            };
+            responses: {
+                /** @description Word file, filename <draft_type>.docx */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": string;
+                    };
+                };
+                /** @description Required details are missing */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                            missing_fields?: components["schemas"]["MissingField"][];
+                        };
+                    };
+                };
+                /** @description python-docx is not installed on the server */
+                501: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
             };
         };
@@ -414,6 +473,7 @@ export interface components {
         Health: {
             /** @enum {string} */
             status: "ok" | "degraded";
+            /** @description Includes case_dense: ok when the ONNX sentence encoder is loaded, unavailable when case search runs BM25-only. */
             components: {
                 [key: string]: "ok" | "unavailable" | "stub";
             };
@@ -423,6 +483,10 @@ export interface components {
             doc_types: "consumer_online"[];
             llm_modes: components["schemas"]["LlmMode"][];
             draft_types: components["schemas"]["DraftType"][];
+            /** @description Per draft type, ready or stub. The web app hides or badges stub types. */
+            draft_type_status?: {
+                [key: string]: "ready" | "stub";
+            };
         };
         /**
          * @description api = hosted model on a provider with no training and zero/limited retention.
@@ -632,7 +696,20 @@ export interface components {
             matched_passage: string;
             source_url: string;
         };
-        CaseDetail: components["schemas"]["CaseSummary"] & {
+        /** @description Same fields as CaseSummary, but relevance and matched_passage are optional (no query on the detail page; the web app must not show relevance here). */
+        CaseDetail: {
+            case_id: string;
+            title: string;
+            forum: string;
+            forum_type?: string;
+            /** Format: date */
+            date: string;
+            citation?: string;
+            outcome?: string;
+            penalty?: string;
+            relevance?: number;
+            matched_passage?: string;
+            source_url: string;
             summary?: string;
             key_passages?: string[];
             statute_ids?: string[];
@@ -675,10 +752,22 @@ export interface components {
             stub?: boolean;
         };
         /**
-         * @description PENDING the dean's confirmation; may change.
+         * @description ready: grievance_officer_complaint, legal_notice, consumer_complaint. stub: negotiation_email, fair_clause (see Config.draft_type_status).
          * @enum {string}
          */
-        DraftType: "legal_notice" | "consumer_complaint" | "negotiation_email" | "fair_clause";
+        DraftType: "grievance_officer_complaint" | "legal_notice" | "consumer_complaint" | "negotiation_email" | "fair_clause";
+        /** @enum {string} */
+        RemedyWanted: "refund" | "compensation" | "stop_practice" | "fix_service" | "void_unfair_terms" | "cancel_subscription";
+        MissingField: {
+            field: string;
+            /** @description Plain-English question to ask the user */
+            question: string;
+        };
+        DraftSection: {
+            heading: string;
+            body: string;
+            citation_ids: string[];
+        };
         DraftRequest: {
             draft_type: components["schemas"]["DraftType"];
             finding: components["schemas"]["Finding"];
@@ -691,8 +780,28 @@ export interface components {
                 dates?: string;
                 amount_inr?: number;
                 facts?: string;
+                user_email?: string;
+                user_phone?: string;
+                order_or_account_id?: string;
+                purchase_date?: string;
+                problem_date?: string;
+                place?: string;
+                reply_within_days?: number;
+                letter_date?: string;
+                remedy_details?: string;
+                documents?: string[];
             };
             llm_mode?: components["schemas"]["LlmMode"];
+            /** @description More findings in one draft */
+            findings?: components["schemas"]["Finding"][];
+            signed?: boolean;
+            claim_value_inr?: number;
+            remedy_wanted?: components["schemas"]["RemedyWanted"][];
+            /**
+             * @description true: missing facts become visible [PLACEHOLDERS] instead of questions
+             * @default false
+             */
+            allow_blanks: boolean;
         };
         DraftResponse: {
             title: string;
@@ -702,6 +811,20 @@ export interface components {
             placeholders: string[];
             disclaimer: string;
             stub?: boolean;
+            sections?: components["schemas"]["DraftSection"][];
+            warnings?: string[];
+            missing_fields?: components["schemas"]["MissingField"][];
+            metadata?: {
+                draft_type?: string;
+                spec_version?: string;
+                kg_version?: string;
+                /** @enum {string} */
+                status?: "ready" | "needs_details" | "stub";
+                pending_check?: string[];
+                sentences_dropped?: number;
+            } & {
+                [key: string]: unknown;
+            };
         };
         ClauseType: {
             id: string;

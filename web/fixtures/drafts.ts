@@ -45,6 +45,7 @@ export function getStubDraft(req: DraftRequest): DraftResponse {
   const facts = val(d.facts, "[BRIEF SUMMARY OF WHAT HAPPENED]");
 
   const typeLabelMap: Record<DraftRequest["draft_type"], string> = {
+    grievance_officer_complaint: "SAMPLE Grievance Officer Complaint",
     legal_notice: "SAMPLE Legal Notice",
     consumer_complaint: "SAMPLE Consumer Complaint Outline",
     negotiation_email: "SAMPLE Negotiation Email",
