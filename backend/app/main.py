@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 import time
@@ -18,6 +19,16 @@ from pydantic import BaseModel, Field
 
 from backend.app import legal
 from backend.app.guardrails import core as guardrails
+
+# "untrap.*" loggers (chat: intent, mode, provider, error kind, timing; never text) go to the console.
+# uvicorn configures only its own loggers, so without this the INFO lines would be invisible.
+_untrap_log = logging.getLogger("untrap")
+if not _untrap_log.handlers:
+    _h = logging.StreamHandler()
+    _h.setFormatter(logging.Formatter("%(levelname)s:     %(name)s: %(message)s"))
+    _untrap_log.addHandler(_h)
+    _untrap_log.setLevel(logging.INFO)
+    _untrap_log.propagate = False
 
 APP_VERSION = "0.1.0"
 STATIC_DIR = Path(__file__).parent / "static"

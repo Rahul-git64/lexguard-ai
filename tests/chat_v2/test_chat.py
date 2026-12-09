@@ -228,3 +228,54 @@ def test_a_legal_claim_without_a_source_marker_is_removed(client, use_provider) 
     a = res["answer"]
     assert "bypass arbitration" not in a and "District Commission" in a and "Keep your card statements." in a
     assert res["metadata"]["sentences_dropped"] == 1
+
+
+# --------------------------------------------------------------------------- CC-8 guards and fallback metadata
+def test_verdict_opening_is_dropped(client, use_provider) -> None:
+    use_provider(FakeProvider("Yes, they can keep charging your card every month. "
+                              "You could ask the business in writing to cancel. Keep your card statements."))
+    res = ask(client, "Can they keep charging my card?")
+    a = res["answer"]
+    assert "Yes, they can" not in a and "Keep your card statements." in a
+    assert res["metadata"]["sentences_dropped"] == 1
+
+
+def test_only_the_opening_verdict_is_judged_and_no_as_a_word_is_fine(client, use_provider) -> None:
+    use_provider(FakeProvider("Keep your card statements. No, you do not have to accept the term; ask for it to be removed."))
+    res = ask(client, "Is this clause allowed?")
+    assert "No, you do not have to accept" in res["answer"] and res["metadata"]["sentences_dropped"] == 0
+    use_provider(FakeProvider("Notice periods matter here. Keep your card statements."))
+    assert ask(client, "Is this clause allowed?")["metadata"]["sentences_dropped"] == 0
+
+
+def test_a_sentence_cut_off_at_the_end_is_dropped(client, use_provider) -> None:
+    use_provider(FakeProvider("Keep your card statements. You can cancel the subscription and"))
+    res = ask(client, "Can they charge me again?")
+    assert "You can cancel the subscription and" not in res["answer"] and "Keep your card statements." in res["answer"]
+    assert res["metadata"]["sentences_dropped"] == 1
+
+
+def test_bullet_lists_without_full_stops_are_not_treated_as_cut_off(client, use_provider) -> None:
+    use_provider(FakeProvider("Steps:\n- Cancel autopay from your bank\n- Keep your card statements"))
+    res = ask(client, "Can they charge me again?")
+    assert "Keep your card statements" in res["answer"] and res["metadata"]["sentences_dropped"] == 0
+
+
+def test_fallback_metadata_names_provider_and_error_kind_only(client, use_provider) -> None:
+    use_provider(FakeProvider(error="auth"), "api")
+    res = ask(client, "Can they charge me again?", llm_mode="api")
+    m = res["metadata"]
+    assert m["mode"] == "retrieval_only" and m["provider"] == "fake" and m["model"] == "fake-1" and m["error"] == "auth"
+    use_provider(FakeProvider("Section 12 of the Consumer Protection Act, 2019 [[provision:NOPE]] says you win."))
+    assert ask(client, "Can they charge me again?")["metadata"]["error"] == "check_failed"
+
+
+def test_no_model_metadata_and_visible_log_line(client, caplog) -> None:
+    import logging
+
+    caplog.set_level(logging.INFO)
+    m = ask(client, "Can they charge me again?")["metadata"]
+    assert m["error"] == "no_model" and "provider" not in m
+    assert any("chat intent=" in r.getMessage() and "error=no_model" in r.getMessage() for r in caplog.records)
+    main_log = logging.getLogger("untrap")
+    assert main_log.level == logging.INFO or main_log.getEffectiveLevel() <= logging.INFO

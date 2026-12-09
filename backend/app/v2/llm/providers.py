@@ -84,7 +84,9 @@ class OllamaProvider(Provider):
 
 # --------------------------------------------------------------------------- groq (hosted, OpenAI-compatible)
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_DEFAULT_MODEL = "llama-3.1-8b-instant"  # confirm in the Groq console; override with UNTRAP_GROQ_MODEL
+# llama-3.1-8b-instant was shut down on 16 Aug 2026 (Groq deprecations page); Groq recommends gpt-oss-20b.
+GROQ_DEFAULT_MODEL = "openai/gpt-oss-20b"  # override with UNTRAP_GROQ_MODEL
+GROQ_REASONING_BUDGET = 1500  # extra completion tokens: reasoning may count against the limit (docs do not say)
 
 
 class GroqProvider(Provider):
@@ -102,9 +104,21 @@ class GroqProvider(Provider):
             raise LLMError("not_configured")
         return {"Authorization": "Bearer " + _need("GROQ_API_KEY")}
 
+    @property
+    def reasons(self) -> bool:
+        return "gpt-oss" in self.model or "qwen3" in self.model
+
     def _body(self, system: str, messages: list[dict], max_tokens: int, stream: bool) -> dict:
-        return {"model": self.model, "messages": [{"role": "system", "content": system}, *messages],
-                "temperature": TEMPERATURE, "max_tokens": max_tokens, "seed": SEED, "stream": stream}
+        body = {"model": self.model, "messages": [{"role": "system", "content": system}, *messages],
+                "temperature": TEMPERATURE, "seed": SEED, "stream": stream}
+        if "gpt-oss" in self.model:
+            # Groq docs: reasoning_format is NOT supported for gpt-oss; include_reasoning=false drops the
+            # reasoning text from the response; reasoning_effort low|medium|high. Use max_completion_tokens.
+            body.update(include_reasoning=False, reasoning_effort="low",
+                        max_completion_tokens=max_tokens + GROQ_REASONING_BUDGET)
+        else:
+            body["max_tokens"] = max_tokens
+        return body
 
     def _complete(self, system: str, messages: list[dict], max_tokens: int) -> str:
         d = http.post_json(GROQ_URL, self._body(system, messages, max_tokens, False), self._headers(), self.timeout)
