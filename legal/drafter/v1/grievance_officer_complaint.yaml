@@ -1,0 +1,32 @@
+# Requirements spec: complaint to the platform's grievance officer (CC-7).
+# Fields come from the user only; nothing is ever invented. Sections are filled by the builder named in
+# `builder` (backend/app/v2/drafter.py); `may_cite` lists the KG node types a section may cite.
+spec_version: 1.0.0
+draft_type: grievance_officer_complaint
+contract_status: proposed enum value (docs/v2/CONTRACT_CHANGES.md)
+title: Complaint to the grievance officer
+base_provisions: [ECOM-2020-R4-4, ECOM-2020-R4-5]
+fields:
+  required:
+    - {id: user_name, label: Your full name, question: "What is your full name, as the platform knows you?", placeholder: "[YOUR NAME]", personal: true}
+    - {id: contact, label: Your email or phone, one_of: [user_email, user_phone], question: "What email address or phone number should the grievance officer reply to?", placeholder: "[YOUR EMAIL OR PHONE]", personal: true}
+    - {id: other_party, label: Platform or company name, question: "What is the name of the app, website or company?", placeholder: "[PLATFORM NAME]", personal: false}
+    - {id: order_or_account_id, label: Order or account number, question: "What is your order, booking or account number?", placeholder: "[ORDER OR ACCOUNT NUMBER]", personal: true}
+    - {id: facts, label: What happened, question: "In a few sentences, what happened? Include dates and amounts you know.", placeholder: "[WHAT HAPPENED]", personal: true}
+    - {id: remedy_wanted, label: What you want, question: "What do you want the company to do (for example refund, cancel, stop the practice)?", placeholder: "[WHAT YOU WANT]", personal: false}
+  optional:
+    - {id: purchase_date, label: Date of purchase or sign-up, personal: true}
+    - {id: amount_inr, label: Amount paid (INR), personal: false}
+    - {id: remedy_details, label: More about what you want, personal: true}
+    - {id: letter_date, label: Date of this letter, personal: false}
+sections:
+  - {id: addressee, heading: To, builder: addressee_grievance, may_cite: []}
+  - {id: subject, heading: Subject, builder: subject, may_cite: []}
+  - {id: my_details, heading: My details, builder: my_details, may_cite: []}
+  - {id: facts, heading: What happened, builder: facts, may_cite: []}
+  - {id: term, heading: The term I am complaining about, builder: terms, may_cite: []}
+  - {id: concern, heading: Why this concerns me, builder: legal_position, may_cite: [Provision, Statute]}
+  - {id: request, heading: What I am asking for, builder: requests, may_cite: []}
+  - {id: time_to_respond, heading: Time to respond, builder: grievance_deadlines, may_cite: [Provision, Statute]}
+  - {id: rights, heading: Reservation of rights, builder: rights, may_cite: []}
+  - {id: signoff, heading: Sign-off, builder: signoff, may_cite: []}

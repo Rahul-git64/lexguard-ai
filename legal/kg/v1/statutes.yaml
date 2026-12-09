@@ -93,3 +93,21 @@ nodes:
     verified_on: null
     notes: The Acts and Rules page also lists Amendment Rules of 2022 and 2023, which we have not collected (see
       KG_GAPS.md).
+- type: Statute
+  id: PROC-REGS-2020
+  name: Consumer Protection (Consumer Commission Procedure) Regulations, 2020
+  short_name: Commission Procedure Regulations 2020
+  year: 2020
+  kind: regulation
+  jurisdiction: india
+  status: in_force
+  provenance:
+    source_url: https://consumeraffairs.gov.in/public/upload/files/220667_1732707483.pdf
+    retrieved_on: '2026-12-02'
+    sha256: 07eb8fd33f2b165e9d768476f30641dda84590546206c9c1a426ca00a6467a89
+    quote: "These regulations may be called the Consumer Protection (Consumer \nCommission Procedure) Regulations,\
+      \ 2020."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Regulations as published in 2020; later amendments, if any, were not collected.

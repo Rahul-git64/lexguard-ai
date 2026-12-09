@@ -110,3 +110,25 @@ nodes:
     notes: Quoted from the Act as published (Gazette, 9 August 2019). The only amending instrument we hold is a
       2020 corrigendum about 'sub-sections (2) and (3)' on page 20, which does not touch this text. Later amendments
       to the Act, if any, were not collected.
+- type: Forum
+  id: platform-grievance-officer
+  name: The platform's grievance officer
+  forum_type: grievance_officer
+  level: n/a
+  how_to_file: Write to the grievance officer whose name and contact details the platform must display [ECOM-2020-R4-4].
+  steps:
+  - Find the grievance officer's details on the platform (often in the footer, Contact or Help pages).
+  - Send your complaint in writing and keep a copy and proof of sending.
+  - 'Note the date: the officer has set time limits to acknowledge and resolve it [ECOM-2020-R4-5].'
+  provenance:
+    source_url: https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf
+    retrieved_on: '2026-12-02'
+    sha256: 3012b37f6f6dba2d29523abf10f43fbb3a503768e578ef0fa02e4b9e4593bd0c
+    quote: "(4) \nEvery e-commerce entity shall establish an adequate grievance redressal mechanism having regard\
+      \ to \nthe number of grievances ordinarily received by such entity from India, and shall appoint a grievance\
+      \ \nofficer for consumer grievance redressal, and shall display the name, contact details, and designation\
+      \ of \nsuch officer on its platform."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Duty to appoint and display the officer, from rule 4(4) of the principal Rules.

@@ -8,9 +8,11 @@ import time
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -128,6 +130,16 @@ def analyze(req: AnalyzeRequest) -> dict[str, object]:
 from backend.app.api.v2 import router as v2_router  # noqa: E402
 
 app.include_router(v2_router)
+
+
+@app.exception_handler(RequestValidationError)
+async def _validation_error(request: Request, exc: RequestValidationError):  # noqa: ANN202
+    """Draft requests carry personal details: 422 errors name the field and the problem, never the value."""
+    if request.url.path.startswith("/api/v2/draft"):
+        errors = [{"loc": list(e.get("loc", [])), "type": e.get("type", ""), "msg": e.get("msg", "")}
+                  for e in exc.errors()]
+        return JSONResponse(status_code=422, content={"detail": errors})
+    return await request_validation_exception_handler(request, exc)
 
 
 @app.on_event("startup")

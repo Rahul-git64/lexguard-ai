@@ -14,3 +14,5 @@ opencv-python-headless==5.1.0.95
 pyyaml==6.0.4
 onnxruntime==1.32.0
 tokenizers==0.22.2
+python-docx==1.2.0  # CC-7: /api/v2/draft/docx
+lxml==6.2.1  # required by python-docx
