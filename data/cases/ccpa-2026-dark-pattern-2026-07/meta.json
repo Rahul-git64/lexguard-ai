@@ -1,0 +1,38 @@
+{
+  "case_id": "ccpa-2026-dark-pattern-2026-07",
+  "title": "In the matter of: Use of dark pattern resulting in unfair trade practices, misleading advertisements and violation of consumer rights by SpiceJet Ltd.",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2026-07-14",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/SpiceJetLt.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "9603f82d5aeb3b0ae509e4e5dbce45baf9ffa7a8f330f991d266ab9acf1b1a95",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "original_in_git": false,
+  "parties": {
+    "complainant": [
+      "Central Consumer Protection Authority"
+    ],
+    "respondent": [
+      "SpiceJet Ltd"
+    ],
+    "individuals_initialised": false
+  },
+  "outcome": "The order directs the respondent to pay a penalty (see penalty and outcome_quote).",
+  "outcome_quote": "the opposite party is directed\nto pay a penalty of $1,00,000/-.",
+  "penalty": "₹1,00,000",
+  "statute_ids": [],
+  "clause_types": [],
+  "dark_patterns": [
+    "trick_question",
+    "interface_interference",
+    "forced_action"
+  ],
+  "status": "verified",
+  "verified_by": "N. Rahul",
+  "verified_on": "2026-12-09",
+  "verification": "checked_by_team"
+}

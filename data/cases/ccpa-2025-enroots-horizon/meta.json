@@ -1,0 +1,19 @@
+{
+  "case_id": "ccpa-2025-enroots-horizon",
+  "title": "In matter Of Enroots Horizon Pvt. Ltd.",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2025-11-07",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1762940656-Enroots_Horizon.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "bbdfbbf37fb54873168866b1e11e059f4bc3fcd77f49de8fa14016a73f17129f",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "original_in_git": false,
+  "status": "withdrawn",
+  "verified_by": "N. Rahul",
+  "verified_on": "2026-12-09",
+  "withdrawn_reason": "Real order checked by reviewer; set aside because no clause type or dark pattern tag fits yet."
+}

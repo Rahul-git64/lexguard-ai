@@ -1,0 +1,19 @@
+{
+  "case_id": "ccpa-2023-makemytrip",
+  "title": "In matter Of MakeMyTrip India Pvt. Ltd.",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2023-11-24",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1704705530-CCPA%20Final%20Order%20to%20MakeMyTrip%20India%20Pvt.%20Ltd.%2024.11.2023.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "0fcacf20cb5e33062d46f75732dfe9f1344a4ab750d265aea4863f853fc018c3",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "original_in_git": false,
+  "status": "withdrawn",
+  "verified_by": "N. Rahul",
+  "verified_on": "2026-12-09",
+  "withdrawn_reason": "Real order checked by reviewer; set aside because no clause type or dark pattern tag fits yet."
+}
