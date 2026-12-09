@@ -33,6 +33,7 @@ COPY artifacts/model/ /app/artifacts/model/
 COPY artifacts/case_index/ /app/artifacts/case_index/
 COPY legal/kg/ /app/legal/kg/
 COPY legal/statutes/ /app/legal/statutes/
+COPY legal/drafter/ /app/legal/drafter/
 COPY data/cases/ /app/data/cases/
 
 # Fail the build if required local model artifacts are missing or if any PDF leaked in.

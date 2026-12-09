@@ -18,8 +18,13 @@ export type ChatMessage = components["schemas"]["ChatMessage"];
 export type ChatRequest = components["schemas"]["ChatRequest"];
 export type ChatResponse = components["schemas"]["ChatResponse"];
 export type DraftType = components["schemas"]["DraftType"];
+export type RemedyWanted = components["schemas"]["RemedyWanted"];
+export type MissingField = components["schemas"]["MissingField"];
+export type DraftSection = components["schemas"]["DraftSection"];
 export type DraftRequest = components["schemas"]["DraftRequest"];
 export type DraftResponse = components["schemas"]["DraftResponse"];
+export type DraftDetails = NonNullable<DraftRequest["details"]>;
+export type DraftMetadata = NonNullable<DraftResponse["metadata"]>;
 export type ClauseType = components["schemas"]["ClauseType"];
 
 export type ReportClause = NonNullable<

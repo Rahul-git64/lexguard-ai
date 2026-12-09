@@ -193,13 +193,124 @@ async function run() {
     await page.waitForSelector("text=Couldn't find support for this", { timeout: 15000 });
     console.log("[PASS] Chat page streamed stub SSE response with ungrounded notice and Sample data badge");
 
-    // Open Draft page
-    const reportIdMatch = page.url().match(/\/report\/([^/]+)/);
+    // Open Draft page (real CC-7 3-step drafter: Choose -> Your details -> Your draft)
+    const reportIdMatch = reportUrl.match(/\/report\/([^/?]+)/);
     assert.ok(reportIdMatch, "Could not parse reportId from URL");
-    await page.goto(`${WEB_URL}/report/${reportIdMatch[1]}/draft`, { waitUntil: "networkidle" });
-    await page.waitForSelector("text=Beta", { timeout: 10000 });
-    await page.waitForSelector("text=Sample data", { timeout: 10000 });
-    console.log("[PASS] Draft page loaded with Beta and Sample data badges");
+    const reportId = reportIdMatch[1];
+
+    // Grab the Auto-renewal finding ID so every draft type has real KG citations
+    await page.goto(reportUrl, { waitUntil: "networkidle" });
+    const autoRenewalHref = await page
+      .locator('a', { hasText: /Auto-renewal trap/i })
+      .first()
+      .getAttribute("href");
+    const findingIdMatch = autoRenewalHref?.match(/\/finding\/([^/?]+)/);
+    assert.ok(findingIdMatch, "Could not parse auto-renewal findingId");
+    const autoRenewalFindingId = findingIdMatch[1];
+
+    await page.goto(
+      `${WEB_URL}/report/${reportId}/draft?finding=${autoRenewalFindingId}`,
+      { waitUntil: "networkidle" }
+    );
+    await page.waitForSelector('[data-draft-type="grievance_officer_complaint"]', {
+      timeout: 10000,
+    });
+
+    // Stub types must NOT be shown
+    assert.equal(
+      await page.locator('[data-draft-type="negotiation_email"]').count(),
+      0,
+      "Stub draft type negotiation_email must be hidden"
+    );
+    assert.equal(
+      await page.locator('[data-draft-type="fair_clause"]').count(),
+      0,
+      "Stub draft type fair_clause must be hidden"
+    );
+    const step1Text = (await page.locator("main").textContent()) || "";
+    assert.ok(
+      !step1Text.includes("Fair Replacement Clause") &&
+        !step1Text.includes("Negotiation / Opt-Out"),
+      "Stub draft type labels must not appear on Step 1"
+    );
+
+    const fictionalFields = {
+      user_name: "SAMPLE USER",
+      contact: "sample.user@example.invalid",
+      user_address: "123 Sample Street, Chennai 600001",
+      other_party: "Example Platform Pvt Ltd",
+      other_party_address: "456 Corporate Park, Bengaluru 560001",
+      order_or_account_id: "SAMPLE-ORDER-001",
+      facts: "Charged automatically for renewal without clear prior consent.",
+      reply_within_days: "15",
+      problem_date: "15 Nov 2026",
+      place: "Chennai",
+    };
+
+    for (const dt of [
+      "grievance_officer_complaint",
+      "legal_notice",
+      "consumer_complaint",
+    ]) {
+      await page.locator(`[data-draft-type="${dt}"]`).click();
+      await page.getByRole("button", { name: /Continue to your details/i }).click();
+      await page.waitForSelector('button:has-text("Build draft")', {
+        timeout: 10000,
+      });
+
+      for (const [field, val] of Object.entries(fictionalFields)) {
+        const loc = page.locator(`#draft-field-${field}`);
+        if ((await loc.count()) > 0) {
+          await loc.fill(val);
+        }
+      }
+      await page.locator("#draft-claim-value-inr").fill("15000");
+      const refundBox = page.getByLabel("Refund of amount paid");
+      if (!(await refundBox.isChecked())) {
+        await refundBox.check();
+      }
+
+      await page.getByRole("button", { name: /Build draft/i }).click();
+      await page.waitForSelector("[data-draft-section]", { timeout: 10000 });
+
+      const sectionCount = await page.locator("[data-draft-section]").count();
+      assert.ok(
+        sectionCount >= 1,
+        `${dt}: expected >=1 rendered draft section, got ${sectionCount}`
+      );
+      const footnoteCount = await page.locator("#draft-footnotes li").count();
+      assert.ok(
+        footnoteCount >= 1,
+        `${dt}: expected >=1 legal footnote, got ${footnoteCount}`
+      );
+
+      // Verify Download Word hits /api/v2/draft/docx and returns 200
+      const [docxResponse] = await Promise.all([
+        page.waitForResponse(
+          (res) =>
+            res.url().includes("/api/v2/draft/docx") &&
+            res.request().method() === "POST",
+          { timeout: 15000 }
+        ),
+        page.getByRole("button", { name: /Download Word/i }).click(),
+      ]);
+      assert.equal(
+        docxResponse.status(),
+        200,
+        `${dt}: expected /api/v2/draft/docx 200, got ${docxResponse.status()}`
+      );
+      console.log(
+        `[PASS] Draft (${dt}): needs_details -> ${sectionCount} sections, ${footnoteCount} footnotes, docx 200`
+      );
+
+      // Clear saved details and return to Step 1 for next ready type
+      await page.getByRole("button", { name: /Edit details/i }).click();
+      await page.getByRole("button", { name: /Clear my details/i }).click();
+      await page.getByRole("button", { name: /Back to document type/i }).click();
+      await page.waitForSelector('[data-draft-type="grievance_officer_complaint"]', {
+        timeout: 10000,
+      });
+    }
 
     // 5. Verify other demo_docs (.txt + .pdf + printed photo PNG) against live backend
     for (const name of ["1_fair_streaming_terms.txt", "2_moderate_gym_membership.txt"]) {

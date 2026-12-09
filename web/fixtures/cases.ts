@@ -56,13 +56,17 @@ export function searchStubCases(req: CaseSearchRequest): CaseSearchResponse {
     matches = matches.filter(
       (c) =>
         c.title.toLowerCase().includes(q) ||
-        c.matched_passage.toLowerCase().includes(q) ||
+        (c.matched_passage ?? "").toLowerCase().includes(q) ||
         c.forum.toLowerCase().includes(q)
     );
   }
 
   const limit = req.top_k ?? 5;
-  const sliced = matches.slice(0, limit);
+  const sliced = matches.slice(0, limit).map((c) => ({
+    ...c,
+    relevance: c.relevance ?? 0,
+    matched_passage: c.matched_passage ?? "",
+  }));
 
   return {
     results: sliced,
