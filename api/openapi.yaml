@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: LexGuard AI API v2
-  version: 2.0.0-draft.4
+  version: 2.0.0-draft.5
   description: |
     Contract between the backend (Claude Code, backend/) and the web app (Antigravity, web/).
     Owner: the human. Agents never edit this file; propose changes in docs/v2/CONTRACT_CHANGES.md.
@@ -109,11 +109,19 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/ChatResponse"}
+        "429":
+          description: Too many chat requests from this address (UNTRAP_CHAT_RATE_PER_MIN, default 20 per minute)
+          content:
+            application/json:
+              schema: {type: object, properties: {detail: {type: string}}}
   /api/v2/chat/stream:
     post:
       summary: Same as /chat, streamed as Server-Sent Events
       description: |
         Events: `token` (data = text chunk), then one `final` (data = ChatResponse JSON), or `error`.
+        `token` events carry only text that already passed the citation check, sentence by sentence;
+        tokens are never retracted, and the concatenated tokens equal `final.answer`.
+        Multi-line token data is sent as several `data:` lines (standard SSE): join them with a newline.
       requestBody:
         required: true
         content:
@@ -122,6 +130,11 @@ paths:
       responses:
         "200":
           description: text/event-stream
+        "429":
+          description: Too many chat requests from this address (UNTRAP_CHAT_RATE_PER_MIN, default 20 per minute)
+          content:
+            application/json:
+              schema: {type: object, properties: {detail: {type: string}}}
   /api/v2/draft:
     post:
       summary: Draft a document from one or more findings (deterministic; law only from the knowledge graph)
@@ -198,6 +211,10 @@ components:
           type: object
           description: Per draft type, ready or stub. The web app hides or badges stub types.
           additionalProperties: {type: string, enum: [ready, stub]}
+        llm_api_provider:
+          type: [string, "null"]
+          enum: [groq, gemini, null]
+          description: Which hosted provider llm_mode "api" uses on this server; null when api is not available. The About page names it and links its data terms.
     LlmMode:
       type: string
       enum: [api, local]
@@ -459,10 +476,21 @@ components:
               quote: {type: string}
               source_url: {type: string}
         grounded: {type: boolean, description: false = the answer could not be supported by sources and says so}
-        refused_reason: {type: string, description: "e.g. asks how to defraud the other party"}
+        refused_reason: {type: string, enum: [unlawful_request, off_topic, no_question]}
         suggested_questions: {type: array, items: {type: string}}
         disclaimer: {type: string}
         stub: {type: boolean}
+        notes: {type: array, items: {type: string}, description: "Short plain notes shown outside the answer, e.g. a sentence was removed because its source could not be checked"}
+        metadata:
+          type: object
+          properties:
+            mode: {type: string, enum: [llm_local, llm_api, retrieval_only, none]}
+            provider: {type: [string, "null"]}
+            model: {type: [string, "null"]}
+            intent: {type: string, enum: [general, way_around, cancel, waiver, unsafe, off_topic]}
+            sentences_dropped: {type: integer}
+            kg_version: {type: string}
+          additionalProperties: true
     DraftType:
       type: string
       enum: [grievance_officer_complaint, legal_notice, consumer_complaint, negotiation_email, fair_clause]
@@ -516,6 +544,7 @@ components:
         claim_value_inr: {type: number, minimum: 0}
         remedy_wanted: {type: array, items: {$ref: "#/components/schemas/RemedyWanted"}}
         allow_blanks: {type: boolean, default: false, description: "true: missing facts become visible [PLACEHOLDERS] instead of questions"}
+        rephrase_facts: {type: boolean, default: false, description: "The selected model may rephrase only the facts paragraph; changed numbers, ids, names, legal references or quotes keep the user's words, with a warning"}
     DraftResponse:
       type: object
       required: [title, body_markdown, citations, placeholders, disclaimer]
