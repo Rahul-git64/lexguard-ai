@@ -1,0 +1,32 @@
+# Requirements spec: legal notice to the company before filing a complaint (CC-7).
+spec_version: 1.0.0
+draft_type: legal_notice
+contract_status: existing enum value
+title: Legal notice
+base_provisions: [CPA-2019-S35-1-a, CPA-2019-S69-1]
+fields:
+  required:
+    - {id: user_name, label: Your full name, question: "What is your full name?", placeholder: "[YOUR NAME]", personal: true}
+    - {id: user_address, label: Your postal address, question: "What is your postal address?", placeholder: "[YOUR ADDRESS]", personal: true}
+    - {id: other_party, label: Company name, question: "What is the company's legal name (as on the invoice or terms)?", placeholder: "[COMPANY NAME]", personal: false}
+    - {id: other_party_address, label: Company address, question: "What is the company's address (registered office, from its website or invoice)?", placeholder: "[COMPANY ADDRESS]", personal: false}
+    - {id: facts, label: What happened, question: "In a few sentences, what happened? Include dates and amounts you know.", placeholder: "[WHAT HAPPENED]", personal: true}
+    - {id: remedy_wanted, label: What you want, question: "What do you want the company to do (for example refund, compensation, stop the practice)?", placeholder: "[WHAT YOU WANT]", personal: false}
+    - {id: reply_within_days, label: Days to reply, question: "How many days will you give the company to reply?", placeholder: "[NUMBER OF DAYS]", personal: false}
+  optional:
+    - {id: order_or_account_id, label: Order or account number, personal: true}
+    - {id: amount_inr, label: Amount paid (INR), personal: false}
+    - {id: claim_value_inr, label: Value of your claim (INR), personal: false}
+    - {id: remedy_details, label: More about what you want, personal: true}
+    - {id: letter_date, label: Date of this notice, personal: false}
+sections:
+  - {id: parties, heading: From and to, builder: parties_notice, may_cite: []}
+  - {id: subject, heading: Subject, builder: subject, may_cite: []}
+  - {id: facts, heading: Facts, builder: facts, may_cite: []}
+  - {id: term, heading: The term in question, builder: terms, may_cite: []}
+  - {id: legal_position, heading: Legal position, builder: legal_position, may_cite: [Provision, Statute]}
+  - {id: demand, heading: What you must do, builder: requests, may_cite: []}
+  - {id: time_to_comply, heading: Time to comply, builder: time_to_comply, may_cite: []}
+  - {id: next_step, heading: If you do not comply, builder: next_step, may_cite: [Forum, Provision, Statute]}
+  - {id: rights, heading: Reservation of rights, builder: rights, may_cite: []}
+  - {id: signoff, heading: Sign-off, builder: signoff, may_cite: []}

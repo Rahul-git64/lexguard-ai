@@ -39,6 +39,14 @@ edge,subscription_trap|RELATED_TO|auto_renewal_trap,RELATED_TO,dark_patterns.yam
 edge,saas_billing|RELATED_TO|auto_renewal_trap,RELATED_TO,dark_patterns.yaml,The illustrations include free trials converted to paid without notice and auto-renewing subscriptions without telling users.,,,,proposal,,
 edge,basket_sneaking|RELATED_TO|auto_renewal_trap,RELATED_TO,dark_patterns.yaml,Only where the item added is a subscription: illustration (b) is a subscription automatically added at checkout.,,,,proposal,,
 edge,confirm_shaming|RELATED_TO|auto_renewal_trap,RELATED_TO,dark_patterns.yaml,Only where the nudge is about continuing a subscription: the definition names 'continuing a subscription of a service'.,,,,proposal,,
+node,DL-GRIEVANCE-ACK-48H,Deadline,deadlines.yaml,The grievance officer must acknowledge your complaint within forty-eight hours of receiving it.,"(5) 
+Every e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4) acknowledges 
+the receipt of any consumer complaint within forty-eight hours and redresses the complaint within one 
+month from the date of receipt of the complaint.",consumer_protection_ecommerce_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf,pending,,
+node,DL-GRIEVANCE-REDRESS-1M,Deadline,deadlines.yaml,The grievance officer must resolve your complaint within one month of receiving it.,"(5) 
+Every e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4) acknowledges 
+the receipt of any consumer complaint within forty-eight hours and redresses the complaint within one 
+month from the date of receipt of the complaint.",consumer_protection_ecommerce_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf,pending,,
 node,DL-COMPLAINT-2Y,Deadline,deadlines.yaml,File within two years of the date the problem (cause of action) arose; a late complaint needs sufficient cause.,"69. (1) The District Commission, the State Commission or the National Commission
 shall not admit a complaint unless it is filed within two years from the date on which the
 cause of action has arisen.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
@@ -182,6 +190,19 @@ cause of action has arisen.",consumer_protection_act_2019.pdf,https://consumeraf
 edge,national-commission|SUBJECT_TO|DL-COMPLAINT-2Y,SUBJECT_TO,edges.yaml,Quote taken from node CPA-2019-S69-1.,"69. (1) The District Commission, the State Commission or the National Commission
 shall not admit a complaint unless it is filed within two years from the date on which the
 cause of action has arisen.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+edge,ECOM-2020-R4-4|ENFORCED_IN|platform-grievance-officer,ENFORCED_IN,edges.yaml,Quote taken from node ECOM-2020-R4-4.,"(4) 
+Every e-commerce entity shall establish an adequate grievance redressal mechanism having regard to 
+the number of grievances ordinarily received by such entity from India, and shall appoint a grievance 
+officer for consumer grievance redressal, and shall display the name, contact details, and designation of 
+such officer on its platform.",consumer_protection_ecommerce_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf,pending,,
+edge,platform-grievance-officer|SUBJECT_TO|DL-GRIEVANCE-ACK-48H,SUBJECT_TO,edges.yaml,Quote taken from node ECOM-2020-R4-5.,"(5) 
+Every e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4) acknowledges 
+the receipt of any consumer complaint within forty-eight hours and redresses the complaint within one 
+month from the date of receipt of the complaint.",consumer_protection_ecommerce_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf,pending,,
+edge,platform-grievance-officer|SUBJECT_TO|DL-GRIEVANCE-REDRESS-1M,SUBJECT_TO,edges.yaml,Quote taken from node ECOM-2020-R4-5.,"(5) 
+Every e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4) acknowledges 
+the receipt of any consumer complaint within forty-eight hours and redresses the complaint within one 
+month from the date of receipt of the complaint.",consumer_protection_ecommerce_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf,pending,,
 edge,auto_renewal_trap|MAY_ENGAGE|CPA-2019-S2-47,MAY_ENGAGE,edges.yaml,A renewal or charge the consumer did not knowingly agree to can be an unfair or deceptive practice used to sell a service.,"(47) ""unfair trade practice"" means a trade practice which, for the purpose of
 promoting the sale, use or supply of any goods or for the provision of any service,
 adopts any unfair method or unfair or deceptive practice",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
@@ -246,6 +267,11 @@ node,ccpa-complaint,Forum,forums.yaml,Central Consumer Protection Authority (com
 false or misleading advertisements which are prejudicial to the interests of consumers as a
 class, may be forwarded either in writing or in electronic mode, to any one of the authorities,
 namely, the District Collector or the Commissioner of regional office or the Central Authority.",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
+node,platform-grievance-officer,Forum,forums.yaml,The platform's grievance officer,"(4) 
+Every e-commerce entity shall establish an adequate grievance redressal mechanism having regard to 
+the number of grievances ordinarily received by such entity from India, and shall appoint a grievance 
+officer for consumer grievance redressal, and shall display the name, contact details, and designation of 
+such officer on its platform.",consumer_protection_ecommerce_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf,pending,,
 node,CPA-2019-S2-11,Provision,provisions.yaml,"Section 2(11): Deficiency (definition). Plain English: A shortfall in the quality, nature or way a service is delivered, compared with what the law requires or what was promised.","(11) ""deficiency"" means any fault, imperfection, shortcoming or inadequacy in
 the quality, nature and manner of performance which is required to be maintained by or
 under any law for the time being in force or has been undertaken to be performed by a
@@ -360,6 +386,25 @@ node,DP-2023-C4,Provision,provisions.yaml,Clause 4: Prohibition of dark patterns
 pattern practice.",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
 node,DP-2023-C5,Provision,provisions.yaml,Clause 5: Practices listed in Annexure 1. Plain English: Using any practice listed in Annexure 1 of the Guidelines counts as using a dark pattern.,"5. Conditions for dark patterns. - Any person, including any platform, shall be considered to be engaging in a dark 
 pattern practice if it engages in any practice specified in Annexure 1 of the guidelines.",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,ECOM-2020-R4-4,Provision,provisions.yaml,"Rule 4(4): Grievance officer must be appointed and displayed. Plain English: An e-commerce business must have a way to handle complaints, appoint a grievance officer, and show the officer's name, contact details and designation on its platform.","(4) 
+Every e-commerce entity shall establish an adequate grievance redressal mechanism having regard to 
+the number of grievances ordinarily received by such entity from India, and shall appoint a grievance 
+officer for consumer grievance redressal, and shall display the name, contact details, and designation of 
+such officer on its platform.",consumer_protection_ecommerce_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf,pending,,
+node,ECOM-2020-R4-5,Provision,provisions.yaml,"Rule 4(5): Grievance officer: acknowledge in 48 hours, resolve in one month. Plain English: The grievance officer must acknowledge your complaint within forty-eight hours and resolve it within one month of receiving it.","(5) 
+Every e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4) acknowledges 
+the receipt of any consumer complaint within forty-eight hours and redresses the complaint within one 
+month from the date of receipt of the complaint.",consumer_protection_ecommerce_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf,pending,,
+node,ECOM-2020-R4-5-AMEND-2026,Provision,provisions.yaml,"Rule 4(5) as substituted by the 2026 Amendment Rules (number not legible): Grievance officer duties as amended in 2026. Plain English: As amended in 2026, the grievance officer must also give you a copy of your complaint as recorded, besides acknowledging it within forty-eight hours and resolving it within one month.","Every e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4) 
+acknowledges the receipt of any consumer complaint within forty-eight hours, provides the 
+complainant with a copy of the complaint as recorded by the grievance officer and redresses the 
+complaint within one month from the date of receipt of the complaint.",ecommerce_amendment_rules_2026.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20Commerce%20Amendment%20Rules%202026_1789127949.pdf,pending,,
+node,PROC-2020-R7-1,Provision,provisions.yaml,"Regulation 7(1): District Commission complaints: number of sets. Plain English: A complaint to a District Commission is filed in three sets, plus one more set for each opposite party.","(1) Where a Complaint is filed in the District 
+Commission, it shall be filed in three sets with additional sets equal to the number of opposite parties.",consumer_commission_procedure_regulations_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/220667_1732707483.pdf,pending,,
+node,PROC-2020-R7-4,Provision,provisions.yaml,"Regulation 7(4): What a complaint must contain. Plain English: A complaint must clearly set out the details of the dispute and the relief asked for, and come with copies of the documents needed to prove the claim.","(4) 
+Every complaint shall clearly contain particulars of dispute and the relief claimed and shall also be 
+accompanied by copies of such documents as are necessary to prove the claim made in the 
+complaint.",consumer_commission_procedure_regulations_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/220667_1732707483.pdf,pending,,
 node,CCPA,Regulator,regulators.yaml,Central Consumer Protection Authority,"a Central Consumer Protection Authority to be
 known as the Central Authority to regulate matters relating to violation of rights of consumers,",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
 node,REM-RETURN-PRICE,Remedy,remedies.yaml,Return of the price or charges paid,"(c) to return to the complainant the price, or, as the case may be, the charges paid
@@ -382,3 +427,5 @@ node,JURIS-RULES-2021,Statute,statutes.yaml,"Consumer Protection (Jurisdiction o
 District Commission, the State Commission and the National Commission) Rules, 2021.",jurisdiction_rules_file_1.pdf,https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf,pending,,
 node,CDRC-RULES-2020,Statute,statutes.yaml,"Consumer Protection (Consumer Disputes Redressal Commissions) Rules, 2020","These rules may be called the Consumer Protection 
 (Consumer Disputes Redressal Commissions) Rules, 2020",consumer_commission_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/Consumer%20Commission%20Rules%20&%20General%20Rules_1732703661.pdf,pending,,
+node,PROC-REGS-2020,Statute,statutes.yaml,"Consumer Protection (Consumer Commission Procedure) Regulations, 2020","These regulations may be called the Consumer Protection (Consumer 
+Commission Procedure) Regulations, 2020.",consumer_commission_procedure_regulations_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/220667_1732707483.pdf,pending,,

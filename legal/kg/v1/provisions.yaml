@@ -741,3 +741,102 @@ nodes:
     verified_by: PENDING
     verified_on: null
     notes: Guidelines as published in 2023. The Annexure patterns are in dark_patterns.yaml.
+- type: Provision
+  id: ECOM-2020-R4-4
+  statute_id: ECOM-RULES-2020
+  ref: Rule 4(4)
+  title: Grievance officer must be appointed and displayed
+  plain_english: An e-commerce business must have a way to handle complaints, appoint a grievance officer, and show
+    the officer's name, contact details and designation on its platform.
+  provenance:
+    source_url: https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf
+    retrieved_on: '2026-12-02'
+    sha256: 3012b37f6f6dba2d29523abf10f43fbb3a503768e578ef0fa02e4b9e4593bd0c
+    quote: "(4) \nEvery e-commerce entity shall establish an adequate grievance redressal mechanism having regard\
+      \ to \nthe number of grievances ordinarily received by such entity from India, and shall appoint a grievance\
+      \ \nofficer for consumer grievance redressal, and shall display the name, contact details, and designation\
+      \ of \nsuch officer on its platform."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: 'Quoted from the principal instrument as published; the amendments we hold do not change this wording
+      (checked: E-Commerce (Amendment) Rules 2021 substitutes only rule 4(1); the 2026 Amendment Rules substitute
+      rule 4 sub-rules (4)-(7) [first number not legible in our text], add 4(11)(c) and new sub-rules after 4(11),
+      and change rules 3, 5 and 6, but do not touch 4(3), 4(9) or 4(10)). Other amendments we have not collected
+      may exist. The 2026 Amendment Rules substitute sub-rules (4) to (7); their new text asks for the grievance
+      officer''s contact details to be displayed (first sub-rule number not legible in our text). Whether the 2026
+      text is in force is unknown.'
+- type: Provision
+  id: ECOM-2020-R4-5
+  statute_id: ECOM-RULES-2020
+  ref: Rule 4(5)
+  title: 'Grievance officer: acknowledge in 48 hours, resolve in one month'
+  plain_english: The grievance officer must acknowledge your complaint within forty-eight hours and resolve it within
+    one month of receiving it.
+  provenance:
+    source_url: https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf
+    retrieved_on: '2026-12-02'
+    sha256: 3012b37f6f6dba2d29523abf10f43fbb3a503768e578ef0fa02e4b9e4593bd0c
+    quote: "(5) \nEvery e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4) acknowledges\
+      \ \nthe receipt of any consumer complaint within forty-eight hours and redresses the complaint within one\
+      \ \nmonth from the date of receipt of the complaint."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: 'Quoted from the principal Rules (2020). The 2026 Amendment Rules substitute this sub-rule with wording
+      that keeps the 48-hour and one-month periods and adds a copy of the complaint as recorded (node ECOM-2020-R4-5-AMEND-2026).
+      Which version is in force is unknown: the 2026 commencement date is not legible in our text.'
+- type: Provision
+  id: ECOM-2020-R4-5-AMEND-2026
+  statute_id: ECOM-RULES-2020
+  ref: Rule 4(5) as substituted by the 2026 Amendment Rules (number not legible)
+  title: Grievance officer duties as amended in 2026
+  plain_english: As amended in 2026, the grievance officer must also give you a copy of your complaint as recorded,
+    besides acknowledging it within forty-eight hours and resolving it within one month.
+  provenance:
+    source_url: https://consumeraffairs.gov.in/public/upload/files/E%20Commerce%20Amendment%20Rules%202026_1789127949.pdf
+    retrieved_on: '2026-12-02'
+    sha256: 78b0b8de1b6c0e9c8b9c639e4b2bc17ec65abcb807b34690529129e2a3014ab3
+    quote: "Every e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4) \nacknowledges\
+      \ the receipt of any consumer complaint within forty-eight hours, provides the \ncomplainant with a copy of\
+      \ the complaint as recorded by the grievance officer and redresses the \ncomplaint within one month from the\
+      \ date of receipt of the complaint."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Quoted from the E-Commerce (Amendment) Rules, 2026. The sub-rule number and the commencement date are
+      not legible in our extracted text; whether it is in force is unknown (KG_GAPS G10).
+- type: Provision
+  id: PROC-2020-R7-1
+  statute_id: PROC-REGS-2020
+  ref: Regulation 7(1)
+  title: 'District Commission complaints: number of sets'
+  plain_english: A complaint to a District Commission is filed in three sets, plus one more set for each opposite
+    party.
+  provenance:
+    source_url: https://consumeraffairs.gov.in/public/upload/files/220667_1732707483.pdf
+    retrieved_on: '2026-12-02'
+    sha256: 07eb8fd33f2b165e9d768476f30641dda84590546206c9c1a426ca00a6467a89
+    quote: "(1) Where a Complaint is filed in the District \nCommission, it shall be filed in three sets with additional\
+      \ sets equal to the number of opposite parties."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Regulations as published in 2020; later amendments, if any, were not collected.
+- type: Provision
+  id: PROC-2020-R7-4
+  statute_id: PROC-REGS-2020
+  ref: Regulation 7(4)
+  title: What a complaint must contain
+  plain_english: A complaint must clearly set out the details of the dispute and the relief asked for, and come
+    with copies of the documents needed to prove the claim.
+  provenance:
+    source_url: https://consumeraffairs.gov.in/public/upload/files/220667_1732707483.pdf
+    retrieved_on: '2026-12-02'
+    sha256: 07eb8fd33f2b165e9d768476f30641dda84590546206c9c1a426ca00a6467a89
+    quote: "(4) \nEvery complaint shall clearly contain particulars of dispute and the relief claimed and shall\
+      \ also be \naccompanied by copies of such documents as are necessary to prove the claim made in the \ncomplaint."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Regulations as published in 2020; later amendments, if any, were not collected.
