@@ -1,6 +1,6 @@
 # Running the LexGuard AI v2 API
 
-Contract: `api/openapi.yaml` (2.0.0-draft.2). Code: `backend/app/api/v2/`.
+Contract: `api/openapi.yaml` (2.0.0-draft.4). Code: `backend/app/api/v2/`.
 The v1 routes (`/api/v1/*`) and the pages at `/` and `/classic` still work.
 
 ## Start
@@ -19,6 +19,8 @@ Environment variables
 | `LEXGUARD_ALLOWED_ORIGINS` | Extra CORS origins, comma-separated. `http://localhost:3000` is always allowed |
 | `UNTRAP_OLLAMA_URL` | Ollama address (default `http://127.0.0.1:11434`) |
 | `UNTRAP_LLM` | Force a specific Ollama model name |
+| `UNTRAP_LLM_API_PROVIDER`, `GROQ_API_KEY` + `UNTRAP_GROQ_ZDR=1`, `GEMINI_API_KEY` + `UNTRAP_GEMINI_PAID=1` | Hosted chat model ("api" mode). Names only in `.env.example`; never commit values |
+| `UNTRAP_CHAT_RATE_PER_MIN` | Per-IP limit on `/chat` (default 20; 0 = off) |
 
 ## What is real and what is a stub
 
@@ -30,11 +32,11 @@ Environment variables
 | `POST /api/v2/cases/search`, `GET /api/v2/cases/{id}` | **real** (CC-5): verified cases only |
 | `POST /api/v2/draft` | **real** (CC-7) for `grievance_officer_complaint`, `legal_notice`, `consumer_complaint`; `negotiation_email` and `fair_clause` stay stubs (`/config` `draft_type_status`). See `docs/v2/DRAFTER.md` |
 | `POST /api/v2/draft/docx` | **real** (CC-7, proposed endpoint): the same draft as a Word file; 422 with `missing_fields`; 501 if python-docx is missing |
-| `/chat`, `/chat/stream` | **stub**: `"stub": true` plus text starting `SAMPLE` |
+| `POST /api/v2/chat`, `/chat/stream` | **real** (CC-6): grounded in the document, the KG and verified cases; every sentence citation-checked; `metadata.mode` = `llm_local` / `llm_api` / `retrieval_only`. See `docs/v2/CHAT.md` |
 
-The only case id the stub knows is `sample-case`; any other id returns 404.
-`/chat/stream` sends real Server-Sent Events: several `event: token` blocks (`data:` is a text
-chunk), then one `event: final` (`data:` is the ChatResponse JSON).
+`/chat/stream` sends Server-Sent Events: `event: token` blocks carry only text that already passed the
+citation check (multi-line data is several `data:` lines), then one `event: final` (`data:` is the
+ChatResponse JSON). Without a model (or if it fails) the answer is `retrieval_only`.
 
 ### Severity and band
 `severity` comes from the finding weight: **high** ≥ 20, **medium** 10–19, **low** < 10 (a model
@@ -66,10 +68,9 @@ curl -X POST http://127.0.0.1:8000/api/v2/analyze -H "Content-Type: application/
 
 A refusal (not a contract) returns HTTP 422: `{"reason": "not_a_contract", "message": "..."}`.
 
-Stubs:
+Chat (streamed):
 
 ```powershell
-curl http://127.0.0.1:8000/api/v2/cases/sample-case
 curl -N -X POST http://127.0.0.1:8000/api/v2/chat/stream -H "Content-Type: application/json" -d "{\"messages\": [{\"role\": \"user\", \"content\": \"Can I cancel?\"}], \"document\": {\"clauses\": []}}"
 ```
 

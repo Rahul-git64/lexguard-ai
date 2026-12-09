@@ -13,7 +13,8 @@ clauses, KG node ids, case ids) and calls `check(text, allow, known)`.
    detail: "exists but was not given to you" vs "unknown".
 3. Quotes: text in quotation marks (4+ words) must be an exact substring, after whitespace / quote-mark / case
    normalisation, of an allowed source text (a clause, a provision quote, a case text.txt). "..." may join
-   pieces that appear in order in one source.
+   pieces that appear in order in one source. References and numbers inside such a verified quotation are
+   the source's own words and are not checked again (CC-6).
 4. Numbers: rupee amounts (₹ / Rs. / INR / "N lakh") and periods ("30 days", "within two years") must appear in
    an allowed source text.
 Never repairs anything. The caller drops failing sentences (`drop_failing_sentences`) and retries, or falls
@@ -299,7 +300,34 @@ def _resolve(ref: _Ref, text: str, refs: list[_Ref], pool: list[Source], all_sou
 
 
 # --------------------------------------------------------------------------- 3. quotes
-QUOTE_RE = re.compile(r"“([^”]{3,1500})”|\"([^\"]{3,1500})\"|‘([^’]{3,1500})’")
+_SINGLE_RE = re.compile(r"‘([^’]{3,1500})’")
+
+
+def quote_spans(text: str) -> list[tuple[int, int, str]]:
+    """(start, end, inner text) of each outermost quotation. Curly double quotes nest, so a quoted passage that
+    itself quotes a term (“... “Confirm Shaming” ...”) is one quotation; straight double quotes pair up outside
+    curly ones; single curly quotes are used only where no double quotation covers them."""
+    out: list[tuple[int, int, str]] = []
+    depth, start, straight = 0, -1, -1
+    for i, ch in enumerate(text):
+        if ch == "“":
+            if depth == 0 and straight < 0:
+                start = i
+            depth += 1
+        elif ch == "”" and depth > 0:
+            depth -= 1
+            if depth == 0 and straight < 0:
+                out.append((start, i + 1, text[start + 1:i]))
+        elif ch == '"' and depth == 0:
+            if straight < 0:
+                straight = i
+            else:
+                out.append((straight, i + 1, text[straight + 1:i]))
+                straight = -1
+    for m in _SINGLE_RE.finditer(text):
+        if not any(a <= m.start() < b for a, b, _ in out):
+            out.append((m.start(), m.end(), m.group(1)))
+    return sorted(o for o in out if 3 <= len(o[2]) <= 3000)
 
 
 def _quote_supported(q: str, texts: list[str]) -> bool:
@@ -432,23 +460,33 @@ def check(text: str, allow: AllowList, known: AllowList | None = None) -> CheckR
     for s, e in marked:
         plain = plain[:s] + " " * (e - s) + plain[e:]
 
+    # 3a. quotes first: a quotation that is verbatim in an allowed source is checked as a whole, so the
+    # references and numbers inside it (the source's own words) are not checked again one by one
+    texts = [norm_text(s.text) for s in pool if s.text]
+    quoted_ok: list[tuple[int, int]] = []
+    quote_failures: list[Failure] = []
+    for qs, qe, q in quote_spans(plain):
+        if len(q.split()) < 4:
+            continue  # a quoted term, not a quotation
+        if _quote_supported(q, texts):
+            quoted_ok.append((qs, qe))
+        else:
+            quote_failures.append(Failure("quote_not_found", plain[qs:qe], qs, qe, "not verbatim in any allowed source"))
+
+    def in_ok_quote(a: int, b: int) -> bool:
+        return any(qs <= a and b <= qe for qs, qe in quoted_ok)
+
     # 2. free-text references
     refs = find_references(plain)
     for r in refs:
-        if _resolve(r, plain, refs, pool, every):
+        if in_ok_quote(r.start, r.end) or _resolve(r, plain, refs, pool, every):
             continue
         k = known.sources and _resolve(r, plain, refs, every, every)
         failures.append(Failure("reference_not_allowed" if k else "reference_unknown", r.text, r.start, r.end,
                                 f"{r.kind} reference not in the sources for this request"))
 
-    # 3. quotes
-    texts = [norm_text(s.text) for s in pool if s.text]
-    for m in QUOTE_RE.finditer(plain):
-        q = next(g for g in m.groups() if g is not None)
-        if len(q.split()) < 4:
-            continue  # a quoted term, not a quotation
-        if not _quote_supported(q, texts):
-            failures.append(Failure("quote_not_found", m.group(0), m.start(), m.end(), "not verbatim in any allowed source"))
+    # 3b. quotes that are not verbatim
+    failures += quote_failures
 
     # 4. numbers
     # a whole case text supports numbers only when the answer cites that case with a marker (orders quote
@@ -457,10 +495,14 @@ def check(text: str, allow: AllowList, known: AllowList | None = None) -> CheckR
     raw_texts = [s.text for s in pool if s.text and (s.kind != "case" or s.ref_id in cited)] + [s.name for s in pool]
     amounts, periods = _source_numbers(raw_texts)
     for m in AMOUNT_RE.finditer(plain):
+        if in_ok_quote(m.start(), m.end()):
+            continue
         v = _amount_value(m)
         if v is not None and v not in amounts:
             failures.append(Failure("number_not_supported", m.group(0), m.start(), m.end(), "amount not found in the sources"))
     for m in PERIOD_RE.finditer(plain):
+        if in_ok_quote(m.start(), m.end()):
+            continue
         if m.group(1).lower() in ("a", "an") and not re.search(r"\bwithin\s+$", plain[max(0, m.start() - 12):m.start()], re.I):
             continue  # "a year" / "a month" as a frequency, not a period
         pv = _period_value(m)

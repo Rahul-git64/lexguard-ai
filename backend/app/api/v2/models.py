@@ -11,10 +11,10 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 LlmMode = Literal["api", "local"]
-DraftType = Literal["legal_notice", "consumer_complaint", "negotiation_email", "fair_clause"]
-# CC-7: `grievance_officer_complaint` is a proposed enum value (docs/v2/CONTRACT_CHANGES.md)
-DraftTypeV2 = Literal["legal_notice", "consumer_complaint", "negotiation_email", "fair_clause",
-                      "grievance_officer_complaint"]
+# 2.0.0-draft.4 (CC-7 accepted)
+DraftType = Literal["grievance_officer_complaint", "legal_notice", "consumer_complaint", "negotiation_email",
+                    "fair_clause"]
+DraftTypeV2 = DraftType
 RemedyWanted = Literal["refund", "compensation", "stop_practice", "fix_service", "void_unfair_terms",
                        "cancel_subscription"]
 Severity = Literal["low", "medium", "high"]
@@ -126,6 +126,8 @@ class DraftRequest(_Base):
     claim_value_inr: float | None = Field(default=None, ge=0)
     remedy_wanted: list[RemedyWanted] | None = None
     allow_blanks: bool = False
+    # CC-6 proposed: let the selected model rephrase ONLY the facts paragraph (default off)
+    rephrase_facts: bool = False
 
 
 # --------------------------------------------------------------------------- responses
@@ -141,6 +143,8 @@ class Config(_Base):
     draft_types: list[DraftType]
     # CC-7 proposed: which draft types are real ("ready") and which are sample-only ("stub")
     draft_type_status: dict[str, Literal["ready", "stub"]] | None = None
+    # CC-6 proposed: which hosted provider "api" means on this server (for the About page); null if none
+    llm_api_provider: Literal["groq", "gemini"] | None = None
 
 
 class Refusal(_Base):
@@ -275,6 +279,9 @@ class ChatResponse(_Base):
     suggested_questions: list[str] | None = None
     disclaimer: str
     stub: bool | None = None
+    # CC-6 proposed additions (docs/v2/CONTRACT_CHANGES.md)
+    notes: list[str] | None = None
+    metadata: dict[str, Any] | None = None
 
 
 class DraftSection(_Base):

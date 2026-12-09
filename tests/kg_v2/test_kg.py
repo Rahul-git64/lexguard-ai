@@ -143,7 +143,10 @@ def test_only_verified_cases_are_returned(tmp_path: Path) -> None:
     graph = load_graph(cases_dir=cases)
     ids = G.build_guidance(graph, _finding("auto_renewal_trap"))["related_case_ids"]
     assert ids == ["case-dark", "case-verified"]
-    assert G.build_guidance(GRAPH, _finding("auto_renewal_trap"))["related_case_ids"] == []  # none verified yet
+    for cid in ("case-verified", "case-dark"):  # the same library with nothing verified returns nothing
+        m = cases / cid / "meta.json"
+        m.write_text(m.read_text(encoding="utf-8").replace('"verified"', '"collected"'), encoding="utf-8")
+    assert G.build_guidance(load_graph(cases_dir=cases), _finding("auto_renewal_trap"))["related_case_ids"] == []
 
 
 def _copy_kg(tmp_path: Path) -> Path:
