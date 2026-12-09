@@ -179,6 +179,9 @@ export default function DraftPage() {
   const [allowBlanks, setAllowBlanks] = React.useState<boolean>(
     () => initialSaved?.allow_blanks ?? false
   );
+  const [rephraseFacts, setRephraseFacts] = React.useState<boolean>(
+    () => initialSaved?.rephrase_facts ?? false
+  );
 
   const [askedFields, setAskedFields] = React.useState<MissingField[]>([]);
   const [draft, setDraft] = React.useState<DraftResponse | null>(null);
@@ -204,6 +207,7 @@ export default function DraftPage() {
       claim_value_inr: claimValueInr,
       remedy_wanted: remedyWanted,
       allow_blanks: allowBlanks,
+      rephrase_facts: rephraseFacts,
     });
   }, [
     reportId,
@@ -213,6 +217,7 @@ export default function DraftPage() {
     claimValueInr,
     remedyWanted,
     allowBlanks,
+    rephraseFacts,
   ]);
 
   if (report === undefined || config === null) {
@@ -257,6 +262,8 @@ export default function DraftPage() {
       claim_value_inr: validClaim,
       remedy_wanted: remedyWanted.length > 0 ? remedyWanted : undefined,
       allow_blanks: overrideAllowBlanks ?? allowBlanks,
+      rephrase_facts:
+        config && config.llm_modes.length > 0 ? rephraseFacts : false,
       llm_mode: loadLlmMode(),
     };
   }
@@ -289,6 +296,7 @@ export default function DraftPage() {
             finding: primaryFinding,
             details: {},
             allow_blanks: false,
+            rephrase_facts: false,
             llm_mode: loadLlmMode(),
           });
           if (probe.missing_fields && probe.missing_fields.length > 0) {
@@ -349,6 +357,7 @@ export default function DraftPage() {
     setClaimValueInr("");
     setRemedyWanted([]);
     setAllowBlanks(false);
+    setRephraseFacts(false);
     setStep2Notice(null);
   }
 
@@ -448,6 +457,9 @@ export default function DraftPage() {
           }
           allowBlanks={allowBlanks}
           onAllowBlanksChange={setAllowBlanks}
+          showRephraseOption={config.llm_modes.length > 0}
+          rephraseFacts={rephraseFacts}
+          onRephraseFactsChange={setRephraseFacts}
           submitting={submitting}
           validationNotice={step2Notice}
           onBack={() => {

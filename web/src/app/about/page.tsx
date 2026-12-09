@@ -2,18 +2,32 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SampleDataBadge } from "@/components/layout/SampleDataBadge";
-import { getClauseTypes } from "@/lib/api/client";
-import type { ClauseType } from "@/lib/api/types";
+import { getClauseTypes, getConfig } from "@/lib/api/client";
+import {
+  LLM_API_PROVIDERS,
+  type ClauseType,
+  type Config,
+  type LlmApiProvider,
+} from "@/lib/api/types";
 
 export default function AboutPage() {
   const [clauseTypes, setClauseTypes] = React.useState<ClauseType[]>([]);
+  const [config, setConfig] = React.useState<Config | null>(null);
 
   React.useEffect(() => {
     getClauseTypes().then(setClauseTypes).catch(() => {});
+    getConfig().then(setConfig).catch(() => {});
   }, []);
+
+  const providerKey = config?.llm_api_provider as
+    | LlmApiProvider
+    | null
+    | undefined;
+  const provider = providerKey ? LLM_API_PROVIDERS[providerKey] : null;
 
   const isStub =
     clauseTypes.length > 0 &&
@@ -95,19 +109,44 @@ export default function AboutPage() {
         )}
 
         <section className="grid gap-6 border-t border-dashed border-[var(--rule)] pt-6 sm:grid-cols-2">
-          <div className="space-y-2">
-            <span className="label-caps block">PRIVACY &amp; PRIVATE MODE</span>
+          <div className="space-y-2.5">
+            <span className="label-caps block">PRIVACY &amp; AI MODES</span>
             <p className="text-sm leading-relaxed text-[var(--ink-muted)]">
               The backend stores <strong>nothing</strong> — no uploaded
-              contracts, no reports, and no chat logs. Reports live only in your
-              browser&apos;s{" "}
+              contracts, no reports, and no chat logs. Reports and chat history
+              live only in your browser&apos;s{" "}
               <code className="font-mono text-xs">sessionStorage</code> for this
               tab.
             </p>
             <p className="text-sm leading-relaxed text-[var(--ink-muted)]">
-              When Private mode is enabled on a local setup, summaries and chat
-              run on a local Ollama model on your own machine (30–100 s) with
-              zero external model calls.
+              {provider ? (
+                <>
+                  When hosted AI mode is selected, questions are sent only to{" "}
+                  <strong className="text-[var(--ink)]">{provider.name}</strong>{" "}
+                  with zero data retention enabled ({" "}
+                  <a
+                    href={provider.termsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-0.5 font-medium text-[var(--pen)] underline underline-offset-4 hover:text-[var(--pen-hover)]"
+                  >
+                    {provider.termsLabel}
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                  ).
+                </>
+              ) : (
+                <>
+                  Hosted AI is not switched on for this server — chat runs in
+                  Sources-only mode (or Private local mode if enabled).
+                </>
+              )}
+            </p>
+            <p className="text-sm leading-relaxed text-[var(--ink-muted)]">
+              In Private (local) mode, your text stays on this server&apos;s own
+              model with zero external calls. Every chat answer is checked
+              against your document and our legal sources — sentences that
+              cannot be verified are removed, so answers may be shortened.
             </p>
           </div>
 
