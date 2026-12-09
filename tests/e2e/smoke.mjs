@@ -123,9 +123,58 @@ async function run() {
     );
     const lawSampleBadges = await page.locator('#section-laws').getByText("Sample data", { exact: true }).count();
     assert.equal(lawSampleBadges, 0, "Real guidance (#section-laws) must not show Sample data badge when stub is false");
-    // Cases section is still stub -> Sample data badge must appear there
-    await page.waitForSelector('#section-cases >> text=Sample data', { timeout: 10000 });
-    console.log(`[PASS] Auto-renewal finding shows real laws (${lawLinkCount} official links, PENDING CHECK, no Sample badge on laws)`);
+
+    // Cases section is now REAL (stub: false): assert no Sample data badge AND (at least one result OR the empty-library note)
+    await page.waitForFunction(
+      () => {
+        const sec = document.querySelector("#section-cases");
+        if (!sec) return false;
+        const hasCaseLink = sec.querySelectorAll('a[href^="/cases/"]').length > 0;
+        const hasEmptyNote = (sec.textContent || "").includes(
+          "No close matches in our library for this clause."
+        );
+        return hasCaseLink || hasEmptyNote;
+      },
+      undefined,
+      { timeout: 10000 }
+    );
+    const casesSampleBadges = await page
+      .locator("#section-cases")
+      .getByText("Sample data", { exact: true })
+      .count();
+    assert.equal(
+      casesSampleBadges,
+      0,
+      "Real cases (#section-cases) must not show Sample data badge when stub is false"
+    );
+    const findingCaseLinks = await page
+      .locator('#section-cases a[href^="/cases/"]')
+      .count();
+    const findingCasesText = (await page.locator("#section-cases").textContent()) || "";
+    const hasEmptyNote = findingCasesText.includes(
+      "No close matches in our library for this clause."
+    );
+    assert.ok(
+      findingCaseLinks >= 1 || hasEmptyNote,
+      "Expected either >=1 real case result or the honest empty-library note in #section-cases"
+    );
+    // Also verify /api/v2/cases/search directly reports stub === false
+    const caseSearchRes = await fetch(`${API_URL}/api/v2/cases/search`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "auto renewal debit", top_k: 3 }),
+    });
+    assert.equal(caseSearchRes.status, 200, "/api/v2/cases/search must return 200");
+    const caseSearchJson = await caseSearchRes.json();
+    assert.equal(caseSearchJson.stub, false, "/api/v2/cases/search must return stub === false");
+    assert.ok(
+      (Array.isArray(caseSearchJson.results) && caseSearchJson.results.length >= 1) ||
+        caseSearchJson.note === "No close matches in our library for this clause.",
+      `Unexpected /cases/search payload: ${JSON.stringify(caseSearchJson)}`
+    );
+    console.log(
+      `[PASS] Auto-renewal finding shows real laws (${lawLinkCount} official links, PENDING CHECK) & real cases (stub=false, ${findingCaseLinks} matches${hasEmptyNote ? ", honest empty note" : ""})`
+    );
 
     // Go back to report and open Data selling -> verify honest gap note
     await page.goto(reportUrl, { waitUntil: "networkidle" });

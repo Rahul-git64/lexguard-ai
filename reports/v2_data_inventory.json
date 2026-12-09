@@ -9,14 +9,14 @@
   "cases": {
     "folders": 25,
     "by_state": {
-      "draft": 23,
-      "collected": 2
+      "withdrawn": 16,
+      "verified": 9
     },
     "collected_or_verified_by_clause_type": {
-      "auto_renewal_trap": 2
+      "auto_renewal_trap": 3
     },
     "collected_or_verified_by_forum_type": {
-      "regulator_order": 2
+      "regulator_order": 9
     },
     "with_problems": []
   },

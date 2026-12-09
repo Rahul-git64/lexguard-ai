@@ -1,0 +1,19 @@
+{
+  "case_id": "ccpa-2025-talk-pro",
+  "title": "In matter Of Talk Pro (Iconet Services Pvt. Ltd.)",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2025-12-01",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1764677875-Talk_Pro.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "22c55e012252a848ecab75352401c0e4670d20dc9430152bee4c58a17af43c5f",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "original_in_git": false,
+  "status": "withdrawn",
+  "verified_by": "N. Rahul",
+  "verified_on": "2026-12-09",
+  "withdrawn_reason": "Real order checked by reviewer; set aside because no clause type or dark pattern tag fits yet."
+}

@@ -1,0 +1,36 @@
+{
+  "case_id": "ccpa-2025-firstcry",
+  "title": "In matter Of Digital Age Retail Pvt. Ltd. (FirstCry)",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2025-09-24",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1759733477-CCPAs_Final_Order_FirstCry.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "5b95523b89a479832f9c9780f825044be1b7ccd7894a8227568a6b98dd8b2944",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "original_in_git": false,
+  "parties": {
+    "complainant": [
+      "Central Consumer Protection Authority"
+    ],
+    "respondent": [
+      "Digital Age Retail Pvt. Ltd. (FirstCry)"
+    ],
+    "individuals_initialised": false
+  },
+  "outcome": "The order directs the respondent to pay a penalty (see penalty and outcome_quote).",
+  "outcome_quote": "the Opposite party shall pay a penalty of = 2,00,000/- within 15 days for publishing\nfalse and misleading price representations that affected the consumers as a class.",
+  "penalty": "penalty of = 2,00,000/-",
+  "statute_ids": [],
+  "clause_types": [],
+  "dark_patterns": [
+    "drip_pricing"
+  ],
+  "status": "verified",
+  "verified_by": "N. Rahul",
+  "verified_on": "2026-12-09",
+  "verification": "checked_by_team"
+}

@@ -34,3 +34,19 @@ export function formatValidCaseDate(isoDate?: string | null): string | null {
     year: "numeric",
   }).format(parsed);
 }
+
+export function parseCaseTitle(rawTitle: string): {
+  title: string;
+  unverified: boolean;
+  sample: boolean;
+} {
+  const trimmed = rawTitle.trim();
+  const unverified = /^\[UNVERIFIED\]\s*/i.test(trimmed);
+  const stripped = trimmed.replace(/^\[UNVERIFIED\]\s*/i, "");
+  const sample = /^SAMPLE CASE/i.test(stripped);
+  return {
+    title: stripped || trimmed,
+    unverified,
+    sample,
+  };
+}

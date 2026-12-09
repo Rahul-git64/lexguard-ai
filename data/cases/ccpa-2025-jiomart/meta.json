@@ -1,0 +1,19 @@
+{
+  "case_id": "ccpa-2025-jiomart",
+  "title": "In matter of JioMart (Reliance Retail Limited)",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2025-11-21",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1763711461-JioMart_Walkie_Talkie_Final_Order.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "8b4e73800d52eecfa720399005c4c4a5d1fea598cda6b9a0d2b837a2ab060d2c",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "original_in_git": false,
+  "status": "withdrawn",
+  "verified_by": "N. Rahul",
+  "verified_on": "2026-12-09",
+  "withdrawn_reason": "Real order checked by reviewer; set aside because no clause type or dark pattern tag fits yet."
+}

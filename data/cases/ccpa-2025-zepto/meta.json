@@ -1,0 +1,39 @@
+{
+  "case_id": "ccpa-2025-zepto",
+  "title": "In matter Of Zepto Marketplace Private Ltd",
+  "forum": "Central Consumer Protection Authority",
+  "forum_type": "regulator_order",
+  "date": "2025-12-04",
+  "case_number": null,
+  "original_file": "original.pdf",
+  "source_url": "https://ccpa.doca.gov.in/checkuploaddocs.php?updocs=./uploads/1766468507-Zepto_Final_order__1___1_.pdf&unique_id=",
+  "retrieved_on": "2026-12-02",
+  "sha256": "54a3ca42f126f0337578f3458ec0cd8a52f8b813965ee1c2413fbb06f31dceab",
+  "licence_note": "Government publication on ccpa.doca.gov.in; site terms of use not yet confirmed by a human",
+  "language": "en",
+  "original_in_git": false,
+  "parties": {
+    "complainant": [
+      "Central Consumer Protection Authority"
+    ],
+    "respondent": [
+      "Zepto Marketplace Private Ltd"
+    ],
+    "individuals_initialised": false
+  },
+  "outcome": "The order directs the respondent to pay a penalty (see penalty and outcome_quote).",
+  "outcome_quote": "That the opposite party shall pay the penalty of = 7,00,000 for not adhering of\nClause (2) & (8) of annexure 1 of Guidelines for Prevention and Regulations\nof Dark Patterns, 2023.",
+  "penalty": "penalty of = 7,00,000",
+  "statute_ids": [],
+  "clause_types": [
+    "auto_renewal_trap"
+  ],
+  "dark_patterns": [
+    "basket_sneaking",
+    "drip_pricing"
+  ],
+  "status": "verified",
+  "verified_by": "N. Rahul",
+  "verified_on": "2026-12-09",
+  "verification": "checked_by_team"
+}

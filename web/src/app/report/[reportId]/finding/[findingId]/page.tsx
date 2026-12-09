@@ -29,7 +29,8 @@ import type {
 } from "@/lib/api/types";
 import { useFirstView } from "@/lib/useFirstView";
 import { useSessionReport } from "@/lib/useReportSession";
-import { formatValidCaseDate } from "@/lib/utils";
+import { formatValidCaseDate, parseCaseTitle } from "@/lib/utils";
+import { UnverifiedCaseStamp } from "@/components/cases/CaseCard";
 
 const SECTION_LINKS = [
   { id: "section-clause", label: "Clause" },
@@ -67,6 +68,7 @@ export default function FindingDetailPage() {
   const [casesState, setCasesState] = React.useState<{
     key: string;
     results: CaseSummary[];
+    note?: string;
     stub: boolean;
   } | null>(null);
   const [showContext, setShowContext] = React.useState(false);
@@ -115,6 +117,7 @@ export default function FindingDetailPage() {
         setCasesState({
           key: casesKey,
           results: res.results,
+          note: res.note,
           stub: Boolean(res.stub),
         });
       }
@@ -132,6 +135,8 @@ export default function FindingDetailPage() {
   const guidanceLoading = Boolean(guidanceKey && !guidance);
   const cases =
     casesKey && casesState?.key === casesKey ? casesState.results : [];
+  const casesNote =
+    casesKey && casesState?.key === casesKey ? casesState.note : undefined;
   const casesStub =
     casesKey && casesState?.key === casesKey ? casesState.stub : false;
   const casesLoading = Boolean(casesKey && casesState?.key !== casesKey);
@@ -603,15 +608,28 @@ export default function FindingDetailPage() {
               <Skeleton className="h-36" />
             </div>
           ) : cases.length === 0 ? (
-            <Card>
-              <CardContent className="p-5 text-sm text-[var(--ink-muted)]">
-                No close matches in our library for this clause yet.
-              </CardContent>
-            </Card>
+            <div className="rounded-[2px] border border-dashed border-[var(--rule)] bg-[var(--paper-warm)] p-5 sm:p-6 space-y-2">
+              <p className="font-serif text-base font-bold text-[var(--ink)]">
+                {casesNote || "No close matches in our library for this clause."}
+              </p>
+              <p className="max-w-prose text-sm leading-relaxed text-[var(--ink-muted)]">
+                LexGuard only cites verified Indian consumer orders and court
+                judgments — we never invent filler cases. Use the statutes and
+                filing steps above for this clause, or{" "}
+                <Link
+                  href={`/report/${report.report_id}/cases?finding=${finding.finding_id}`}
+                  className="font-medium text-[var(--pen)] underline underline-offset-4 hover:text-[var(--pen-hover)]"
+                >
+                  search the case library
+                </Link>
+                .
+              </p>
+            </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-3 pt-2">
               {cases.slice(0, 3).map((c) => {
                 const validDate = formatValidCaseDate(c.date);
+                const { title, unverified } = parseCaseTitle(c.title);
                 const pct =
                   c.relevance && c.relevance > 0
                     ? Math.round(c.relevance * 100)
@@ -629,17 +647,20 @@ export default function FindingDetailPage() {
                       aria-hidden="true"
                       className="absolute left-4 -top-2 h-3.5 w-9 rounded-[2px] bg-[var(--tape)]"
                     />
-                    {metaParts.length > 0 && (
-                      <span className="text-xs text-[var(--ink-faint)]">
-                        {metaParts.join(" · ")}
-                      </span>
+                    {(metaParts.length > 0 || unverified) && (
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-faint)]">
+                        {metaParts.length > 0 && (
+                          <span>{metaParts.join(" · ")}</span>
+                        )}
+                        {unverified && <UnverifiedCaseStamp />}
+                      </div>
                     )}
                     <h3 className="font-serif text-sm font-bold text-[var(--ink)] leading-snug">
                       <Link
                         href={`/cases/${c.case_id}?fromReport=${report.report_id}`}
                         className="hover:text-[var(--pen)] hover:underline underline-offset-4"
                       >
-                        {c.title}
+                        {title}
                       </Link>
                     </h3>
                     <p className="text-xs text-[var(--ink-muted)] line-clamp-3 leading-relaxed">
