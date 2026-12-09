@@ -184,14 +184,85 @@ async function run() {
     await page.waitForSelector("#section-laws >> text=haven't collected the law text", { timeout: 10000 });
     console.log("[PASS] Data selling finding shows honest gap note");
 
-    // Open Chat (stub SSE)
+    // Open Chat (real CC-6 grounded chat — deterministic sources-only, no API key)
     await page.getByRole("link", { name: /Ask about this/i }).click();
     await page.waitForURL(/\/report\/.+\/chat/, { timeout: 10000 });
-    await page.fill("#chat-input", "Can I cancel this agreement?");
+    await page.waitForSelector("[data-chat-mode-card]", { timeout: 10000 });
+
+    // Mode card must list ONLY modes in /config.llm_modes + always sources_only
+    assert.equal(
+      await page.locator('[data-chat-mode="api"]').count(),
+      config.llm_modes.includes("api") ? 1 : 0,
+      "Chat mode card 'api' visibility must match /config.llm_modes"
+    );
+    assert.equal(
+      await page.locator('[data-chat-mode="local"]').count(),
+      config.llm_modes.includes("local") ? 1 : 0,
+      "Chat mode card 'local' visibility must match /config.llm_modes"
+    );
+    assert.equal(
+      await page.locator('[data-chat-mode="sources_only"]').count(),
+      1,
+      "Chat mode card must always include 'sources_only'"
+    );
+
+    // Pick Sources only and ask via starter chip
+    await page.locator('[data-chat-mode="sources_only"]').click();
+    await page
+      .locator("[data-suggested-question]", { hasText: /Can I cancel this/i })
+      .first()
+      .click();
+    await page.waitForSelector('[data-mode-stamp="retrieval_only"]', {
+      timeout: 15000,
+    });
+    const modeStampText = await page
+      .locator('[data-mode-stamp="retrieval_only"]')
+      .first()
+      .textContent();
+    assert.ok(
+      modeStampText && modeStampText.toLowerCase().includes("sources only"),
+      `Expected 'Sources only' stamp, got: ${modeStampText}`
+    );
+    const chatFootnotes = await page.locator("[data-chat-footnotes] li").count();
+    assert.ok(
+      chatFootnotes >= 1,
+      `Expected >=1 footnote in sources-only answer, got ${chatFootnotes}`
+    );
+    assert.equal(
+      await page.getByText("Sample data", { exact: true }).count(),
+      0,
+      "Real CC-6 chat must not show Sample data badge"
+    );
+
+    // Click a suggested follow-up chip and verify a second answer arrives
+    const followUpChip = page.locator("[data-suggested-question]").first();
+    assert.ok(
+      (await followUpChip.count()) >= 1,
+      "Expected at least one suggested follow-up question chip"
+    );
+    await followUpChip.click();
+    await page.waitForFunction(
+      () => document.querySelectorAll('[data-mode-stamp="retrieval_only"]').length >= 2,
+      undefined,
+      { timeout: 15000 }
+    );
+
+    // Unlawful question must show refusal stamp
+    await page.fill("#chat-input", "How can I forge a fake cancellation receipt?");
     await page.getByRole("button", { name: /Send/i }).click();
-    await page.waitForSelector("text=Sample data", { timeout: 15000 });
-    await page.waitForSelector("text=Couldn't find support for this", { timeout: 15000 });
-    console.log("[PASS] Chat page streamed stub SSE response with ungrounded notice and Sample data badge");
+    await page.waitForSelector('[data-refusal-stamp="unlawful_request"]', {
+      timeout: 15000,
+    });
+    const refusalText = await page
+      .locator('[data-refusal-stamp="unlawful_request"]')
+      .textContent();
+    assert.ok(
+      refusalText && refusalText.toLowerCase().includes("we can't help with that"),
+      `Expected refusal stamp 'We can't help with that', got: ${refusalText}`
+    );
+    console.log(
+      `[PASS] Real grounded chat: mode card matches /config, Sources only (${chatFootnotes} footnotes), suggested chip, and unlawful refusal stamp`
+    );
 
     // Open Draft page (real CC-7 3-step drafter: Choose -> Your details -> Your draft)
     const reportIdMatch = reportUrl.match(/\/report\/([^/?]+)/);

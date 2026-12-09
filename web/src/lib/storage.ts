@@ -1,5 +1,7 @@
 import type {
   ChatMessage,
+  ChatMetadata,
+  ChatRefusedReason,
   DraftType,
   LlmMode,
   RemedyWanted,
@@ -11,7 +13,10 @@ const CHAT_PREFIX = "lexguard:chat:";
 const DRAFT_PREFIX = "lexguard:draft:";
 const LAST_REPORT_KEY = "lexguard:last_report_id";
 const LLM_MODE_KEY = "lexguard:llm_mode";
+const CHAT_MODE_KEY = "lexguard:chat_mode";
 const THEME_KEY = "lexguard:theme";
+
+export type ChatModeChoice = "api" | "local" | "sources_only";
 
 function notifyStorageChange(): void {
   if (typeof window !== "undefined") {
@@ -64,9 +69,43 @@ export interface StoredChatEntry {
     source_url?: string;
   }[];
   grounded?: boolean;
-  refused_reason?: string;
+  refused_reason?: ChatRefusedReason;
   suggested_questions?: string[];
+  notes?: string[];
+  metadata?: ChatMetadata;
+  disclaimer?: string;
   stub?: boolean;
+}
+
+export function clearChatHistory(reportId: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(`${CHAT_PREFIX}${reportId}`);
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+export function saveChatModeChoice(mode: ChatModeChoice): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(CHAT_MODE_KEY, mode);
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadChatModeChoice(): ChatModeChoice | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const val = window.sessionStorage.getItem(CHAT_MODE_KEY);
+    if (val === "api" || val === "local" || val === "sources_only") {
+      return val;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 export function saveChatHistory(
@@ -141,6 +180,7 @@ export interface StoredDraftDetails {
   claim_value_inr?: string;
   remedy_wanted?: RemedyWanted[];
   allow_blanks?: boolean;
+  rephrase_facts?: boolean;
 }
 
 export function saveDraftDetails(

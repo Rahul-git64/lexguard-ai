@@ -241,6 +241,40 @@ export async function streamChatDocument(
     return;
   }
 
+  let gotFinal = false;
+
+  const fallbackOnce = async () => {
+    if (callbacks.signal?.aborted || gotFinal) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/v2/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(req),
+        signal: callbacks.signal,
+      });
+      if (res.status === 429) {
+        callbacks.onError("Too many questions in a minute — wait a moment.");
+        return;
+      }
+      if (!res.ok) {
+        callbacks.onError(
+          `Could not get an answer right now (HTTP ${res.status}). Please try again.`
+        );
+        return;
+      }
+      const data = (await res.json()) as ChatResponse;
+      gotFinal = true;
+      callbacks.onFinal(data);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return;
+      }
+      callbacks.onError(
+        "Could not reach the server to answer your question. Please try again."
+      );
+    }
+  };
+
   try {
     const res = await fetch(`${API_BASE}/api/v2/chat/stream`, {
       method: "POST",
@@ -249,14 +283,48 @@ export async function streamChatDocument(
       signal: callbacks.signal,
     });
 
+    if (res.status === 429) {
+      callbacks.onError("Too many questions in a minute — wait a moment.");
+      return;
+    }
+
     if (!res.ok || !res.body) {
-      throw new Error(`HTTP_${res.status}`);
+      await fallbackOnce();
+      return;
     }
 
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
     let currentEvent = "message";
+    let dataLines: string[] = [];
+
+    const dispatchEvent = (): "continue" | "done" | "error" => {
+      if (dataLines.length === 0) {
+        currentEvent = "message";
+        return "continue";
+      }
+      // Standard SSE: join multiple `data:` lines within one event with `\n`
+      const payload = dataLines.join("\n");
+      const ev = currentEvent;
+      dataLines = [];
+      currentEvent = "message";
+
+      if (ev === "token") {
+        callbacks.onToken(payload);
+        return "continue";
+      }
+      if (ev === "final") {
+        const parsed = JSON.parse(payload) as ChatResponse;
+        gotFinal = true;
+        callbacks.onFinal(parsed);
+        return "done";
+      }
+      if (ev === "error") {
+        return "error";
+      }
+      return "continue";
+    };
 
     while (true) {
       const { value, done } = await reader.read();
@@ -267,28 +335,35 @@ export async function streamChatDocument(
       buffer = lines.pop() ?? "";
 
       for (const line of lines) {
-        if (line.startsWith("event:")) {
-          currentEvent = line.slice(6).trim();
-        } else if (line.startsWith("data:")) {
-          const payload = line.slice(5).trim();
-          if (currentEvent === "token") {
-            callbacks.onToken(payload);
-          } else if (currentEvent === "final") {
-            const parsed = JSON.parse(payload) as ChatResponse;
-            callbacks.onFinal(parsed);
-            return;
-          } else if (currentEvent === "error") {
-            callbacks.onError(payload || "Streaming error");
+        if (line === "") {
+          const outcome = dispatchEvent();
+          if (outcome === "done") return;
+          if (outcome === "error") {
+            await fallbackOnce();
             return;
           }
+        } else if (line.startsWith("event:")) {
+          currentEvent = line.slice(6).trim();
+        } else if (line.startsWith("data:")) {
+          const raw = line.slice(5);
+          dataLines.push(raw.startsWith(" ") ? raw.slice(1) : raw);
         }
       }
     }
+
+    // Flush trailing event if stream closed without final blank line
+    if (buffer.startsWith("data:")) {
+      const raw = buffer.slice(5);
+      dataLines.push(raw.startsWith(" ") ? raw.slice(1) : raw);
+    }
+    const finalOutcome = dispatchEvent();
+    if (finalOutcome === "done" || gotFinal) return;
+    await fallbackOnce();
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
       return;
     }
-    await runStubStream(req, callbacks);
+    await fallbackOnce();
   }
 }
 
