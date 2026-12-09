@@ -1,0 +1,44 @@
+# Exclude VCS, virtualenvs, IDE/agent folders, and caches
+.git/
+.gitignore
+.venv/
+venv/
+.claude/
+.agents/
+.pytest_cache/
+.ruff_cache/
+**/__pycache__/
+**/*.py[cod]
+.env
+.env.*
+
+# Exclude frontend, extension, tests, notebooks, scripts, gates, and reports
+web/
+extension/
+tests/
+notebooks/
+scripts/
+gates/
+reports/
+n8n/
+demo_docs/
+
+# Exclude all docs and PDFs everywhere
+docs/
+**/*.pdf
+**/*.PDF
+
+# Exclude raw datasets, inbox, review folders, and original case PDFs/HTML
+data/raw/
+data/processed/
+data/inbox/
+data/catalogs/
+data/company_terms/
+review_pdfs/
+**/review_pdfs/
+data/cases/*/original.*
+data/cases/**/original.*
+
+# Exclude raw legal source downloads and unused transformer weights
+legal/sources/
+artifacts/transformer/

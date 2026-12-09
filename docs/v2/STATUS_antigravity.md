@@ -1,16 +1,23 @@
 # STATUS — Antigravity
 
-## Task AG-3d — Real case search UI & empty state (8 Dec 2026)
+## Task AG-4 — Deployment setup (9 Dec 2026)
 
 ### What was built
-1. **Verified `/api/v2/cases/search` & `/api/v2/cases/{id}` against real CC-5 backend:** Confirmed `stub: false`, default empty verified library returning `note: "No close matches in our library for this clause."`, and `[UNVERIFIED] ` title prefix when `LEXGUARD_INCLUDE_UNVERIFIED=1` is enabled locally.
-2. **Removed `"Sample data"` badge when `stub: false`:** Driven strictly by `response.stub === true` on both `#section-cases` (finding page) and `/report/[id]/cases`.
-3. **Intentional Paper & Stamp empty state:** Dashed warm-paper card showing the backend's `note` (`"No close matches in our library for this clause."`) and explaining that LexGuard only cites verified orders/judgments. Also fixed `/report/[id]/cases` without `?finding=` to query using the report's top findings instead of an empty payload.
-4. **`[UNVERIFIED] ` stamp & Case Detail cleanup:** Added `parseCaseTitle` + grey `UNVERIFIED` ink stamp in `CaseCard`, finding `#section-cases`, and `/cases/[caseId]`. Removed `relevance` / `"% relevance"` completely from `/cases/[caseId]`.
-5. **E2E (`tests/e2e/smoke.mjs`):** Updated `#section-cases` + direct `/api/v2/cases/search` checks to assert `stub === false` AND `(>=1 result OR "No close matches in our library for this clause.")` so tests pass both before and after human case approval.
+1. **API container (`deploy/api.Dockerfile`, `deploy/requirements-api.txt`, `.dockerignore`):**
+   - `python:3.13-slim`, non-root `appuser`, `libgomp1` + `tesseract-ocr` for photo OCR, runtime-only deps (`onnxruntime` only — **no `torch`** / `sentence-transformers`), runs `uvicorn` on `$PORT` (default `7860`) with `/api/v2/health` `HEALTHCHECK`.
+   - Copies `backend/`, `ml_engine/`, `data_pipeline/`, `artifacts/model/`, `artifacts/case_index/` (including `encoder/model_int8.onnx`), `legal/kg/`, `legal/statutes/`, and `data/cases/` metadata/text.
+   - Build fails fast if `artifacts/model/` or `model_int8.onnx` is missing, or if any `.pdf` leaks in. `.dockerignore` excludes `data/cases/*/original.*`, `review_pdfs/`, `data/inbox/`, `docs/`, `*.pdf`, `.venv/`, `.claude/`, `notebooks/`, `web/`, `tests/`.
+2. **Hosting & guides (`deploy/DEPLOY.md`, `deploy/web/README.md`, `deploy/.env.example`):**
+   - Compares Render Free (recommended, 512 MB RAM, private GHCR image), Hugging Face Spaces, and Fly.io.
+   - Click-by-click steps to build locally, push to a **private GHCR image** (token never saved in files), deploy on Render Free + Vercel Hobby (`web/`, `NEXT_PUBLIC_API_BASE`, no fixtures), configure `LEXGUARD_ALLOWED_ORIGINS`, keep `LEXGUARD_INCLUDE_UNVERIFIED` absent/0, and wake Render 2 min before demos. Hosted mode has no Ollama.
 
-### Verification & screenshots
-- `npm run typecheck`, `npm run lint`, `npm run build` in `web/`: PASS (0 errors, 0 warnings).
-- `npm run test:e2e` against live `:8000` CC-5 backend: PASS (all checks passed).
-- Recaptured `finding-desktop/mobile` (light + dark) and `cases-desktop/mobile` in `web/docs/screens/`.
-- Next: awaiting confirmation to proceed to **Part 2 (AG-4: deployment setup)**.
+### Local Docker verification & RSS (`lexguard-api:latest`, size `1.64 GB`)
+- **Container checks:** `USER=appuser`, `PDFS=0`, `TORCH=False`, `LEAKS=[]`, `ONNX=True`, `LGBM=True`, Docker health = `healthy`, `/api/v2/config` `llm_modes=[]` (no `local`).
+- **Peak RSS (`LEXGUARD_CASE_DENSE=1`, well under 450 MiB):**
+  - (a) Idle: `165.9 MiB` (`docker stats`) / `171.1 MiB` (cgroup peak)
+  - (b) Text analyze + case search: `264.0 MiB` / `270.6 MiB`
+  - (c) PDF analyze: `252.8 MiB` / `270.6 MiB`
+  - (d) Photo OCR analyze: `252.8 MiB` / `270.6 MiB`
+  - Stress test with ONNX dense encoder active (`3` case matches): `326.3 MiB` (`docker stats`).
+- **E2E (`npm run test:e2e` against Docker container):** PASS (all checks passed, including text, PDF, and photo OCR).
+- **Part 1 fix (`8e7f31b`):** Case detail verified stamp updated to `CHECKED BY TEAM` per `DECISIONS.md`; typecheck/lint/build PASS.

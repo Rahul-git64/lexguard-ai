@@ -1,0 +1,19 @@
+# Runtime-only Python dependencies for the LexGuard AI v2 API container.
+# Excludes sentence-transformers / torch (case retrieval uses onnxruntime INT8).
+fastapi==0.165.0
+joblib==1.6.0
+lightgbm==4.7.0
+numpy==2.5.5
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
+pandas==3.1.1
+pillow==13.0.0
+pydantic==2.14.4
+pymupdf==2.2
+pytesseract==0.3.13
+PyYAML==6.0.4
+scikit-learn==1.9.1
+scipy==1.18.1
+shap==0.54.1
+tokenizers==0.23.3
+uvicorn==0.55.0
