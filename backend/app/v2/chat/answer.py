@@ -77,6 +77,28 @@ def _units(text: str, spans: list[tuple[int, int]], max_chars: int = 3000) -> li
     return out
 
 
+_VERDICT = re.compile(r"^\W*(yes|no)\b\s*[,.:;!—-]", re.I)
+_ENDS = re.compile(r"[.!?:;”\"')\]]\s*$")
+
+
+def body_seen(raw: str) -> bool:
+    """True once a sentence with real words went by (markers or blank lines alone do not count)."""
+    return bool(C.render(raw).strip(" -*•\n"))
+
+
+def _verdict_opening(body: str) -> bool:
+    """A sentence like "Yes, they can keep charging you..." answers a legality question with a verdict. We never predict or
+    promise an outcome (CC-6 rule 8), so a sentence that opens with a bare Yes/No is dropped."""
+    return bool(_VERDICT.match(body))
+
+
+def _truncated(body: str) -> bool:
+    """The model ran out of tokens in the middle of a sentence (no closing punctuation, not a bullet line)."""
+    t = body.rstrip()
+    last = t.splitlines()[-1].lstrip() if t else ""
+    return bool(t) and not _ENDS.search(t) and not last.startswith(("- ", "* ", "•"))
+
+
 def _uncited_reference(body: str) -> bool:
     """Every legal claim must cite: a sentence that names a law, section, case or forum (outside a quotation)
     but carries no source marker is not kept, even if the name itself exists in our sources."""
@@ -102,6 +124,8 @@ class SentenceGate:
         self.failures: dict[str, int] = {}
         self._gap = ""                  # whitespace that ended the previous sentence
         self._last_kept = False         # was the previous sentence kept?
+        self.first = True               # the next sentence is the first of the answer
+        self.final_unit = False         # the unit being checked ends the whole model output
 
     def _accept(self, raw: str) -> str | None:
         gap, self._gap = self._gap, raw[len(raw.rstrip()):]
@@ -117,7 +141,9 @@ class SentenceGate:
         self._last_kept = False
         problem = (C.failure_counts(res) if not res.ok else
                    {"unsafe_advice": 1} if safety.unsafe_advice(C.render(body)) else
-                   {"uncited_reference": 1} if _uncited_reference(body) else None)
+                   {"uncited_reference": 1} if _uncited_reference(body) else
+                   {"verdict_opening": 1} if _verdict_opening(body) and self.first else
+                   {"truncated": 1} if self.final_unit and _truncated(body) else None)
         if problem:
             self.dropped += 1
             for k, v in problem.items():
@@ -149,7 +175,13 @@ class SentenceGate:
         done = spans if final else spans[:-1]
         if not final and done and self.buf[done[-1][1]:].lstrip().startswith("["):
             done = done[:-1]  # a marker may be arriving for the sentence before: wait for it
-        sent = [p for s, e in done if (p := self._accept(self.buf[s:e])) is not None]
+        sent = []
+        for i, (s, e) in enumerate(done):
+            self.final_unit = final and i == len(done) - 1
+            if (p := self._accept(self.buf[s:e])) is not None:
+                sent.append(p)
+            if body_seen(self.buf[s:e]):
+                self.first = False
         self.buf = self.buf[done[-1][1]:] if done else self.buf
         return sent
 
@@ -294,8 +326,8 @@ class Prepared:
     def finish(self, gate: SentenceGate) -> dict:
         if not gate.out:  # nothing survived the check
             res = _retrieval_only(self.kg, self.ctx, self.intent, CHECK_FAILED)
-            res["metadata"]["sentences_dropped"] = gate.dropped
-            self._log(res, gate)
+            res["metadata"].update(sentences_dropped=gate.dropped, **self._who(), error="check_failed")
+            self._log(res, gate, "check_failed")
             return res
         notes = [*self.ctx.notes] + ([_dropped_note(gate.dropped)] if gate.dropped else [])
         meta = {"mode": f"llm_{self.provider.mode}", "provider": self.provider.name, "model": self.provider.model,
@@ -304,13 +336,19 @@ class Prepared:
         self._log(res, gate)
         return res
 
+    def _who(self) -> dict:
+        """Provider name and model only (never a key, URL, prompt or text)."""
+        return {"provider": self.provider.name, "model": self.provider.model} if self.provider else {}
+
     def fallback(self, note: str, kind: str | None = None) -> dict:
+        """kind: a short error kind (timeout, auth, rate_limited, ...) or None when no model was available."""
         res = _retrieval_only(self.kg, self.ctx, self.intent, note)
-        self._log(res, None, kind)
+        res["metadata"].update(self._who(), error=kind or "no_model")
+        self._log(res, None, kind or "no_model")
         return res
 
     def _log(self, res: dict, gate: SentenceGate | None, err: str | None = None) -> None:
-        log.info("chat intent=%s mode=%s provider=%s error=%s dropped=%s failures=%s citations=%d ms=%d",
+        (log.warning if err else log.info)("chat intent=%s mode=%s provider=%s error=%s dropped=%s failures=%s citations=%d ms=%d",
                  self.intent, res["metadata"].get("mode"), getattr(self.provider, "name", None), err,
                  res["metadata"].get("sentences_dropped"), gate.failures if gate else {}, len(res["citations"]),
                  int((time.monotonic() - self.t0) * 1000))

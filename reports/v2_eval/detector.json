@@ -1,0 +1,201 @@
+{
+  "classifier": {
+    "source": "reports/eval_model.json (held-out test split)",
+    "n_test": 536,
+    "macro_f1": 0.6984,
+    "macro_f1_ci95": [
+      0.5625,
+      0.791
+    ],
+    "per_type": {
+      "auto_renewal_trap": {
+        "precision": 0.7,
+        "recall": 0.6364,
+        "f1": 0.6667,
+        "support": 11,
+        "priority_type": true,
+        "n_test": 536
+      },
+      "price_increase_on_renewal": {
+        "measured": false,
+        "reason": "no labelled data, not measured",
+        "priority_type": true
+      },
+      "data_selling": {
+        "precision": 0.6316,
+        "recall": 0.5217,
+        "f1": 0.5714,
+        "support": 23,
+        "priority_type": true,
+        "n_test": 536
+      },
+      "forced_arbitration": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "support": 10,
+        "priority_type": true,
+        "n_test": 536
+      },
+      "one_sided_arbitrator": {
+        "measured": false,
+        "reason": "no labelled data, not measured",
+        "priority_type": true
+      },
+      "class_action_waiver": {
+        "measured": false,
+        "reason": "no labelled data, not measured",
+        "priority_type": true
+      },
+      "no_refunds": {
+        "measured": false,
+        "reason": "no labelled data, not measured",
+        "priority_type": true
+      },
+      "unilateral_change": {
+        "measured": false,
+        "reason": "no labelled data, not measured",
+        "priority_type": true
+      },
+      "hidden_non_refundable_deposit": {
+        "precision": 0.75,
+        "recall": 0.6,
+        "f1": 0.6667,
+        "support": 10,
+        "priority_type": false,
+        "n_test": 536
+      }
+    }
+  },
+  "rules": {
+    "source": "data/processed/val.jsonl (validation split)",
+    "n_val": 536,
+    "per_rule": {
+      "unilateral_change": {
+        "hits_on_val": 2,
+        "n_val": 536,
+        "measured": false,
+        "reason": "no labelled data for this rule's type, not measured",
+        "priority_type": true
+      },
+      "account_termination": {
+        "hits_on_val": 1,
+        "n_val": 536,
+        "measured": false,
+        "reason": "no labelled data for this rule's type, not measured",
+        "priority_type": false
+      },
+      "virtual_currency": {
+        "hits_on_val": 0,
+        "n_val": 536,
+        "measured": false,
+        "reason": "no labelled data for this rule's type, not measured",
+        "priority_type": false
+      },
+      "content_license": {
+        "hits_on_val": 0,
+        "n_val": 536,
+        "measured": false,
+        "reason": "no labelled data for this rule's type, not measured",
+        "priority_type": false
+      },
+      "liability_limit": {
+        "hits_on_val": 0,
+        "n_val": 536,
+        "measured": false,
+        "reason": "no labelled data for this rule's type, not measured",
+        "priority_type": false
+      },
+      "agree_by_using": {
+        "hits_on_val": 5,
+        "n_val": 536,
+        "measured": false,
+        "reason": "no labelled data for this rule's type, not measured",
+        "priority_type": false
+      },
+      "class_waiver": {
+        "hits_on_val": 2,
+        "n_val": 536,
+        "measured": false,
+        "reason": "no labelled data for this rule's type, not measured",
+        "priority_type": true
+      },
+      "deposit_forfeit": {
+        "hits_on_val": 3,
+        "n_val": 536,
+        "scored_against": "hidden_non_refundable_deposit",
+        "support": 10,
+        "tp": 3,
+        "fp": 0,
+        "fn": 7,
+        "precision": 1.0,
+        "recall": 0.3,
+        "f1": 0.4615,
+        "priority_type": false
+      },
+      "one_sided_arbitrator": {
+        "hits_on_val": 0,
+        "n_val": 536,
+        "scored_against": "forced_arbitration",
+        "support": 10,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "priority_type": true
+      },
+      "price_increase": {
+        "hits_on_val": 0,
+        "n_val": 536,
+        "measured": false,
+        "reason": "no labelled data for this rule's type, not measured",
+        "priority_type": true
+      },
+      "no_refunds": {
+        "hits_on_val": 4,
+        "n_val": 536,
+        "measured": false,
+        "reason": "no labelled data for this rule's type, not measured",
+        "priority_type": true
+      },
+      "penalty_fee": {
+        "hits_on_val": 1,
+        "n_val": 536,
+        "measured": false,
+        "reason": "no labelled data for this rule's type, not measured",
+        "priority_type": false
+      }
+    },
+    "caveat": "rules not tuned on val, but written with train/val data in view: not a clean held-out number"
+  },
+  "labelled_types": [
+    "auto_renewal_trap",
+    "data_selling",
+    "forced_arbitration",
+    "hidden_non_refundable_deposit"
+  ],
+  "priority_types": [
+    "auto_renewal_trap",
+    "price_increase_on_renewal",
+    "data_selling",
+    "forced_arbitration",
+    "one_sided_arbitrator",
+    "class_action_waiver",
+    "no_refunds",
+    "unilateral_change"
+  ],
+  "priority_types_measured": [
+    "auto_renewal_trap",
+    "data_selling",
+    "forced_arbitration"
+  ],
+  "priority_types_not_measured": [
+    "price_increase_on_renewal",
+    "one_sided_arbitrator",
+    "class_action_waiver",
+    "no_refunds",
+    "unilateral_change"
+  ]
+}

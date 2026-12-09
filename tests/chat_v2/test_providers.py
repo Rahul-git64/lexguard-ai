@@ -179,3 +179,21 @@ def test_a_request_goes_only_to_the_selected_provider(client, use_provider) -> N
     api.calls.clear()
     client.post("/api/v2/chat", json=body("Can they charge me again?", llm_mode="local"))
     assert local.calls and not api.calls
+
+
+def test_groq_default_is_gpt_oss_with_reasoning_hidden(monkeypatch, groq_env) -> None:
+    net = FakeNet({"choices": [{"message": {"content": "Answer.", "reasoning": "secret"}}]})
+    monkeypatch.setattr(http, "urlopen", net)
+    p = GroqProvider()
+    assert p.model == "openai/gpt-oss-20b"
+    assert p.complete("S", [{"role": "user", "content": "Q"}]) == "Answer."
+    b = net.requests[0]["body"]
+    assert b["include_reasoning"] is False and b["reasoning_effort"] == "low"
+    assert "reasoning_format" not in b and "max_tokens" not in b and b["max_completion_tokens"] > 700
+    # streaming: only delta.content is read, a separate delta.reasoning is ignored
+    sse = (b'data: {"choices":[{"delta":{"reasoning":"thinking"}}]}\n\n'
+           b'data: {"choices":[{"delta":{"content":"Hi."}}]}\n\ndata: [DONE]\n\n')
+    monkeypatch.setattr(http, "urlopen", FakeNet(sse))
+    assert "".join(p.stream("S", [{"role": "user", "content": "Q"}])) == "Hi."
+    monkeypatch.setenv("UNTRAP_GROQ_MODEL", "some-other-model")
+    assert "max_tokens" in GroqProvider()._body("S", [], 10, False)
