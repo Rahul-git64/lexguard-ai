@@ -28,9 +28,20 @@ every sentence citation-checked, lawful options for "way around", retrieval_only
 - `docs/v2/DRAFT_REVIEW.xlsx`: 31 sections for you to mark correct/unclear/wrong.
 - **Tests:** full suite 612 passed (chat_v2 79). Lint clean on changed code.
 
+## CC-11 — final fixes (13 Dec, review)
+- **Drafter:** standard anatomy (spec_version 1.1.0): complaint has cause title, numbered body, Prayer, annexures,
+  Verification; notice and grievance letter are formal letters; Word export centres the court heading and puts
+  signatures on the right. All fixed wording goes through the citation checker (no bypass); Section 35 is cited
+  as `CPA-2019-S35-1-a`. Table in `DRAFTER.md`. Not the official e-Daakhil form (G8).
+- **Known miss:** new rule `autodebit_no_reminder` (no pre-debit reminder, or cancel only by branch/post/phone, in a
+  document about a recurring charge) -> `auto_renewal_trap`. BNPL demo now 84 (was 80). The rule is written against
+  one known miss: its accuracy is **not measured**. Classifier not retrained; test split not read.
+- Tests: 640 passed. Lint clean on changed code (3 older notes in `lexguard.py`). No contract changes.
+
 ## For Antigravity
 - Chat: show `notes[]` (also in the answer text), badge `metadata.mode == "retrieval_only"` as "sources
   only", and use `refused_reason`. SSE data may span several `data:` lines: join them with `\n`.
+- Drafts: render `body_markdown`; some `sections` are formal blocks (cause title, signature) with short headings.
 - `/config.llm_modes` is now honest: hide "Private" when `local` is absent and "Hosted" when `api` is absent.
 
 ## What the human must do
