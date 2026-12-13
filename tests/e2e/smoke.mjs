@@ -71,7 +71,20 @@ async function run() {
       hasLocal,
       `Private mode toggle visibility (${privateToggleCount > 0}) must match /config llm_modes (${hasLocal})`
     );
-    console.log(`[PASS] Home loaded; Private mode toggle visible=${privateToggleCount > 0} (matches /config)`);
+
+    // Demo sample buttons load text into #contract-text without leaving home
+    assert.equal(
+      await page.locator("[data-demo-sample]").count(),
+      3,
+      "Home page must show 3 demo sample buttons"
+    );
+    await page.locator('[data-demo-sample="fair"]').click();
+    await page.waitForFunction(
+      () => (document.querySelector("#contract-text")?.value || "").length > 100,
+      undefined,
+      { timeout: 5000 }
+    );
+    console.log(`[PASS] Home loaded; Private mode toggle visible=${privateToggleCount > 0} (matches /config); 3 demo sample buttons work`);
 
     // 3. 422 refusal check (not_a_contract)
     await page.fill("#contract-text", "Hello there, what is the weather like in Chennai today?");

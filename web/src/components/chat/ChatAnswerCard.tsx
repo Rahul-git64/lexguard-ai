@@ -118,6 +118,39 @@ const KIND_LABELS: Record<ChatCitation["kind"], string> = {
   forum: "Forum",
 };
 
+function normalizeNoteText(s: string): string {
+  return s
+    .trim()
+    .replace(/^[_*]+|[_*]+$/g, "")
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+}
+
+function stripDuplicateNotesAndDisclaimer(
+  raw: string,
+  notes: string[],
+  hasDisclaimerBelow: boolean
+): string {
+  const noteSet = new Set(notes.map(normalizeNoteText).filter(Boolean));
+  const lines = raw.split(/\r?\n/);
+  const kept = lines.filter((line) => {
+    const norm = normalizeNoteText(line);
+    if (!norm) return true;
+    if (noteSet.has(norm)) return false;
+    if (/^\d+\s+sentence\(s\)\s+removed/i.test(norm) && noteSet.size > 0) {
+      return false;
+    }
+    if (hasDisclaimerBelow && /^not legal advice\.?$/i.test(norm)) {
+      return false;
+    }
+    return true;
+  });
+  return kept
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 export function ChatAnswerCard({
   msg,
   reportId,
@@ -131,6 +164,11 @@ export function ChatAnswerCard({
   const refusal = msg.refused_reason ? REFUSAL_STAMPS[msg.refused_reason] : null;
   const citations = msg.citations ?? [];
   const notes = msg.notes ?? [];
+  const cleanedContent = stripDuplicateNotesAndDisclaimer(
+    msg.content,
+    notes,
+    Boolean(msg.disclaimer)
+  );
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_210px] lg:items-start w-full">
@@ -172,7 +210,7 @@ export function ChatAnswerCard({
 
         {/* Answer markdown + inline superscript footnote pointers */}
         <div>
-          {renderMarkdownAnswer(msg.content)}
+          {renderMarkdownAnswer(cleanedContent)}
           {citations.length > 0 && (
             <div className="mt-1.5 flex flex-wrap items-center gap-1 text-xs text-[var(--ink-faint)]">
               <span className="font-sans text-[11px]">Sources:</span>

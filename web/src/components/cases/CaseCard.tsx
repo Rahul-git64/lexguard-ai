@@ -2,7 +2,11 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { CaseSummary } from "@/lib/api/types";
-import { formatValidCaseDate, parseCaseTitle } from "@/lib/utils";
+import {
+  extractShortCaseHeading,
+  formatValidCaseDate,
+  parseCaseTitle,
+} from "@/lib/utils";
 
 export function UnverifiedCaseStamp() {
   return (
@@ -24,6 +28,7 @@ export function CaseCard({
     : `/cases/${item.case_id}`;
   const validDate = formatValidCaseDate(item.date);
   const { title, unverified } = parseCaseTitle(item.title);
+  const shortHeading = extractShortCaseHeading(title);
   const pct =
     item.relevance && item.relevance > 0
       ? Math.round(item.relevance * 100)
@@ -62,14 +67,21 @@ export function CaseCard({
         )}
       </div>
 
-      <h3 className="font-serif text-lg font-bold text-[var(--ink)] leading-snug">
-        <Link
-          href={detailHref}
-          className="hover:text-[var(--pen)] hover:underline underline-offset-4"
-        >
-          {title}
-        </Link>
-      </h3>
+      <div className="space-y-1">
+        <h3 className="font-serif text-lg font-bold text-[var(--ink)] leading-snug">
+          <Link
+            href={detailHref}
+            className="hover:text-[var(--pen)] hover:underline underline-offset-4"
+          >
+            {shortHeading ?? title}
+          </Link>
+        </h3>
+        {shortHeading && (
+          <p className="text-xs leading-relaxed text-[var(--ink-faint)]">
+            {title}
+          </p>
+        )}
+      </div>
 
       <blockquote className="border-y border-dashed border-[var(--rule)] bg-[var(--paper-warm)] px-3.5 py-2.5 font-serif text-[13.5px] leading-relaxed text-[var(--ink-muted)]">
         &ldquo;{item.matched_passage}&rdquo;

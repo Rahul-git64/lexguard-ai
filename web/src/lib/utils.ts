@@ -50,3 +50,53 @@ export function parseCaseTitle(rawTitle: string): {
     sample,
   };
 }
+
+/**
+ * Extracts a short company/brand heading from long official Indian order titles.
+ * Never invents a name: returns null if no explicit pattern matches.
+ */
+export function extractShortCaseHeading(officialTitle: string): string | null {
+  const clean = officialTitle.trim();
+  if (!clean) return null;
+
+  let candidate: string | null = null;
+
+  // 1. "... (operating under the brand name '<Brand>')"
+  const brandMatch = clean.match(
+    /\(operating under the brand name\s*['"“]([^'"”]+)['"”]\)/i
+  );
+  if (brandMatch?.[1]) {
+    candidate = brandMatch[1].trim();
+  }
+
+  // 2. "In the matter of: ... by <Company>."
+  if (!candidate && /^in\s+(?:the\s+)?matter\b/i.test(clean)) {
+    const byMatch = clean.match(/\bby\s+([^.(]+?)(?:\s*\(|\.?$)/i);
+    if (byMatch?.[1]) {
+      candidate = byMatch[1].trim();
+    }
+  }
+
+  // 3. "In matter Of <Company>" (skip long descriptive subjects)
+  if (!candidate) {
+    const matterMatch = clean.match(/^in\s+(?:the\s+)?matter\s+of:?\s+(.+?)\.?$/i);
+    if (matterMatch?.[1]) {
+      const rest = matterMatch[1].trim();
+      const looksDescriptive =
+        /dark pattern|unfair trade|misleading|violation of consumer/i.test(rest);
+      if (!looksDescriptive) {
+        candidate = rest;
+      }
+    }
+  }
+
+  if (!candidate) return null;
+
+  // Clean trailing punctuation and avoid repeating the exact same title
+  candidate = candidate.replace(/[.,;:\s]+$/, "").trim();
+  if (!candidate) return null;
+  if (candidate.toLowerCase() === clean.replace(/\.$/, "").toLowerCase()) {
+    return null;
+  }
+  return candidate;
+}
