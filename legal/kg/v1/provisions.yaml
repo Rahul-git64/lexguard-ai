@@ -745,9 +745,9 @@ nodes:
   id: RBI-EMANDATE-2026-P6-a
   statute_id: RBI-EMANDATE-2026
   ref: Paragraph 6(a)
-  title: Notice at least 24 hours before each debit
-  plain_english: Your bank, card or wallet issuer must tell you at least 24 hours before an e-mandate debit. Applies
-    to recurring payments by card, prepaid wallet or UPI. Bank-account e-NACH mandates follow NPCI rules.
+  title: 'Your right under RBI rules: notice before each auto-debit'
+  plain_english: Your bank or UPI app must notify you at least 24 hours before each auto-debit. This is your right.
+    Applies to recurring payments by card, prepaid wallet or UPI.
   provenance:
     source_url: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF
     retrieved_on: '2026-12-13'
@@ -764,10 +764,9 @@ nodes:
   id: RBI-EMANDATE-2026-P4-b
   statute_id: RBI-EMANDATE-2026
   ref: Paragraph 4(b)
-  title: Change or withdraw an e-mandate at any time
-  plain_english: Your bank, card or wallet issuer must let you change how long an e-mandate lasts, or withdraw it,
-    at any time. Applies to recurring payments by card, prepaid wallet or UPI. Bank-account e-NACH mandates follow
-    NPCI rules.
+  title: 'Your right under RBI rules: change or withdraw the mandate'
+  plain_english: You can change how long an auto-debit mandate lasts, or withdraw it, at any time. Your bank or
+    UPI app must give you a way to do this. Applies to recurring payments by card, prepaid wallet or UPI.
   provenance:
     source_url: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF
     retrieved_on: '2026-12-13'
@@ -785,10 +784,9 @@ nodes:
   id: RBI-EMANDATE-2026-P6-c
   statute_id: RBI-EMANDATE-2026
   ref: Paragraph 6(c)
-  title: Opt out of one debit or the whole e-mandate
-  plain_english: Your bank, card or wallet issuer must let you opt out of a particular debit or of the e-mandate
-    itself. Applies to recurring payments by card, prepaid wallet or UPI. Bank-account e-NACH mandates follow NPCI
-    rules.
+  title: 'Your right under RBI rules: opt out of a debit or the mandate'
+  plain_english: You can opt out of one auto-debit, or of the whole mandate. Your bank or UPI app must give you
+    a way to do this. Applies to recurring payments by card, prepaid wallet or UPI.
   provenance:
     source_url: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF
     retrieved_on: '2026-12-13'

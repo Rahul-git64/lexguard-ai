@@ -22,29 +22,23 @@ Complaint under Section 35(1)(a) of the Consumer Protection Act, 2019
 
 ## Grounds
 
-3. The term is challenged under Paragraph 6(a) of the Digital Payments – E-mandate Framework, 2026, which reads: “(a) An issuer shall send a pre-transaction notification to the customer, at least 24 hours prior to the actual charge / debit.”
+3. The term is challenged under Section 2(47) of the Consumer Protection Act, 2019, which reads: “(47) "unfair trade practice" means a trade practice which, for the purpose of promoting the sale, use or supply of any goods or for the provision of any service, adopts any unfair method or unfair or deceptive practice”
 
-4. The term is challenged under Paragraph 4(b) of the Digital Payments – E-mandate Framework, 2026, which reads: “(b) Every e-mandate registered by the issuer shall specify the validity period of the e-mandate. The issuer shall provide the customer with a facility to modify the validity period or withdraw the e-mandate at any point of time.”
-
-5. The term is challenged under Paragraph 6(c) of the Digital Payments – E-mandate Framework, 2026, which reads: “(c) The issuer shall provider a customer with a facility to opt-out of any particular transaction or the e-mandate. Any such opt-out shall be validated by the issuer using AFA.”
-
-6. The term is challenged under Section 2(47) of the Consumer Protection Act, 2019, which reads: “(47) "unfair trade practice" means a trade practice which, for the purpose of promoting the sale, use or supply of any goods or for the provision of any service, adopts any unfair method or unfair or deceptive practice”
-
-7. The term is challenged under Rule 4(9) of the Consumer Protection (E-Commerce) Rules, 2020, which reads: “(9) Every e-commerce entity shall only record the consent of a consumer for the purchase of any good or service offered on its platform where such consent is expressed through an explicit and affirmative action, and no such entity shall record such consent automatically, including in the form of pre-ticked checkboxes.”
+4. The term is challenged under Rule 4(9) of the Consumer Protection (E-Commerce) Rules, 2020, which reads: “(9) Every e-commerce entity shall only record the consent of a consumer for the purchase of any good or service offered on its platform where such consent is expressed through an explicit and affirmative action, and no such entity shall record such consent automatically, including in the form of pre-ticked checkboxes.”
 
 ## Jurisdiction
 
-8. The value of the goods or services paid as consideration is Rs. 999. This Commission hears claims up to ₹50 lakh.
+5. The value of the goods or services paid as consideration is Rs. 999. This Commission hears claims up to ₹50 lakh.
 
-9. Section 34(2) of the Consumer Protection Act, 2019 reads: “(2) A complaint shall be instituted in a District Commission within the local limits of whose jurisdiction,— (a) the opposite party or each of the opposite parties, where there are more than one, at the time of the institution of the complaint, ordinarily resides or carries on business or has a branch office or personally works for gain;”
+6. Section 34(2) of the Consumer Protection Act, 2019 reads: “(2) A complaint shall be instituted in a District Commission within the local limits of whose jurisdiction,— (a) the opposite party or each of the opposite parties, where there are more than one, at the time of the institution of the complaint, ordinarily resides or carries on business or has a branch office or personally works for gain;”
 
-10. Place given by the complainant: Sample District.
+7. Place given by the complainant: Sample District.
 
 ## Limitation
 
-11. The cause of action arose on 1 April 2026.
+8. The cause of action arose on 1 April 2026.
 
-12. Section 69(1) of the Consumer Protection Act, 2019 reads: “69. (1) The District Commission, the State Commission or the National Commission shall not admit a complaint unless it is filed within two years from the date on which the cause of action has arisen.”
+9. Section 69(1) of the Consumer Protection Act, 2019 reads: “69. (1) The District Commission, the State Commission or the National Commission shall not admit a complaint unless it is filed within two years from the date on which the cause of action has arisen.”
 
 ## Prayer
 
@@ -66,7 +60,7 @@ Date: 8 December 2026
 
 ## Verification
 
-I, SAMPLE USER, the complainant above named, do hereby verify that the contents of paragraphs 1 to 12 are true to my knowledge and that nothing material has been concealed.
+I, SAMPLE USER, the complainant above named, do hereby verify that the contents of paragraphs 1 to 9 are true to my knowledge and that nothing material has been concealed.
 
 Verified at Sample District on 8 December 2026.
 

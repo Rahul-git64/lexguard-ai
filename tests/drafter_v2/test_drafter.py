@@ -44,6 +44,25 @@ def test_full_input_matches_golden(t: str) -> None:
     assert d["disclaimer"] == "Not legal advice — review before sending."
 
 
+DEBIT = {**FINDING, "quote": "No reminder will be sent before a debit, and the mandate can only be cancelled by visiting a branch."}
+
+
+@pytest.mark.parametrize("t", TYPES)
+def test_rbi_rights_are_one_sentence_not_grounds(t: str) -> None:  # CC-13 follow-up
+    d = draft(t, finding=DEBIT)
+    body = _flat(d["body_markdown"])
+    assert body.count("E-mandate Framework, 2026") == 1 and "Paragraph" not in body
+    assert "entitled to a pre-debit notification at least 24 hours before" in body and "misstates the customer's rights" in body
+    assert "Section 2(47)" in body and d["metadata"]["sentences_dropped"] == 0
+    assert {"RBI-EMANDATE-2026-P6-a", "RBI-EMANDATE-2026-P4-b"} <= {x["statute_id"] for x in d["citations"]}
+
+
+@pytest.mark.parametrize("quote", [FINDING["quote"], "Dues are collected by e-NACH mandate and no reminder will be sent."])
+def test_rbi_sentence_is_left_out_when_it_would_not_be_true(quote: str) -> None:
+    d = draft("consumer_complaint", finding={**FINDING, "quote": quote})
+    assert "E-mandate" not in d["body_markdown"]
+
+
 @pytest.mark.parametrize("t", TYPES)
 def test_same_input_same_output(t: str) -> None:
     a, b = draft(t), D.build_draft(load_graph(), copy.deepcopy(request(t)))
