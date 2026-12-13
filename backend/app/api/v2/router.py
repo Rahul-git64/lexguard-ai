@@ -32,6 +32,7 @@ from backend.app.api.v2.models import (
     Refusal,
     Report,
 )
+from backend.app.v2.plain_summary import build_summary
 
 API_VERSION = "2.0.0-draft.5"
 MAX_TEXT_CHARS = 200_000
@@ -193,12 +194,13 @@ def analyze(req: AnalyzeRequest):  # noqa: ANN201
     llm: dict[str, object] = out["llm"]  # type: ignore[assignment]
     if not req.include_summary:
         summary: dict[str, object] = {"status": "skipped"}
-    elif req.llm_mode == "api":
-        summary = {"status": "failed", "text": "The hosted summary is not available yet."}
-    elif llm.get("available"):
-        summary = {"status": "ready", "text": f"{llm.get('what_it_is', '')} {llm.get('summary', '')}".strip()}
     else:
-        summary = {"status": "failed", "text": str(llm.get("reason", "The summary is not available."))}
+        # The local model's words when it answered, else built from the findings (never a hosted model).
+        local = ""
+        if llm.get("available"):
+            local = f"{llm.get('what_it_is', '')} {llm.get('summary', '')}".strip()
+        parts = {"score": out["score"], "band": mapping.BAND[str(out["level"])], "findings": findings}
+        summary = {"status": "ready", "text": local or build_summary(parts)}
 
     kind = str(source.get("source", ""))
     first_line = text.splitlines()[0].strip()[:80]
