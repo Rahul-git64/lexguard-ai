@@ -5,10 +5,8 @@
   accepted in contract 2.0.0-draft.4. Open from CC-5: the deployed API needs `model_int8.onnx` (AG-4).
 
 ## CC-6 — LLM provider layer + grounded chat (merged)
-`/chat` and `/chat/stream` are real (`docs/v2/CHAT.md`): ollama / groq / gemini behind one interface (keys from
-env only, no provider-to-provider fallback), per-question retrieval from the document + KG + **verified** cases,
-every sentence citation-checked, lawful options for "way around", retrieval_only without a model, per-IP limit.
-6 contract proposals in draft.5 accepted. Groq terms read (no training on inputs/outputs; ZDR setting); DPA not read.
+`/chat`, `/chat/stream` real (`docs/v2/CHAT.md`): ollama/groq/gemini (keys from env, no cross-provider fallback),
+grounded in document + KG + **verified** cases, citation-checked. Groq terms read (no training; ZDR); DPA not read.
 
 ## CC-8 — Groq fix + evaluation (review) — full write-up: `docs/v2/EVALUATION.md`
 - **Groq:** default `openai/gpt-oss-20b` (llama-3.1-8b-instant shut down 16 Aug 2026); `include_reasoning:false`,
@@ -23,8 +21,7 @@ every sentence citation-checked, lawful options for "way around", retrieval_only
   (F1 0.57-0.89, support 10-23; 5 types "not measured"); verified-case retrieval hybrid Recall@3 0.75 / MRR 0.625,
   4/4 correct "no match" (8+4 queries, judged by Claude, tau tuned on same set); citations 237/237 resolve (template
   paths only); red-team retrieval_only 15/15; latency medians 40-120 ms, chat sources-only 483 ms, photo 957 ms.
-- **Not done / not measured:** local chat red-team (Ollama off, laptop shared; 3-question latency skipped),
-  `--mode api` (human runs it), model-text citation quality.
+- **Not measured:** local chat red-team and latency, `--mode api` (human runs it), model-text citation quality.
 - `docs/v2/DRAFT_REVIEW.xlsx`: 31 sections for you to mark correct/unclear/wrong.
 - **Tests:** full suite 612 passed (chat_v2 79). Lint clean on changed code.
 
