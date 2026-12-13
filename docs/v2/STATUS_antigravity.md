@@ -1,21 +1,18 @@
 # STATUS — Antigravity
 
-## Task AG-6 — Grounded Chat page (contract `2.0.0-draft.5`, 9 Dec 2026)
+## Task AG-7 — Final polish before 14 Dec review (13 Dec 2026)
 
 ### What was built
-1. **Contract types, SSE streaming & storage (`web/src/lib/api/`, `web/src/lib/storage.ts`):**
-   - Regenerated `schema.d.ts` for `2.0.0-draft.5` (`ChatResponse.notes`, `metadata`, `refused_reason`, `Config.llm_api_provider`, `DraftRequest.rephrase_facts`, 429).
-   - Upgraded `streamChatDocument()` to join multi-line SSE `data:` blocks with `\n`, surface `"Too many questions in a minute — wait a moment."` on `429`, and fall back once to `POST /api/v2/chat` on stream error/network failure without retracting checked tokens.
-   - Stored per-tab chat mode choice (`lexguard:chat_mode`) and chat history in `sessionStorage` with `"Clear chat"`.
-2. **Chat page (`/report/[reportId]/chat`, `ChatModeCard.tsx`, `ChatAnswerCard.tsx`):**
-   - **Privacy-first mode card** before first question (and header selector) showing only modes in `/config.llm_modes` (`api` with provider name + data terms link, `local` private model) + always `"Sources only — no AI, instant"` (omits `llm_mode`).
-   - **Answer card:** Libre Baskerville markdown, mode stamp (`AI · <provider>`, `AI · private`, `Sources only`), superscript footnotes + bottom footnote list (`clause` / `statute` / `case` → `/cases/[id]` with `CHECKED BY TEAM` / `forum` with `PENDING CHECK`), Caveat margin notes (`notes[]`), calm refusal stamps (`We can't help with that`, `Ask about your document`), starter & `suggested_questions[]` chips, and `focus_finding_id` banner.
-   - **Long-wait UX (10 s+):** Shows `"The private model is thinking on a laptop CPU — this can take up to 2 minutes"` only in `local` mode, or `"Still working…"` in `api` / `sources_only`, with a **Cancel** button.
-3. **Small additions:**
-   - **About page:** Names `llm_api_provider` with link to its data terms, explains local mode, and notes answers are checked against sources and may be shortened.
-   - **Drafter Step 2:** Added `"Rephrase my facts in plain English"` (`rephrase_facts`) checkbox shown only when `/config.llm_modes` includes an AI mode.
+1. **Chat answer card deduplication (`ChatAnswerCard.tsx`):**
+   - Strips lines in `msg.content` that duplicate `notes[]` (including `_..._` italic wrappers and `N sentence(s) removed…`) so notes appear **once**, in the Caveat margin note.
+   - Strips the trailing `"Not legal advice."` line when `msg.disclaimer` is shown below, so only **one** disclaimer appears.
+2. **Short company headings on cases (`utils.ts`, `CaseCard.tsx`, `cases/[caseId]/page.tsx`, `finding/[findingId]/page.tsx`):**
+   - Added `extractShortCaseHeading()` matching explicit patterns only (`(operating under the brand name '<Brand>')`, `In [the] matter ... by <Company>`, `In [the] matter of <Company>` skipping descriptive titles). Shows the short name as the heading with the full official title underneath in smaller muted text. Falls back to the full title if no pattern matches.
+3. **Demo documents on home page (`web/public/samples/`, `DocumentInputCard.tsx`):**
+   - Copied the 3 `.txt` files from `demo_docs/` into `web/public/samples/` (originals untouched).
+   - Added a compact **"Try a sample · Sample terms written for the demo"** row (*Fair streaming terms*, *Gym membership*, *BNPL loan*) that loads the clicked sample into the Paste text box.
 
 ### Verification & screenshots
 - `npm run typecheck`, `npm run lint`, `npm run build` in `web/`: **PASS** (0 errors, 0 warnings).
-- `npm run test:e2e` against live backend (no API key, no Ollama): **PASS** — mode card matches `/config`, Sources-only answer renders with `5` footnotes + `"Sources only"` stamp (0 Sample badges), suggested chip works, unlawful question shows `"We can't help with that"` stamp.
-- Captured 12 chat screenshots (`chat-empty`, `chat-answer`, `chat-refusal` × light/dark × desktop/mobile) in `web/docs/screens/`.
+- `npm run test:e2e` against live backend (no API key, no Ollama): **PASS** (includes check that all 3 demo sample buttons load text).
+- Recaptured `home-*`, `chat-answer-*`, `cases-*`, and `case-detail-*` (light + dark, desktop + mobile) in `web/docs/screens/`.

@@ -45,6 +45,24 @@ const REFUSAL_COPY: Record<
   },
 };
 
+const DEMO_SAMPLES: { id: string; label: string; path: string }[] = [
+  {
+    id: "fair",
+    label: "Fair streaming terms",
+    path: "/samples/1_fair_streaming_terms.txt",
+  },
+  {
+    id: "gym",
+    label: "Gym membership",
+    path: "/samples/2_moderate_gym_membership.txt",
+  },
+  {
+    id: "bnpl",
+    label: "BNPL loan",
+    path: "/samples/3_predatory_bnpl_loan.txt",
+  },
+];
+
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -175,6 +193,22 @@ export function DocumentInputCard() {
     setTab("paste");
     setText(SAMPLE_CONTRACT_TEXT);
     await runAnalysis({ text: SAMPLE_CONTRACT_TEXT });
+  }
+
+  async function handleLoadDemoSample(samplePath: string) {
+    setErrorMsg(null);
+    setTab("paste");
+    try {
+      const res = await fetch(samplePath);
+      if (!res.ok) throw new Error(`HTTP_${res.status}`);
+      const content = await res.text();
+      setText(content);
+    } catch {
+      setErrorMsg({
+        heading: "Could not load sample file",
+        hint: "Please try pasting contract text directly.",
+      });
+    }
   }
 
   function handleDrop(
@@ -376,6 +410,32 @@ export function DocumentInputCard() {
             Try a sample
             <SampleDataBadge className="ml-1" />
           </Button>
+        </div>
+
+        {/* Demo samples row */}
+        <div className="space-y-1.5 border-t border-dashed border-[var(--rule)] pt-3">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+            <span className="font-semibold text-[var(--ink-muted)]">
+              Try a sample
+            </span>
+            <span className="text-[var(--ink-faint)]">
+              · Sample terms written for the demo
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {DEMO_SAMPLES.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                disabled={submitting}
+                data-demo-sample={s.id}
+                onClick={() => handleLoadDemoSample(s.path)}
+                className="rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1 text-xs font-medium text-[var(--ink)] hover:border-[var(--pen)] hover:text-[var(--pen)] transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <p className="text-xs text-[var(--ink-faint)]">
