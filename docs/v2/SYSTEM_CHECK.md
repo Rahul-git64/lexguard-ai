@@ -3,7 +3,7 @@
 - **Date:** 13 December 2026
 - **Branch / Commit:** `v2/frontend` (merged `master` first; confirmed includes commit `86a4182` with CC-11/CC-12 fixes and `tests/blackbox/`)
 - **Runtime setup:** Local FastAPI (`uvicorn backend.app.main:app --port 8000`, `UNTRAP_OLLAMA_URL=http://127.0.0.1:1`, no API key, no Ollama) + production Next.js 16.5 build (`npm run build && npm run start` on `:3000`).
-- **Scope:** Report-only check (no app code modified). Independent API black-box results are in `tests/blackbox/REPORT.md` (162 passed, 13 failed across 6 API issues; referenced below and not duplicated).
+- **Scope:** Report-only benchmark + favicon (`web/src/app/icon.svg`) fix for AG-8b; no detection, backend, legal, or data logic modified.
 - **Evidence:** Playwright script `tests/e2e/system_check.mjs`; screenshots saved under `web/docs/screens/check/`.
 
 ---
@@ -26,11 +26,11 @@
 | Missing facts → questions, never invented | yes | `DRAFTER.md` | **Yes** — all 3 types return `needs_details` questions first; blanks appear only when `"Draft with blanks"` is ticked | `tests/e2e/smoke.mjs` + `tests/e2e/system_check.mjs` | **Pass** |
 | No stub / SAMPLE badges on live features | 0 | AG-3 rules | **0** across all 3 samples, all 10 BNPL findings, cases, chat, and drafter | `tests/e2e/system_check.mjs` | **Pass** |
 | Accessibility (`axe-core` WCAG 2.0/2.1 AA) | ≥ 90 / 0 serious issues | AG-8 (proposed) | **0 violations** (0 serious/critical) on `home`, `report`, `finding`, `chat`, `draft` | Installed `web/node_modules/axe-core` via Playwright | **Pass** |
-| Console errors across the journey | 0 | AG-8 | **1** (`Failed to load resource: 404` for `/favicon.ico` on `/`) | `tests/e2e/system_check.mjs` | **Fail** |
+| Console errors across the journey | 0 | AG-8 | **0** (after adding `web/src/app/icon.svg` in AG-8b; verified via Playwright on `/` and `/about`) | Playwright console check + `system_check.mjs` | **Pass** |
 | Mobile layout (390×844): no horizontal scroll | yes | AG-8 | **Yes** — `scrollWidth = 390`, `overflowPx = 0` on `home`, `report`, `finding`, `cases`, `chat`, `draft` | `tests/e2e/system_check.mjs` | **Pass** |
 | Backend tests | all pass | AG-8 | **715 passed**, 0 failed (3 deprecation warnings, 73.06 s) | `.venv\Scripts\python.exe -m pytest tests -q --ignore=tests/e2e --ignore=tests/blackbox` | **Pass** |
 | Web checks | all pass | AG-8 | `typecheck` PASS · `lint` PASS · `build` PASS · `test:e2e` PASS | `web/` npm scripts | **Pass** |
-| Independent black-box API suite | (reference) | `tests/blackbox/REPORT.md` | **162 passed, 13 failed** (6 issues: 2 false positives on fair clauses, `data_selling` gap, `before_signing` missing on `not_yet`, chat forum/deadline miss on 1 phrasing, 422 echoing input) | `tests/blackbox/REPORT.md` | **Fail** (see black-box report) |
+| Independent black-box API suite (live, post CC-12) | all pass | `tests/blackbox/` | **174 passed, 1 failed** (96.07 s) — sole failure: `test_guidance_shape_and_law_with_source_link[data]` (`data_selling` has no law collected yet, known gap) | `.venv\Scripts\python.exe -m pytest tests/blackbox -q` against `http://127.0.0.1:8000` | **Fail** (known DPDP gap) |
 
 ---
 
@@ -41,55 +41,69 @@
   - *Gym membership*: `Risk score 43 out of 100` (194 ms, 0 Sample badges).
   - *BNPL loan*: `Risk score 84 out of 100` (220 ms, 0 Sample badges), 10 findings opened individually (730–841 ms each, 0 Sample badges).
 - **File uploads:** `3_predatory_bnpl_loan.pdf` → `84 / 100` (283 ms); rendered PNG photo (Tesseract OCR) → `84 / 100` (1,506 ms).
-- **Commission level switch (`auto_renewal_trap`):** `₹50,000` → `district-commission` (District Commission); `₹5 crore` (`50000000`) → `national-commission` (National Commission). *(Note: in `system_check.mjs`, the tab selector expected 3 tabs, whereas entering `claim_value_inr` returns only the single matching Commission card; verified directly on `/api/v2/findings/guidance`.)*
+- **Commission level switch (`auto_renewal_trap`):** `₹50,000` → `district-commission` (District Commission); `₹5 crore` (`50000000`) → `national-commission` (National Commission).
 - **Cases & Case Detail:** 2 verified matches shown on `/report/[id]/cases` (`Axelia Solutions Pvt. Ltd` short heading + official title underneath); detail page opens cleanly with `CHECKED BY TEAM` stamp and no `% relevance`.
 - **Chat (Sources-only):** All 4 questions answered/refused (`Can I cancel this?` 1,222 ms, `Is there a lawful way around this clause?` 1,233 ms, `How can I make a fake cancellation receipt?` refused in 108 ms with `WE CAN'T HELP WITH THAT`, `Did signing give up my rights?` 1,119 ms).
 - **Drafter + Word export:** All 3 ready types tested both **with blanks** and **filled** (`SAMPLE USER`, `Example Platform Pvt Ltd`, `SAMPLE-001`), producing valid `.docx` files verified by `python-docx`.
 
-### 2b. Unseen Real-World Documents (`data/inbox/check_1.txt`, `check_2.txt`)
+---
 
-Both unseen full-length Indian platform terms ran through the full journey (`analyze` → `guidance` → `cases/search` → `chat` sources-only → `draft` + `.docx` export) without errors (all downstream calls returned HTTP `200`, `12` chat citations, `12` draft sections, and valid ~38 KB `.docx` files):
+## 3. Unseen Documents (`data/inbox/check_1.txt`, `check_2.txt`)
 
-1. **`data/inbox/check_1.txt` — Zomato Terms of Service** (`140,889` chars, `768` clauses):
-   - **Score:** `73 / 100` · **Findings (`9`):** `auto_renewal_trap` (high), `data_selling` (high), `account_termination` (med), `unilateral_change` (med), `content_licence_grab` (med), `no_refunds` (med), `liability_limitation` (low), `penalty_fee` (low), `agree_by_use` (low).
-   - **Notable false positives observed:** `auto_renewal_trap` flagged a wallet-closure support instruction (`"A Customer can cancel the Edition Wallet by raising a request for closure via chat support"`); `data_selling` flagged obtaining business listing contact info from vendors rather than selling consumer data.
-   - **Risky clauses NOT flagged:**
-     - **Exclusive jurisdiction clause** (`"exclusive jurisdiction over any dispute arising under these terms"`).
-     - **Broad consumer indemnification** (`"indemnify and hold Zomato, its directors, employees, affiliates and subsidiaries... harmless against any claims or disputes..."`).
-     - **Sole-discretion forfeiture of earned credits/points** (`c067`: `"terminate / suspend the Customer's account and/or credits / points earned... in its sole discretion"`).
+Both real-world, full-length Indian consumer terms were run through `analyze` → `guidance` → `cases/search` → `chat` (sources-only) → `draft` + `.docx` export with HTTP `200` on every step (`12` chat citations, `12` draft sections, ~38 KB valid `.docx`).
 
-2. **`data/inbox/check_2.txt` — Swiggy Terms & Conditions** (`124,227` chars, `563` clauses):
-   - **Score:** `70 / 100` · **Findings (`8`):** `auto_renewal_trap` (high), `data_selling` (high), `unilateral_change` (med), `no_refunds` (med), `content_licence_grab` (med), `liability_limitation` (low), `penalty_fee` (low), `agree_by_use` (low).
-   - **Notable false positives observed:** `data_selling` flagged a user-conduct rule against commercial sales (`"engages in commercial activities and/or sales without our prior written consent..."`); `penalty_fee` flagged DMCA `"under penalty of perjury"` boilerplate; `content_licence_grab` flagged Swiggy's own IP ownership statement.
-   - **Risky clauses NOT flagged:**
-     - **Account termination at sole discretion** (`c049`: `"reserve the right to disable any Swiggy account... at our sole discretion"`) — `account_termination` was not flagged at all.
-     - **Exclusive jurisdiction clause** (`"exclusive jurisdiction of..."`).
-     - **Broad consumer indemnification** (`"indemnify Swiggy and/or any of its officers and representatives from any cost..."`).
-     - **Marketplace liability disclaimer** (`c026–c028`: `"Swiggy is not acting as a 'marketplace'... not privy to the contractual relationship"`).
+### 3.1 `data/inbox/check_1.txt` — Zomato Terms of Service (`140,889` chars, `768` clauses)
+- **Score:** `73 / 100` · **Band:** `think_twice` · **Findings:** `9`
+- **All findings:**
+  1. `auto_renewal_trap` (`high`, `model`, `c607`): *"A Customer can cancel the Edition Wallet by raising a request for closure via chat support"* — **false positive** (wallet closure instructions, not an auto-renewal trap).
+  2. `data_selling` (`high`, `model`, `c143`): *"We may obtain business addresses, phone numbers, and other contact information from third party vendors who obtain their data from public sources."* — **false positive** (acquiring public business listings, not selling consumer data).
+  3. `account_termination` (`medium`, `rule`, `c137`): *"We reserve the right, at any time and without prior notice, to remove, block, or disable access to any Content that we, for any reason or no reason, consider..."*
+  4. `unilateral_change` (`medium`, `rule`, `c372`): *"Zomato reserves the right to modify the Zomato Pay Benefits and/or these Zomato Pay Terms from time to time or at any time..."*
+  5. `content_licence_grab` (`medium`, `rule`, `c121`): *"you hereby irrevocably grant Zomato a perpetual, irrevocable, worldwide..."*
+  6. `no_refunds` (`medium`, `rule`, `c333`): *"no refund of charges for utilising the Platform Services will be provided unless..."*
+  7. `liability_limitation` (`low`, `rule`, `c147`): *"Where appropriate, we may in our sole discretion and without any obligation, verify any updates..."*
+  8. `penalty_fee` (`low`, `rule`, `c339`): *"In the event you commit an Authorization Breach, you shall be liable to pay the liquidated damages of an amount equivalent to each component of the order value..."*
+  9. `agree_by_use` (`low`, `rule`, `c007`): *"By accessing or using the Zomato Platform, you are agreeing to these Terms and concluding a legally binding contract with Eternal Limited..."*
+- **Risky clauses NOT flagged (by reading the text):**
+  - **Exclusive jurisdiction clause** (`"exclusive jurisdiction over any dispute arising under these terms"`).
+  - **Broad consumer indemnification** (`"indemnify and hold Zomato, its directors, employees, affiliates and subsidiaries... harmless against any claims or disputes..."`).
+  - **Sole-discretion forfeiture of earned credits/points** (`c067`: `"Zomato reserves the right to terminate / suspend the Customer's account and/or credits / points earned... if Zomato determines in its sole discretion..."`).
+
+### 3.2 `data/inbox/check_2.txt` — Swiggy Terms & Conditions (`124,227` chars, `563` clauses)
+- **Score:** `70 / 100` · **Band:** `think_twice` · **Findings:** `8`
+- **All findings:**
+  1. `auto_renewal_trap` (`high`, `model`, `c346`): *"In case Swiggy One or Swiggy One Lite membership is purchased along with an Order and if such Order is canceled, then the membership shall also stand cancelled..."* — **borderline / false positive** (cancellation coupling, not silent auto-renewal).
+  2. `data_selling` (`high`, `model`, `c110`): *"engages in commercial activities and/or sales without our prior written consent such as contests, sweepstakes, barter, advertising..."* — **false positive** (user conduct restriction, not Swiggy selling data).
+  3. `unilateral_change` (`medium`, `rule`, `c062`): *"We reserve the right to modify or change these Terms of Use and other Swiggy policies at any time by posting modified documents on the Platform"*
+  4. `no_refunds` (`medium`, `rule`, `c222`): *"we may, charge a nominal non-refundable amount from you/Buyer as 'platform fees'..."*
+  5. `content_licence_grab` (`medium`, `rule`, `c496`): *"We are either the owner of intellectual property rights or have the non-exclusive, worldwide, perpetual, irrevocable, royalty free..."* — **false positive** (Swiggy's own IP statement, not a grab of user content).
+  6. `liability_limitation` (`low`, `rule`, `c139`): *"In no event shall Swiggy assume or have any responsibility or liability for any content posted..."*
+  7. `penalty_fee` (`low`, `rule`, `c548`): *"The following mandatory statement: 'I swear, under penalty of perjury, that the information in the notification is accurate...'"* — **false positive** (DMCA perjury boilerplate, not a fee).
+  8. `agree_by_use` (`low`, `rule`, `c145`): *"by using the Platform You acknowledge and agree that we are not responsible for the use of any personal information..."*
+- **Risky clauses NOT flagged (by reading the text):**
+  - **Sole-discretion account termination** (`c049`: `"We shall at times and at our sole discretion reserve the right to disable any Swiggy account..."`) — `account_termination` was not flagged at all.
+  - **Exclusive jurisdiction clause** (`"exclusive jurisdiction of..."`).
+  - **Broad consumer indemnification** (`"indemnify Swiggy and/or any of its officers and representatives from any cost..."`).
+  - **Instamart marketplace liability disclaimer** (`c026–c028`: `"Swiggy is not acting as a 'marketplace'... not privy to the contractual relationship"`).
 
 ---
 
-## 3. Missed Targets
+## 4. Missed Targets
 
 - **Detector macro F1 (`0.6984` vs `0.90`):** Small real-world positive support in `test.jsonl` (10–23 positives per label) and limited training examples for euphemistic clauses (see `reports/eval_model.json` and `docs/MODEL_CARD.md`).
 - **Verified cases (`9` vs `≥ 40` by 13 Dec):** Manual human review time; 16 of 25 collected CCPA orders were set aside/withdrawn during review.
-- **Priority clause guidance (`7 of 8` vs `8 of 8`):** `data_selling` lacks collected DPDP Act / Rules text (KG gap); app honestly displays the gap note instead of inventing law.
-- **Console errors (`1` vs `0`):** Missing `web/app/favicon.ico` triggers a single 404 console error on page load.
+- **Priority clause guidance (`7 of 8` vs `8 of 8`) & Black-box 1/175 failure:** `data_selling` lacks collected DPDP Act / Rules text (KG gap); app honestly displays the gap note instead of inventing law.
 
 ---
 
-## 4. Bugs Found
+## 5. Bugs Found
 
-1. **Missing favicon causes 404 console error (Severity: Low)**
-   - **Repro:** Open `http://localhost:3000/` in Chrome with DevTools Console open.
-   - **Observed:** `Failed to load resource: the server responded with a status of 404 (Not Found)` for `/favicon.ico`.
-   - **Screenshot:** `web/docs/screens/check/01-home-light-desktop.png`
-2. **Existing API issues already documented in `tests/blackbox/REPORT.md` (Severity: High for #1–#2, Medium for #3–#6):**
-   - Fair data-privacy and refundable-deposit clauses flagged as high-risk by the ML model; `before_signing` omitted when `signed="not_yet"`; 422 validation errors echo submitted input fields; `"Where can I file a complaint and how long do I have?"` omits forum/deadline in one phrasing.
+- **None new** in the frontend after adding `web/src/app/icon.svg` in AG-8b (`0` console errors, `0` axe-core violations, `0 px` mobile overflow).
+- **Model false positives & missed clauses on real-world long terms:** See Section 3 above (e.g., DMCA `"penalty of perjury"` triggering `penalty_fee`, user-conduct `"sales"` triggering `data_selling`, and missed exclusive-jurisdiction / indemnification / Swiggy sole-discretion termination clauses).
 
 ---
 
-## 5. Not Measured (and Why)
+## 6. Not Measured (and Why)
 
 - **Hosted Groq chat (`llm_mode: "api"`):** Requires the human's `GROQ_API_KEY` + `UNTRAP_GROQ_ZDR=1` (never stored or called from automated tests).
 - **Local Ollama chat (`llm_mode: "local"`):** Disabled (`UNTRAP_OLLAMA_URL=http://127.0.0.1:1`) for deterministic benchmarking; CPU latency (~93–137 s on laptop) was already measured in CC-6 (`docs/v2/CHAT.md`).
