@@ -65,6 +65,7 @@ Both real-world, full-length Indian consumer terms were run through `analyze` â†
   8. `penalty_fee` (`low`, `rule`, `c339`): *"In the event you commit an Authorization Breach, you shall be liable to pay the liquidated damages of an amount equivalent to each component of the order value..."*
   9. `agree_by_use` (`low`, `rule`, `c007`): *"By accessing or using the Zomato Platform, you are agreeing to these Terms and concluding a legally binding contract with Eternal Limited..."*
 - **Risky clauses NOT flagged (by reading the text):**
+  - **One-year limit on legal action** (section XVI(e): `"commence any legal action against us within one (1) year"`, "notwithstanding any statute of limitations"). It tries to shorten the two-year limitation in s.69 of the Consumer Protection Act, 2019; the most serious clause in the document. Added by the human reviewer.
   - **Exclusive jurisdiction clause** (`"exclusive jurisdiction over any dispute arising under these terms"`).
   - **Broad consumer indemnification** (`"indemnify and hold Zomato, its directors, employees, affiliates and subsidiaries... harmless against any claims or disputes..."`).
   - **Sole-discretion forfeiture of earned credits/points** (`c067`: `"Zomato reserves the right to terminate / suspend the Customer's account and/or credits / points earned... if Zomato determines in its sole discretion..."`).
@@ -84,6 +85,8 @@ Both real-world, full-length Indian consumer terms were run through `analyze` â†
   - **Sole-discretion account termination** (`c049`: `"We shall at times and at our sole discretion reserve the right to disable any Swiggy account..."`) â€” `account_termination` was not flagged at all.
   - **Exclusive jurisdiction clause** (`"exclusive jurisdiction of..."`).
   - **Broad consumer indemnification** (`"indemnify Swiggy and/or any of its officers and representatives from any cost..."`).
+  - **Ban on negative statements** (section 5.1: `"You shall not make any negative, denigrating or defamatory statement(s)"` about Swiggy). Added by the human reviewer.
+  - **Waiver of legal claims** (section 10: `"specifically waive any claims that you may have in this behalf under any applicable laws of India"`). Added by the human reviewer.
   - **Instamart marketplace liability disclaimer** (`c026â€“c028`: `"Swiggy is not acting as a 'marketplace'... not privy to the contractual relationship"`).
 
 ---
