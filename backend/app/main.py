@@ -10,7 +10,6 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -143,14 +142,29 @@ from backend.app.api.v2 import router as v2_router  # noqa: E402
 app.include_router(v2_router)
 
 
+_SAFE_LOC = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,40}")
+
+
+def _safe_validation_errors(errors: list) -> list[dict]:
+    """Where and what is wrong, never the value that was sent: no `input`, no `ctx`, no free-text message that could
+    quote it, and no unexpected key names (a key can itself carry personal text)."""
+    out = []
+    for e in errors:
+        kind = str(e.get("type", ""))
+        loc = [x if isinstance(x, int) or _SAFE_LOC.fullmatch(str(x)) else "<field>" for x in e.get("loc", [])]
+        if kind == "extra_forbidden" and loc:
+            loc[-1] = "<extra>"
+        msg = str(e.get("msg", ""))
+        if kind in ("value_error", "assertion_error", "json_invalid", "union_tag_invalid"):
+            msg = "Invalid value"  # these messages can repeat what was sent
+        out.append({"loc": loc, "type": kind, "msg": msg})
+    return out
+
+
 @app.exception_handler(RequestValidationError)
 async def _validation_error(request: Request, exc: RequestValidationError):  # noqa: ANN202
-    """Draft requests carry personal details: 422 errors name the field and the problem, never the value."""
-    if request.url.path.startswith("/api/v2/draft"):
-        errors = [{"loc": list(e.get("loc", [])), "type": e.get("type", ""), "msg": e.get("msg", "")}
-                  for e in exc.errors()]
-        return JSONResponse(status_code=422, content={"detail": errors})
-    return await request_validation_exception_handler(request, exc)
+    """Requests carry contracts, chat text and personal details: 422 errors never echo them (all routes)."""
+    return JSONResponse(status_code=422, content={"detail": _safe_validation_errors(exc.errors())})
 
 
 @app.on_event("startup")

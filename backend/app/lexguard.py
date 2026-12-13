@@ -216,9 +216,47 @@ SAFEGUARDS: dict[str, tuple[list[re.Pattern[str]], re.Pattern[str], str]] = {
 }
 
 
+# CC-12: the clause itself says the opposite (an explicit "never sell", a full refund). Each entry:
+# (explicit protective wording, wording that cancels it, phrase to remove before looking for the latter, label)
+CLAUSE_NEGATIONS: dict[str, tuple[re.Pattern[str], re.Pattern[str], re.Pattern[str] | None, str]] = {
+    "data_selling": (
+        re.compile(r"\b(never|do not|don't|does not|will not|won't|shall not)\s+(ever\s+)?(sell|rent|trade)\b"
+                   r"|\bonly (if|when|after) you (give|provide)\s+(us )?(your )?(separate |explicit |express |prior )?consent\b"
+                   r"|\bonly with your (separate|explicit|express|prior) consent\b", re.I),
+        re.compile(r"\b(may|might|can|reserve the right to)\s+(\w+\s+){0,3}?(sell|rent|share|disclose|transfer)\b"
+                   r"|\b(except|unless|however|but|other than)\b|\b(advertis\w*|data brokers?)\b"
+                   r"|\b(deemed|by (using|accessing|continuing|registering|clicking|signing)|you (hereby )?(agree|consent))\b", re.I),
+        None,
+        "that your data is not sold, or is shared only if you separately agree",
+    ),
+    "hidden_non_refundable_deposit": (
+        re.compile(r"\b(fully refundable|refund(ed)? in full|full refund)\b|\bwithout (any )?(deduction|forfeiture)s?\b", re.I),
+        re.compile(r"\b(non-?refundable|forfeit\w*|deducts?|deducted|except|unless|however|but|subject to|less)\b"
+                   r"|\bnot\s+(be\s+)?(refund|return)\w*", re.I),
+        re.compile(r"\bwithout (any )?(deduction|forfeiture)s?\b", re.I),
+        "that the money is refunded in full",
+    ),
+}
+
+
+def clause_negated(label: str, clause: str) -> bool:
+    """True when the flagged clause itself plainly rules out what it was flagged for."""
+    rule = CLAUSE_NEGATIONS.get(label)
+    if not rule:
+        return False
+    protective, cancels, strip, _ = rule
+    return bool(protective.search(clause)) and not cancels.search(strip.sub(" ", clause) if strip else clause)
+
+
 def apply_safeguards(findings: list[dict[str, object]], text: str) -> None:
     """Down-weight a model finding when the same document also contains the matching consumer safeguards."""
     for f in findings:
+        if f["source"] == "model" and clause_negated(str(f["id"]), str(f["quote"])):
+            f["weight"] = 4
+            f["title"] = f"{f['title']} (safeguards found)"
+            f["plain"] = f"This clause itself says {CLAUSE_NEGATIONS[str(f['id'])][3]}. Worth a quick check."
+            f["mitigated"] = True
+            continue
         sg = SAFEGUARDS.get(str(f["id"]))
         if not sg or f["source"] != "model":
             continue

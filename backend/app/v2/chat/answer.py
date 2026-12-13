@@ -21,6 +21,7 @@ from collections.abc import Iterator
 from backend.app.v2 import citations as C
 from backend.app.v2 import llm
 from backend.app.v2.chat import prompt, retrieve, safety
+from backend.app.v2.drafter import _band
 
 log = logging.getLogger("untrap.chat")
 
@@ -230,15 +231,32 @@ def extras(kg, ctx: retrieve.Context, intent: str) -> list[str]:  # noqa: ANN001
     return out
 
 
+def filing_block(kg, ctx: retrieve.Context) -> str:  # noqa: ANN001
+    """Where to file and by when, from the knowledge graph (CC-12). The claim value is not known in chat, so every
+    Commission level is listed with its limit."""
+    lines = []
+    for fid in (i for i in ctx.filing if kg.nodes[i]["type"] == "Forum"):
+        name = re.sub(r"\s*\(.*?\)\s*", " ", kg.nodes[fid]["name"]).strip()
+        edge = next((e for e, _ in kg.sources(fid, "ENFORCED_IN") if e.get("value_limit")), None)
+        band = _band(edge) if edge else ""
+        lines.append(f"- {name}{', which hears ' + band if band else ''} [[forum:{fid}]].")
+    pid = retrieve.LIMITATION_PROVISION
+    n = kg.nodes[pid]
+    lines.append(f"- {n['ref']} of the {kg.nodes[n['statute_id']]['name']}: “{prompt._trim(n['provenance']['quote'], 400)}” [[provision:{pid}]]")
+    return "Where you can file (it depends on what you paid) and the time limit:\n" + "\n".join(lines)
+
+
 def retrieval_only_text(kg, ctx: retrieve.Context, intent: str) -> str:  # noqa: ANN001
     parts: list[str] = []
     if ctx.clauses:
         parts.append("From your document:\n" + "\n".join(
             f"- Clause {c['clause_id']}: “{prompt._trim(c['text'], 300)}” [[clause:{c['clause_id']}]]" for c in ctx.clauses))
+    if ctx.filing:
+        parts.append(filing_block(kg, ctx))
     law = []
     for i in ctx.kg_ids:
         n = kg.nodes[i]
-        if n["type"] == "Provision" and len(law) < 3:
+        if n["type"] == "Provision" and len(law) < 3 and i not in ctx.filing:
             q = prompt._trim((n.get("provenance") or {}).get("quote", ""), 260)
             statute = kg.nodes[n["statute_id"]]["name"]
             law.append(f"- {n['ref']} of the {statute}: “{q}” [[provision:{i}]]")

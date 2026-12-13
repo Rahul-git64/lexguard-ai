@@ -1,0 +1,65 @@
+{
+  "data": "data/processed/val.jsonl",
+  "n_val": 536,
+  "test_split_read": false,
+  "per_type": {
+    "data_selling": {
+      "all_val": {
+        "n": 536,
+        "positives": 23,
+        "false_alarms_before": 5,
+        "false_alarms_after": 5,
+        "true_positives_before": 17,
+        "true_positives_after": 17
+      },
+      "hard_negatives": {
+        "n": 33,
+        "positives": 0,
+        "false_alarms_before": 0,
+        "false_alarms_after": 0,
+        "true_positives_before": 0,
+        "true_positives_after": 0
+      },
+      "negated_safe": {
+        "n": 27,
+        "positives": 0,
+        "false_alarms_before": 0,
+        "false_alarms_after": 0,
+        "true_positives_before": 0,
+        "true_positives_after": 0
+      },
+      "rows_changed": []
+    },
+    "hidden_non_refundable_deposit": {
+      "all_val": {
+        "n": 536,
+        "positives": 10,
+        "false_alarms_before": 0,
+        "false_alarms_after": 0,
+        "true_positives_before": 9,
+        "true_positives_after": 9
+      },
+      "hard_negatives": {
+        "n": 33,
+        "positives": 0,
+        "false_alarms_before": 0,
+        "false_alarms_after": 0,
+        "true_positives_before": 0,
+        "true_positives_after": 0
+      },
+      "negated_safe": {
+        "n": 27,
+        "positives": 0,
+        "false_alarms_before": 0,
+        "false_alarms_after": 0,
+        "true_positives_before": 0,
+        "true_positives_after": 0
+      },
+      "rows_changed": []
+    }
+  },
+  "negation_stress": {
+    "n": 6,
+    "changed": []
+  }
+}
