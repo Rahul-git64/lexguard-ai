@@ -72,7 +72,7 @@ STATUTES = [
 ]
 
 NOTE_EMANDATE = "Quoted from the RBI PDF as published on 21 April 2026. Paragraph 2 limits the Framework to recurring transactions using cards / PPI / UPI; the duty quoted here is placed on the issuer."
-EMANDATE_SCOPE = " Applies to recurring payments by card, prepaid wallet or UPI. Bank-account e-NACH mandates follow NPCI rules."
+EMANDATE_SCOPE = " Applies to recurring payments by card, prepaid wallet or UPI."
 
 P = dict  # provision spec
 PROVISIONS = [
@@ -186,14 +186,14 @@ PROVISIONS = [
       plain_english="Using any practice listed in Annexure 1 of the Guidelines counts as using a dark pattern.",
       src="DPG", q=("5. Conditions for dark patterns.", "specified in Annexure 1 of the guidelines."), notes="Guidelines as published in 2023. The Annexure patterns are in dark_patterns.yaml."),
     # ---- CC-13: RBI e-mandate rules for recurring payments
-    P(id="RBI-EMANDATE-2026-P6-a", statute_id="RBI-EMANDATE-2026", ref="Paragraph 6(a)", title="Notice at least 24 hours before each debit",
-      plain_english="Your bank, card or wallet issuer must tell you at least 24 hours before an e-mandate debit." + EMANDATE_SCOPE,
+    P(id="RBI-EMANDATE-2026-P6-a", statute_id="RBI-EMANDATE-2026", ref="Paragraph 6(a)", title="Your right under RBI rules: notice before each auto-debit",
+      plain_english="Your bank or UPI app must notify you at least 24 hours before each auto-debit. This is your right." + EMANDATE_SCOPE,
       src="EMANDATE", q=("(a) An issuer shall send a pre-transaction notification", "actual charge / debit."), notes=NOTE_EMANDATE + " Paragraph 6(d) exempts FASTag and NCMC auto-replenishment."),
-    P(id="RBI-EMANDATE-2026-P4-b", statute_id="RBI-EMANDATE-2026", ref="Paragraph 4(b)", title="Change or withdraw an e-mandate at any time",
-      plain_english="Your bank, card or wallet issuer must let you change how long an e-mandate lasts, or withdraw it, at any time." + EMANDATE_SCOPE,
+    P(id="RBI-EMANDATE-2026-P4-b", statute_id="RBI-EMANDATE-2026", ref="Paragraph 4(b)", title="Your right under RBI rules: change or withdraw the mandate",
+      plain_english="You can change how long an auto-debit mandate lasts, or withdraw it, at any time. Your bank or UPI app must give you a way to do this." + EMANDATE_SCOPE,
       src="EMANDATE", q=("(b) Every e-mandate registered by the issuer shall specify", "at any point of time."), notes=NOTE_EMANDATE + " Paragraph 4(e) requires additional authentication to change or withdraw it."),
-    P(id="RBI-EMANDATE-2026-P6-c", statute_id="RBI-EMANDATE-2026", ref="Paragraph 6(c)", title="Opt out of one debit or the whole e-mandate",
-      plain_english="Your bank, card or wallet issuer must let you opt out of a particular debit or of the e-mandate itself." + EMANDATE_SCOPE,
+    P(id="RBI-EMANDATE-2026-P6-c", statute_id="RBI-EMANDATE-2026", ref="Paragraph 6(c)", title="Your right under RBI rules: opt out of a debit or the mandate",
+      plain_english="You can opt out of one auto-debit, or of the whole mandate. Your bank or UPI app must give you a way to do this." + EMANDATE_SCOPE,
       src="EMANDATE", q=("(c) The issuer shall provider a customer", "validated by the issuer using AFA."), notes=NOTE_EMANDATE + " 'provider' is as printed. AFA means additional factor of authentication."),
     # ---- CC-7: grievance officer duties and the contents of a complaint
     P(id="ECOM-2020-R4-4", statute_id="ECOM-RULES-2020", ref="Rule 4(4)", title="Grievance officer must be appointed and displayed",

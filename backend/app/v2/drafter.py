@@ -24,6 +24,7 @@ from pathlib import Path
 
 import yaml
 
+from backend.app import lexguard
 from backend.app.kg import guidance as G
 from backend.app.kg.load import KnowledgeGraph
 from backend.app.v2 import citations as C
@@ -38,6 +39,13 @@ STUB_TYPES = ("negotiation_email", "fair_clause")
 S35, S69, S34_2 = "CPA-2019-S35-1-a", "CPA-2019-S69-1", "CPA-2019-S34-2"
 COMMISSIONS = ("district-commission", "state-commission", "national-commission")
 UNFAIR_PREFIX = "CPA-2019-S2-46"
+# Statutes that give the customer rights against their bank or UPI app. They are not grounds against the company,
+# so a draft never cites them as such; b_rights states them in one factual sentence instead.
+RIGHTS_STATUTES = ("RBI-EMANDATE-2026",)
+NOTICE_24H, WITHDRAW = "RBI-EMANDATE-2026-P6-a", "RBI-EMANDATE-2026-P4-b"
+# the CC-11 rule: the clause denies a reminder or allows cancelling only offline
+DENIES_DEBIT_RIGHTS = next(r[4] for r in lexguard.RULES if r[0] == "autodebit_no_reminder")
+E_NACH = re.compile(r"\be[-\s]?nach\b", re.I)  # bank-account mandates are outside the Framework's scope
 LAST_PARA = "{LAST_PARA}"  # filled with the last paragraph number after numbering
 
 # remedy_wanted value -> (KG Remedy id or None, wording used in requests)
@@ -175,7 +183,7 @@ class Ctx:
         seen, out = set(), []
         for f in self.findings:
             for p in G.engaged_provisions(self.kg, f.get("clause_type", "")):
-                if p["id"] not in seen:
+                if p["id"] not in seen and p["statute_id"] not in RIGHTS_STATUTES:
                     seen.add(p["id"])
                     out.append(p)
         return out
@@ -281,7 +289,21 @@ def b_legal_position(c: Ctx) -> str:
     for ct in empty:
         paras.append("We have not collected the law text that applies to this kind of term yet, so this draft does not state the law for it.")
         c.warn(f"No law is stated for '{ct}': we have not collected the law text for it yet (see KG_GAPS.md).")
+    paras += rights_sentence(c)
     return "\n\n".join(paras)
+
+
+def rights_sentence(c: Ctx) -> list[str]:
+    """At most one sentence: the customer's RBI e-mandate rights, when an auto-debit clause contradicts them."""
+    if NOTICE_24H not in c.kg.nodes or WITHDRAW not in c.kg.nodes:
+        return []
+    quotes = [f.get("quote", "") for f in c.findings if f.get("clause_type") == "auto_renewal_trap"]
+    if not any(DENIES_DEBIT_RIGHTS.search(q) and not E_NACH.search(q) for q in quotes):
+        return []
+    return [f"Under the RBI {c.statute(NOTICE_24H)}, for recurring payments by card, prepaid wallet or UPI, the customer is "
+            "entitled to a pre-debit notification at least 24 hours before the debit and can withdraw the e-mandate at any "
+            "time, so where the payment is made that way, the clause misstates the customer's rights "
+            f"[[provision:{NOTICE_24H}]] [[provision:{WITHDRAW}]]."]
 
 
 def _lettered(items: list[str]) -> str:
@@ -507,7 +529,7 @@ def _missing(spec: dict, vals: dict) -> list[dict]:
 
 def _allow(c: Ctx, user_text: str) -> C.AllowList:
     ids = set(COMMISSIONS) | {"platform-grievance-officer", S35, S69, S34_2, "CPA-2019-S39-1"}
-    ids |= {p["id"] for p in c.grounds()} | set(c.spec.get("base_provisions") or [])
+    ids |= {p["id"] for p in c.grounds()} | set(c.spec.get("base_provisions") or []) | {NOTICE_24H, WITHDRAW}
     ids |= {"ECOM-2020-R4-5", "ECOM-2020-R4-5-AMEND-2026", "PROC-2020-R7-1", "PROC-2020-R7-4", "CPA-2019-S35-1-proviso",
             "CDRC-2020-R8", "CPA-2019-S49-2", "CPA-2019-S59-2"} | {r for r, _ in REMEDIES.values() if r}
     # provisions that set the Commission value bands (cited next to the forum)

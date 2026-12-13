@@ -88,6 +88,8 @@ def test_auto_renewal_lists_the_rbi_emandate_paragraphs_first() -> None:  # CC-1
     assert "24 hours" in " ".join(GRAPH.nodes["RBI-EMANDATE-2026-P6-a"]["provenance"]["quote"].split())
     for law in laws[:3]:  # scope is stated, and nothing is marked verified
         assert "card, prepaid wallet or UPI" in law["plain_english"] and law["verified"] == "pending"
+        assert "bank or UPI app" in law["plain_english"] and "NPCI" not in law["plain_english"]
+        assert "Your right under RBI rules" in law["provision"]
         assert law["source_url"].startswith("https://rbidocs.rbi.org.in/")
 
 
