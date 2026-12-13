@@ -12,7 +12,11 @@ import { SampleDataBadge } from "@/components/layout/SampleDataBadge";
 import { UnverifiedCaseStamp } from "@/components/cases/CaseCard";
 import { getCaseDetail } from "@/lib/api/client";
 import type { CaseDetail } from "@/lib/api/types";
-import { formatValidCaseDate, parseCaseTitle } from "@/lib/utils";
+import {
+  extractShortCaseHeading,
+  formatValidCaseDate,
+  parseCaseTitle,
+} from "@/lib/utils";
 
 export default function CaseDetailPage() {
   const params = useParams<{ caseId: string }>();
@@ -64,6 +68,7 @@ export default function CaseDetailPage() {
   }
 
   const { title, unverified, sample: isSample } = parseCaseTitle(detail.title);
+  const shortHeading = extractShortCaseHeading(title);
   const validDate = formatValidCaseDate(detail.date);
 
   return (
@@ -102,9 +107,16 @@ export default function CaseDetailPage() {
           )}
         </div>
 
-        <h1 className="font-serif text-2xl font-bold text-[var(--ink)] sm:text-3xl leading-snug">
-          {title}
-        </h1>
+        <div className="space-y-1.5">
+          <h1 className="font-serif text-2xl font-bold text-[var(--ink)] sm:text-3xl leading-snug">
+            {shortHeading ?? title}
+          </h1>
+          {shortHeading && (
+            <p className="text-sm leading-relaxed text-[var(--ink-muted)]">
+              {title}
+            </p>
+          )}
+        </div>
 
         <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--ink-muted)]">
           <span className="font-medium text-[var(--ink)]">{detail.forum}</span>
