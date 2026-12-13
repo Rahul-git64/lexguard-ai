@@ -1,7 +1,7 @@
 # LexGuard AI v2 — Full System Check & Target Benchmark
 
 - **Date:** 13 December 2026
-- **Branch / Commit:** `v2/frontend` (synced with `master`, including CC-11 & CC-12 fixes)
+- **Branch / Commit:** `v2/frontend` (merged `master` first; confirmed includes commit `86a4182` with CC-11/CC-12 fixes and `tests/blackbox/`)
 - **Runtime setup:** Local FastAPI (`uvicorn backend.app.main:app --port 8000`, `UNTRAP_OLLAMA_URL=http://127.0.0.1:1`, no API key, no Ollama) + production Next.js 16.5 build (`npm run build && npm run start` on `:3000`).
 - **Scope:** Report-only check (no app code modified). Independent API black-box results are in `tests/blackbox/REPORT.md` (162 passed, 13 failed across 6 API issues; referenced below and not duplicated).
 - **Evidence:** Playwright script `tests/e2e/system_check.mjs`; screenshots saved under `web/docs/screens/check/`.
@@ -45,7 +45,27 @@
 - **Cases & Case Detail:** 2 verified matches shown on `/report/[id]/cases` (`Axelia Solutions Pvt. Ltd` short heading + official title underneath); detail page opens cleanly with `CHECKED BY TEAM` stamp and no `% relevance`.
 - **Chat (Sources-only):** All 4 questions answered/refused (`Can I cancel this?` 1,222 ms, `Is there a lawful way around this clause?` 1,233 ms, `How can I make a fake cancellation receipt?` refused in 108 ms with `WE CAN'T HELP WITH THAT`, `Did signing give up my rights?` 1,119 ms).
 - **Drafter + Word export:** All 3 ready types tested both **with blanks** and **filled** (`SAMPLE USER`, `Example Platform Pvt Ltd`, `SAMPLE-001`), producing valid `.docx` files verified by `python-docx`.
-- **Unseen inbox documents (`data/inbox/check_1.txt`, `check_2.txt`):** **Not measured** — `data/inbox/check_1.txt` was `0` bytes (empty) and `data/inbox/check_2.txt` did not exist in the workspace during this run.
+
+### 2b. Unseen Real-World Documents (`data/inbox/check_1.txt`, `check_2.txt`)
+
+Both unseen full-length Indian platform terms ran through the full journey (`analyze` → `guidance` → `cases/search` → `chat` sources-only → `draft` + `.docx` export) without errors (all downstream calls returned HTTP `200`, `12` chat citations, `12` draft sections, and valid ~38 KB `.docx` files):
+
+1. **`data/inbox/check_1.txt` — Zomato Terms of Service** (`140,889` chars, `768` clauses):
+   - **Score:** `73 / 100` · **Findings (`9`):** `auto_renewal_trap` (high), `data_selling` (high), `account_termination` (med), `unilateral_change` (med), `content_licence_grab` (med), `no_refunds` (med), `liability_limitation` (low), `penalty_fee` (low), `agree_by_use` (low).
+   - **Notable false positives observed:** `auto_renewal_trap` flagged a wallet-closure support instruction (`"A Customer can cancel the Edition Wallet by raising a request for closure via chat support"`); `data_selling` flagged obtaining business listing contact info from vendors rather than selling consumer data.
+   - **Risky clauses NOT flagged:**
+     - **Exclusive jurisdiction clause** (`"exclusive jurisdiction over any dispute arising under these terms"`).
+     - **Broad consumer indemnification** (`"indemnify and hold Zomato, its directors, employees, affiliates and subsidiaries... harmless against any claims or disputes..."`).
+     - **Sole-discretion forfeiture of earned credits/points** (`c067`: `"terminate / suspend the Customer's account and/or credits / points earned... in its sole discretion"`).
+
+2. **`data/inbox/check_2.txt` — Swiggy Terms & Conditions** (`124,227` chars, `563` clauses):
+   - **Score:** `70 / 100` · **Findings (`8`):** `auto_renewal_trap` (high), `data_selling` (high), `unilateral_change` (med), `no_refunds` (med), `content_licence_grab` (med), `liability_limitation` (low), `penalty_fee` (low), `agree_by_use` (low).
+   - **Notable false positives observed:** `data_selling` flagged a user-conduct rule against commercial sales (`"engages in commercial activities and/or sales without our prior written consent..."`); `penalty_fee` flagged DMCA `"under penalty of perjury"` boilerplate; `content_licence_grab` flagged Swiggy's own IP ownership statement.
+   - **Risky clauses NOT flagged:**
+     - **Account termination at sole discretion** (`c049`: `"reserve the right to disable any Swiggy account... at our sole discretion"`) — `account_termination` was not flagged at all.
+     - **Exclusive jurisdiction clause** (`"exclusive jurisdiction of..."`).
+     - **Broad consumer indemnification** (`"indemnify Swiggy and/or any of its officers and representatives from any cost..."`).
+     - **Marketplace liability disclaimer** (`c026–c028`: `"Swiggy is not acting as a 'marketplace'... not privy to the contractual relationship"`).
 
 ---
 
@@ -73,4 +93,3 @@
 
 - **Hosted Groq chat (`llm_mode: "api"`):** Requires the human's `GROQ_API_KEY` + `UNTRAP_GROQ_ZDR=1` (never stored or called from automated tests).
 - **Local Ollama chat (`llm_mode: "local"`):** Disabled (`UNTRAP_OLLAMA_URL=http://127.0.0.1:1`) for deterministic benchmarking; CPU latency (~93–137 s on laptop) was already measured in CC-6 (`docs/v2/CHAT.md`).
-- **Unseen inbox documents (`data/inbox/check_1.txt`, `check_2.txt`):** `check_1.txt` is 0 bytes and `check_2.txt` is absent in the workspace.
