@@ -45,7 +45,10 @@ every sentence citation-checked, lawful options for "way around", retrieval_only
 - **Negation:** clause-level safeguard (model findings only) for "never sell / only with separate consent" and full
   refund "without deduction". Validation split: **no change** (false alarms 5 -> 5 data_selling, 0 -> 0 deposit;
   true positives 17/23 and 9/10 kept). It fixes the two black-box examples only; no wider gain is shown.
-- **Counts:** ours 678 passed; black-box **174/175**. Open: data_selling guidance has no law (DPDP not collected).
+- **Unlawful requests:** backdating, lying to a forum/court and fake lawyer notices are now refused before any model
+  (12/12 test phrasings refused; 0/17 ordinary or "they did it to me" questions refused). Pattern rules: other
+  wordings can still slip through.
+- **Counts:** ours 715 passed; black-box **174/175**. Open: data_selling guidance has no law (DPDP not collected).
 - The black-box suite is uncommitted in the `blackbox-api-testing` worktree; it was run from there, unchanged.
 
 ## For Antigravity
