@@ -32,8 +32,30 @@ LABEL_NAMES = {
     "hidden_non_refundable_deposit": "Deposit forfeiture",
 }
 
+# CC-11: recurring charges with no reminder, or cancellable only offline (maps to auto_renewal_trap).
+_NO_REMINDER = (
+    r"\bno (pre-?debit |prior |advance )?(reminder|alert)s?\b"
+    r"|\bwithout (any |a |prior |further |advance )*(reminder|alert)\b"
+    r"|\b(will|shall) not (send|give|provide|issue) (you )?(a |any )?(prior |advance |pre-?debit )?(reminder|alert)"
+    r"|\breminders? (will|shall) not be (sent|given|provided|issued)"
+    r"|\b(debit|charge|renew|deduct)\w*\b[^.]{0,80}\bwithout (any |a |prior |further |advance )*(notice|intimation|notification)"
+    r"|\bno (prior |advance )?(notice|intimation|notification)\b[^.]{0,40}\b(before|prior to)\b[^.]{0,30}\b(debit|charge|renew|deduct)"
+)
+_OFFLINE_WAY = r"(visit\w*|in person|branch|(registered |speed )?post\b|letter|phone|telephone|calling)"
+_OFFLINE_ONLY = (
+    r"(?<!un)\b(cancel\w*|unsubscri\w*|discontinu\w*)\b(?![^.]{0,160}\b(online|in[- ]the[- ]app|in[- ]app|e-?mail|website)\b)"
+    r"[^.]{0,80}\b(only|solely)\b[^.]{0,60}\b" + _OFFLINE_WAY
+)
+RECURRING = re.compile(r"\b(subscri\w*|membership|renew\w*|auto[- ]?(debit|pay|renew\w*)|e-?nach|mandate|recurring|"
+                       r"instal?ments?|standing instruction|(every|each) (month|year)|monthly|annual\w*|debit(s|ed)?)\b", re.I)
+# rules that only count when the whole document is about a recurring charge
+NEEDS_CONTEXT = {"autodebit_no_reminder": RECURRING}
+
 # Deterministic detectors for common one-sided terms (each match is quoted from the document).
 RULES: list[tuple[str, str, int, str, re.Pattern[str]]] = [
+    ("autodebit_no_reminder", "Charged without a reminder, or hard to cancel", 18,
+     "Money can be taken again without a warning first, or you can stop it only by going somewhere, posting a letter or phoning.",
+     re.compile(f"{_NO_REMINDER}|{_OFFLINE_ONLY}", re.I)),
     ("unilateral_change", "They can change the rules", 12,
      "The company can change these terms whenever it wants, and you may be bound by the new version.",
      re.compile(r"\b(may|can|reserve[s]? the right to)\b[^.]{0,60}\b(change|modify|amend|update|revise)\b[^.]{0,60}\b(terms|agreement|policy|these)\b[^.]{0,60}\b(any time|anytime|sole discretion|without (prior )?notice)", re.I)),
@@ -73,6 +95,7 @@ RULES: list[tuple[str, str, int, str, re.Pattern[str]]] = [
 ]
 
 QUESTION_BANK = {
+    "autodebit_no_reminder": "Will I get a reminder before every debit, and can I cancel online or in the app?",
     "auto_renewal_trap": "How do I cancel, and will I get a reminder before every automatic payment?",
     "data_selling": "Who exactly will you share my personal data with, and can I say no?",
     "forced_arbitration": "Can I still go to a consumer court if there's a dispute?",
@@ -150,7 +173,8 @@ def rule_findings(clauses: list[str]) -> list[dict[str, object]]:
     found: dict[str, dict[str, object]] = {}
     for c in clauses:
         for key, title, weight, plain, rx in RULES:
-            if key not in found and rx.search(c):
+            ctx = NEEDS_CONTEXT.get(key)
+            if key not in found and rx.search(c) and (ctx is None or any(ctx.search(x) for x in clauses)):
                 found[key] = {"id": key, "title": title, "plain": plain, "quote": c, "weight": weight,
                               "source": "rule", "laws": []}
     return list(found.values())
@@ -337,7 +361,10 @@ def analyze(text: str, predictor, split_clauses, use_llm: bool = True, from_file
         text = reflow(text)
     clauses = split_clauses(text) or [text.strip()]
     doc = predictor.predict_document(clauses, include_shap=True)
-    findings = model_findings(doc) + rule_findings(clauses)
+    findings = model_findings(doc)
+    renewal = {_norm(str(f["quote"])) for f in findings if f["id"] == "auto_renewal_trap"}
+    findings += [f for f in rule_findings(clauses)  # do not list the same clause twice as the same kind of trap
+                 if not (f["id"] == "autodebit_no_reminder" and _norm(str(f["quote"])) in renewal)]
     apply_safeguards(findings, text)
     llm = llm_explain(text, findings) if use_llm else {"available": False, "reason": "Summary turned off."}
     if llm.get("available"):
