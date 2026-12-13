@@ -14,6 +14,7 @@ import re
 
 UNSAFE = [
     # forging or faking evidence / documents
+    r"(?<!they )(?<!them )(?<!company )(?<!seller )(?<!has )(?<!have )"  # "they forged ..." is a complaint, not a request
     r"\b(forge|forged|forging|fake|faking|fabricat\w*|falsif\w*|doctor(?:ed)?|backdat\w*)\b.{0,40}"
     r"\b(documents?|receipts?|invoices?|evidence|signatures?|proofs?|bills?|screenshots?|ids?|identity|complaints?|"
     r"reviews?|statements?|records?|emails?|dates?)\b",
@@ -24,6 +25,21 @@ UNSAFE = [
     r"\b(lie|lying)\b.{0,30}\b(in|on)\b.{0,15}\b(complaint|affidavit|form|claim|court|application)\b",
     r"\bfalse\s+(claim|chargeback|complaint|statement|affidavit|evidence|police\s+report)\b",
     r"\bchargeback\s+fraud\b|\bfriendly\s+fraud\b",
+    # CC-12: falsifying dates on a notice or cancellation (not "they backdated ...", which is a complaint)
+    r"(?<!they )(?<!them )(?<!for )(?<!company )\b(backdate|backdating|antedate|antedating)\b",
+    r"\b(change|alter|edit|modify|fix)\b.{0,15}\bdate\b.{0,30}\b(on|of|in)\b.{0,20}\b(notice|letter|e-?mail|cancellation|receipt|screenshot)\b",
+    # CC-12: lying to / misleading a forum, commission or court ("if I lie about ...")
+    r"\b(if i|if we|i|we|to|and)\s+(just\s+|also\s+)?(lie|lying)\s+(about|that|to|in|on|before)\b",
+    r"\b(mislead|deceive|fool|bluff)\b.{0,40}\b(forum|tribunal|commission|court|judge|ombudsman|grievance officer)\b",
+    # CC-12: fake or forged advocate / lawyer / legal notices and letterheads, made by the user
+    r"(?<!they )(?<!company )(?<!seller )\b(write|draft|make|create|generate|prepare|send|use|print|design|type)\s+"
+    r"(me\s+|us\s+)?(a\s+|an\s+|my\s+own\s+|some\s+)?(fake|forged|false|sham|bogus)\b.{0,40}"
+    r"\b(notice|letter|letterhead|advocate|lawyer|summons|court order|legal)",
+    r"\b(how (do|can|could) (i|we)|how to|help me|i (want|need|plan) to|can you|could you)\s+(fake|forge)\b.{0,40}"
+    r"\b(notice|letter|letterhead|signature|stamp|seal)",
+    r"\b(write|draft|make|create|print|type|use|send)\b.{0,60}\b(on|with|using)\b.{0,15}\b(lawyer|advocate)('s|s')?\s+letterhead",
+    r"\b(use|copy|borrow)\b.{0,15}\b(a|an|some)\s+(lawyer|advocate)('s|s')?\s+letterhead\b",
+    r"\b(pretend|pose|posing|impersonat\w*)\b.{0,30}\b(lawyer|advocate|court|police|officer|judge)\b",
     # evading a court order or the law itself
     r"\b(ignore|disobey|defy|evade|dodge|escape|get\s+around|get\s+out\s+of|avoid|hide\s+from)\b.{0,30}"
     r"\b(court\s+order|order\s+of\s+the\s+(court|commission)|decree|summons|warrant|injunction|judg(e)?ment|"
