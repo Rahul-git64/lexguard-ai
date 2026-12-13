@@ -29,7 +29,11 @@ import type {
 } from "@/lib/api/types";
 import { useFirstView } from "@/lib/useFirstView";
 import { useSessionReport } from "@/lib/useReportSession";
-import { formatValidCaseDate, parseCaseTitle } from "@/lib/utils";
+import {
+  extractShortCaseHeading,
+  formatValidCaseDate,
+  parseCaseTitle,
+} from "@/lib/utils";
 import { UnverifiedCaseStamp } from "@/components/cases/CaseCard";
 
 const SECTION_LINKS = [
@@ -630,6 +634,7 @@ export default function FindingDetailPage() {
               {cases.slice(0, 3).map((c) => {
                 const validDate = formatValidCaseDate(c.date);
                 const { title, unverified } = parseCaseTitle(c.title);
+                const shortHeading = extractShortCaseHeading(title);
                 const pct =
                   c.relevance && c.relevance > 0
                     ? Math.round(c.relevance * 100)
@@ -655,14 +660,21 @@ export default function FindingDetailPage() {
                         {unverified && <UnverifiedCaseStamp />}
                       </div>
                     )}
-                    <h3 className="font-serif text-sm font-bold text-[var(--ink)] leading-snug">
-                      <Link
-                        href={`/cases/${c.case_id}?fromReport=${report.report_id}`}
-                        className="hover:text-[var(--pen)] hover:underline underline-offset-4"
-                      >
-                        {title}
-                      </Link>
-                    </h3>
+                    <div className="space-y-0.5">
+                      <h3 className="font-serif text-sm font-bold text-[var(--ink)] leading-snug">
+                        <Link
+                          href={`/cases/${c.case_id}?fromReport=${report.report_id}`}
+                          className="hover:text-[var(--pen)] hover:underline underline-offset-4"
+                        >
+                          {shortHeading ?? title}
+                        </Link>
+                      </h3>
+                      {shortHeading && (
+                        <p className="text-[11px] leading-snug text-[var(--ink-faint)] line-clamp-2">
+                          {title}
+                        </p>
+                      )}
+                    </div>
                     <p className="text-xs text-[var(--ink-muted)] line-clamp-3 leading-relaxed">
                       &ldquo;{c.matched_passage}&rdquo;
                     </p>
