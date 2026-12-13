@@ -26,7 +26,8 @@ def _req(**extra: object) -> dict:
 
 
 def _facts_section(d: dict) -> str:
-    return next(s["body"] for s in d["sections"] if FACTS[:20] in s["body"] or GOOD[:20] in s["body"])
+    body = next(s["body"] for s in d["sections"] if FACTS[:20] in s["body"] or GOOD[:20] in s["body"])
+    return body.split(". ", 1)[1] if body[0].isdigit() else body  # drop the paragraph number
 
 
 def test_off_by_default_and_the_model_is_not_called(use_provider) -> None:

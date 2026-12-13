@@ -38,6 +38,7 @@ STUB_TYPES = ("negotiation_email", "fair_clause")
 S35, S69, S34_2 = "CPA-2019-S35-1-a", "CPA-2019-S69-1", "CPA-2019-S34-2"
 COMMISSIONS = ("district-commission", "state-commission", "national-commission")
 UNFAIR_PREFIX = "CPA-2019-S2-46"
+LAST_PARA = "{LAST_PARA}"  # filled with the last paragraph number after numbering
 
 # remedy_wanted value -> (KG Remedy id or None, wording used in requests)
 REMEDIES: dict[str, tuple[str | None, str]] = {
@@ -206,19 +207,11 @@ def _band(edge: dict) -> str:
 
 # --------------------------------------------------------------------------- section builders
 def b_addressee_grievance(c: Ctx) -> str:
-    return f"The Grievance Officer\n{c.v['other_party']}"
+    return f"To:\nThe Grievance Officer\n{c.v['other_party']}"
 
 
-def b_subject(c: Ctx) -> str:
-    title = c.findings[0].get("title") or "a term in my contract"
-    if c.kind == "grievance_officer_complaint":
-        ref = f" (order or account {c.v['order_or_account_id']})" if present(c.v.get("order_or_account_id")) else ""
-        return f"Complaint about a term: {title}{ref}"
-    return f"Notice about a term in your terms of service: {title}"
-
-
-def b_my_details(c: Ctx) -> str:
-    lines = [f"Name: {c.v['user_name']}"]
+def b_from_grievance(c: Ctx) -> str:
+    lines = ["From:", str(c.v["user_name"])]
     for key, label in (("user_email", "Email"), ("user_phone", "Phone"), ("order_or_account_id", "Order or account number"),
                        ("purchase_date", "Date of purchase or sign-up")):
         if present(c.v.get(key)):
@@ -228,13 +221,35 @@ def b_my_details(c: Ctx) -> str:
     return "\n".join(lines)
 
 
+def b_dateline(c: Ctx) -> str:
+    return f"Date: {c.v['letter_date']}" if present(c.v.get("letter_date")) else "Date: ________"
+
+
+def b_sent_by(c: Ctx) -> str:
+    return "By Registered Post / Email\n" + b_dateline(c)
+
+
+def b_subject(c: Ctx) -> str:
+    title = c.findings[0].get("title") or "a term in my contract"
+    if c.kind == "grievance_officer_complaint":
+        ref = f" (order or account {c.v['order_or_account_id']})" if present(c.v.get("order_or_account_id")) else ""
+        return f"Subject: Complaint about a term: {title}{ref}"
+    return f"Subject: Notice about a term in your terms of service: {title}"
+
+
+def b_salutation(c: Ctx) -> str:
+    if c.kind == "legal_notice":
+        return f"Sir/Madam,\n\nI, the undersigned, {c.v['user_name']}, serve you with this notice and state as follows."
+    return "Sir/Madam,"
+
+
 def b_parties_notice(c: Ctx) -> str:
-    return f"From: {c.v['user_name']}, {c.v['user_address']}\nTo: {c.v['other_party']}, {c.v['other_party_address']}"
+    return f"To:\n{c.v['other_party']}\n{c.v['other_party_address']}\n\nFrom:\n{c.v['user_name']}\n{c.v['user_address']}"
 
 
 def b_parties_complaint(c: Ctx) -> str:
-    return (f"Complainant: {c.v['user_name']}, {c.v['user_address']}\n"
-            f"Opposite party: {c.v['other_party']}, {c.v['other_party_address']}")
+    return (f"{c.v['user_name']}, {c.v['user_address']}\n… Complainant\n\nVersus\n\n"
+            f"{c.v['other_party']}, {c.v['other_party_address']}\n… Opposite Party")
 
 
 def b_facts(c: Ctx) -> str:
@@ -269,21 +284,23 @@ def b_legal_position(c: Ctx) -> str:
     return "\n\n".join(paras)
 
 
-def _requests(c: Ctx, verb: str) -> list[str]:
-    lines = []
-    for key in c.v.get("remedy_wanted") or []:
-        _, words = REMEDIES[key]
-        if key == "refund" and isinstance(c.v.get("amount_inr"), int | float):
-            words = f"refund the amount I paid ({money(c.v['amount_inr'])})"
-        lines.append(f"- {verb} {words}.")
-    if present(c.v.get("remedy_details")):
-        lines.append(f"- {c.v['remedy_details'].strip()}")
-    return lines
+def _lettered(items: list[str]) -> str:
+    return "\n".join(f"({chr(97 + i)}) {t}" for i, t in enumerate(items))
 
 
 def b_requests(c: Ctx) -> str:
-    verb = "Please" if c.kind == "grievance_officer_complaint" else "You must"
-    return "\n".join(_requests(c, verb))
+    items = []
+    for key in c.v.get("remedy_wanted") or []:
+        words = REMEDIES[key][1]
+        if key == "refund" and isinstance(c.v.get("amount_inr"), int | float):
+            words = f"refund the amount I paid ({money(c.v['amount_inr'])})"
+        items.append(f"{words};")
+    if present(c.v.get("remedy_details")):
+        items.append(c.v["remedy_details"].strip())
+    if items and items[-1].endswith(";"):
+        items[-1] = items[-1][:-1] + "."
+    lead = "I request you to:" if c.kind == "grievance_officer_complaint" else "I therefore call upon you to:"
+    return f"{lead}\n{_lettered(items)}" if items else ""
 
 
 def b_grievance_deadlines(c: Ctx) -> str:
@@ -322,26 +339,33 @@ def b_rights(c: Ctx) -> str:
     if c.signed:
         c.warn("You said you have signed or accepted the terms. We do not add a sentence saying that signing does "
                "not waive your statutory rights, because no law text we hold supports it yet (KG_GAPS G12).")
-    return "I reserve all my rights and remedies."
+    return "This is without prejudice to my other rights and remedies."
 
 
 def b_signoff(c: Ctx) -> str:
-    lines = ["Yours faithfully,", str(c.v["user_name"])]
-    if present(c.v.get("letter_date")):
-        lines.append(f"Date: {c.v['letter_date']}")
-    else:
+    lines = ["Yours faithfully,", "", "Signature: ________", str(c.v["user_name"])]
+    if c.kind == "consumer_complaint":
+        lines = ["Signature: ________", str(c.v["user_name"]), "Complainant"]
+    if not present(c.v.get("letter_date")):
         c.warn("Add the date before you send or file this.")
+    elif c.kind == "consumer_complaint":
+        lines.append(f"Date: {c.v['letter_date']}")
+    if c.kind == "legal_notice":
+        lines += ["", "Copy retained by the sender."]
     return "\n".join(lines)
 
 
 def b_before_commission(c: Ctx) -> str:
     fid, _ = c.commission()
+    number = "Consumer Complaint No. ________ of 20____"
     if not fid:
-        return "Before the Consumer Commission [[provision:" + S35 + "]]"
-    forum = c.node(fid)
+        return f"Before the Consumer Commission [[provision:{S35}]]\n\n{number}"
     place = f", {c.v['place']}" if present(c.v.get("place")) else ""
-    return (f"Before the {forum['name']}{place} [[forum:{fid}]]\n\n"
-            f"Complaint under {c.node(S35)['ref']} of the {c.statute(S35)} [[provision:{S35}]]")
+    return f"Before the {c.node(fid)['name']}{place} [[forum:{fid}]]\n\n{number}"
+
+
+def b_complaint_under(c: Ctx) -> str:
+    return f"Complaint under {c.node(S35)['ref']} of the {c.statute(S35)} [[provision:{S35}]]"
 
 
 def b_jurisdiction(c: Ctx) -> str:
@@ -365,11 +389,11 @@ def b_limitation(c: Ctx) -> str:
 
 def b_relief(c: Ctx) -> str:
     fid, _ = c.commission()
-    lines = ["The complainant asks the Commission to order the opposite party to:"]
+    items = []
     for key in c.v.get("remedy_wanted") or []:
         rid, words = REMEDIES[key]
         if rid is None:
-            lines.append(f"- {words} (no matching order is quoted in the law text we hold).")
+            items.append(f"{words} (no matching order is quoted in the law text we hold);")
             c.warn(f"'{key}' is not one of the orders quoted in the law text we hold; it is listed as a request.")
             continue
         if rid == "REM-VOID-UNFAIR-TERMS":
@@ -378,15 +402,18 @@ def b_relief(c: Ctx) -> str:
                 c.warn("Only a State or National Commission can declare unfair terms void under the text we hold; "
                        "that relief is left out for this Commission.")
                 continue
-            lines.append(f"- declare the unfair term void: “{c.q(pid)}” [[provision:{pid}]]")
+            items.append(f"declare the unfair term void: “{c.q(pid)}” [[provision:{pid}]]")
             continue
         amount = f" ({money(c.v['amount_inr'])})" if key == "refund" and isinstance(c.v.get("amount_inr"), int | float) else ""
+        words = words.replace("I paid", "paid by the complainant")
         item = flat(c.node(rid)["provenance"]["quote"])
         item = re.sub(r"^\([a-z]\)\s*", "", item).rstrip(";:")
-        lines.append(f"- {words}{amount}: “{item}” [[provision:CPA-2019-S39-1]]")
+        items.append(f"{words}{amount}: “{item}” [[provision:CPA-2019-S39-1]]")
     if present(c.v.get("remedy_details")):
-        lines.append(f"- {c.v['remedy_details'].strip()}")
-    return "\n".join(lines)
+        items.append(c.v["remedy_details"].strip())
+    lead = ("It is therefore most respectfully prayed that this Hon'ble Commission may be pleased to order the "
+            "opposite party to:")
+    return f"{lead}\n{_lettered(items)}" if items else ""
 
 
 def b_documents(c: Ctx) -> str:
@@ -394,24 +421,66 @@ def b_documents(c: Ctx) -> str:
     docs = c.v.get("documents") or []
     lines = [f"{c.node(rid)['ref']} of the {c.statute(rid)} reads: “{c.q(rid)}” [[provision:{rid}]]"]
     if docs:
-        lines.append("Documents attached:\n" + "\n".join(f"- {d}" for d in docs))
+        lines.append("\n".join(f"Annexure A-{i}: {d}" for i, d in enumerate(docs, 1)))
     else:
         c.warn("List the documents you will attach (bills, screenshots, emails).")
     return "\n\n".join(lines)
 
 
+def b_verification(c: Ctx) -> str:
+    when = c.v["letter_date"] if present(c.v.get("letter_date")) else "________"
+    return (f"I, {c.v['user_name']}, the complainant above named, do hereby verify that the contents of paragraphs "
+            f"1 to {LAST_PARA} are true to my knowledge and that nothing material has been concealed.\n\n"
+            f"Verified at {c.v['place']} on {when}.\n\nSignature: ________\n{c.v['user_name']}\nComplainant")
+
+
 def b_filing_note(c: Ctx) -> str:
     fid, _ = c.commission()
-    lines = []
+    lines = ["For your information; remove this note before filing."]
     if fid == "district-commission":
         r = "PROC-2020-R7-1"
         lines.append(f"{c.node(r)['ref']} of the {c.statute(r)} reads: “{c.q(r)}” [[provision:{r}]]")
     p, r8 = "CPA-2019-S35-1-proviso", "CDRC-2020-R8"
     lines.append(f"{c.node(p)['ref']} of the {c.statute(p)}: “{c.q(p)}” [[provision:{p}]]")
     lines.append(f"{c.node(r8)['ref']} of the {c.statute(r8)}: “{c.q(r8)}” [[provision:{r8}]]")
-    c.warn("The official online filing form (e-Daakhil / e-Jagriti) and the verification or affidavit format are not "
-           "in the texts we hold (KG_GAPS G8); check them before filing.")
+    c.warn("The official online filing form (e-Daakhil / e-Jagriti) and the official verification or affidavit format "
+           "are not in the texts we hold (KG_GAPS G8). The verification here is general wording; check it before filing.")
     return "\n\n".join(lines)
+
+
+_ITEM = re.compile(r"^(\([a-z]\)|- |Annexure )")
+
+
+def _number(sections: list[dict], spec: dict) -> None:
+    """Number the paragraphs of the body sections continuously (after the citation check, so the numbers are never
+    read as legal numbers), upper-case the court heading, and fill the last number into the verification."""
+    by_heading = {s["heading"]: s for s in spec["sections"]}
+    n = 0
+    for sec in sections:
+        rule = by_heading[sec["heading"]]
+        if rule.get("upper"):
+            first, *rest = sec["body"].split("\n\n")
+            sec["body"] = "\n\n".join([first.upper(), *rest])
+        if not rule.get("numbered"):
+            continue
+        out = []
+        for para in sec["body"].split("\n\n"):
+            if para.strip() and not _ITEM.match(para):
+                n += 1
+                para = f"{n}. {para}"
+            out.append(para)
+        sec["body"] = "\n\n".join(out)
+    for sec in sections:
+        sec["body"] = sec["body"].replace(LAST_PARA, str(n))
+
+
+def _markdown(spec: dict, sections: list[dict]) -> str:
+    by_heading = {s["heading"]: s for s in spec["sections"]}
+    parts = [f"# {spec.get('print_title', spec['title'])}"] if spec.get("print_title", spec["title"]) else []
+    for sec in sections:
+        head = f"## {sec['heading']}\n\n" if by_heading[sec["heading"]].get("show_heading", True) else ""
+        parts.append(head + sec["body"])
+    return "\n\n".join(parts) + f"\n\n---\n\n*{DISCLAIMER}*\n"
 
 
 BUILDERS = {name[2:]: fn for name, fn in globals().items() if name.startswith("b_") and callable(fn)}
@@ -527,7 +596,8 @@ def build_draft(kg: KnowledgeGraph, req: dict) -> dict:
     if placeholders:
         c.warn("Replace every [PLACEHOLDER] before you send or file this.")
     title = spec["title"]
-    body = f"# {title}\n\n" + "\n\n".join(f"## {s['heading']}\n\n{s['body']}" for s in sections) + f"\n\n---\n\n*{DISCLAIMER}*\n"
+    _number(sections, spec)
+    body = _markdown(spec, sections)
     return {"title": title, "body_markdown": body, "citations": laws, "placeholders": placeholders, "disclaimer": DISCLAIMER,
             "stub": False, "sections": sections, "warnings": c.warnings, "missing_fields": missing if req.get("allow_blanks") else [],
             "metadata": {**meta, "pending_check": pending, "sentences_dropped": dropped_total}}
@@ -540,21 +610,39 @@ def to_docx(draft: dict) -> bytes:
     from datetime import datetime
 
     from docx import Document
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
 
     doc = Document()
     props = doc.core_properties
     props.title, props.author, props.comments = draft["title"], "LexGuard AI (draft)", draft["disclaimer"]
     props.created = props.modified = datetime(2026, 1, 1)  # fixed, so the same draft gives the same file
     props.revision = 1
-    doc.add_heading(draft["title"], level=0)
+    spec = load_specs().get(draft.get("metadata", {}).get("draft_type"), {})
+    rules = {x["heading"]: x for x in spec.get("sections", [])}
+    title = spec.get("print_title", draft["title"])
+    if title:
+        head = doc.add_heading(title, level=0)
+        head.alignment = WD_ALIGN_PARAGRAPH.CENTER
     for s in draft.get("sections", []):
-        doc.add_heading(s["heading"], level=1)
+        rule = rules.get(s["heading"], {})
+        align = {"center": WD_ALIGN_PARAGRAPH.CENTER, "right": WD_ALIGN_PARAGRAPH.RIGHT}.get(rule.get("align"))
+        if rule.get("show_heading", True):
+            doc.add_heading(s["heading"], level=1)
+        signing = False
         for para in s["body"].split("\n\n"):
             for line in para.split("\n"):
+                if line.startswith("Signature:"):  # the signature block sits on the right, also under Verification
+                    signing, align = True, WD_ALIGN_PARAGRAPH.RIGHT
+                elif signing and not line.strip():
+                    continue
+                if not line.strip():
+                    continue
                 if line.startswith("- "):
-                    doc.add_paragraph(line[2:], style="List Bullet")
-                elif line.strip():
-                    doc.add_paragraph(line)
+                    p = doc.add_paragraph(line[2:], style="List Bullet")
+                else:
+                    p = doc.add_paragraph(line)
+                if align is not None:
+                    p.alignment = align
     if draft.get("citations"):
         doc.add_heading("Law cited", level=1)
         for law in draft["citations"]:

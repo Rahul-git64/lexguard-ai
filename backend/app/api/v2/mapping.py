@@ -64,6 +64,7 @@ CLAUSE_TYPES: list[tuple[str, str, str]] = [
 # Detector id used in lexguard.py (model label or rule key) -> clause type id
 DETECTOR_TO_CLAUSE_TYPE: dict[str, str] = {
     "auto_renewal_trap": "auto_renewal_trap",
+    "autodebit_no_reminder": "auto_renewal_trap",
     "data_selling": "data_selling",
     "forced_arbitration": "forced_arbitration",
     "hidden_non_refundable_deposit": "hidden_non_refundable_deposit",
