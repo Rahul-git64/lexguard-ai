@@ -4,23 +4,23 @@
     "DarkPattern": 13,
     "Deadline": 3,
     "Forum": 5,
-    "Provision": 40,
+    "Provision": 43,
     "Regulator": 1,
     "Remedy": 5,
-    "Statute": 6
+    "Statute": 7
   },
   "edges_by_rel": {
     "RELATED_TO": 4,
-    "PART_OF": 40,
+    "PART_OF": 43,
     "ADMINISTERED_BY": 1,
     "ENFORCED_IN": 33,
     "CAN_ORDER": 14,
     "SUBJECT_TO": 5,
     "DEFINED_BY": 3,
-    "MAY_ENGAGE": 15
+    "MAY_ENGAGE": 18
   },
   "provenance_verified": {
-    "pending": 140
+    "pending": 147
   },
   "schema_errors": [],
   "quote_failures": [],

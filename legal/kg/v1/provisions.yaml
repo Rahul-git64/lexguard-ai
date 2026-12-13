@@ -742,6 +742,66 @@ nodes:
     verified_on: null
     notes: Guidelines as published in 2023. The Annexure patterns are in dark_patterns.yaml.
 - type: Provision
+  id: RBI-EMANDATE-2026-P6-a
+  statute_id: RBI-EMANDATE-2026
+  ref: Paragraph 6(a)
+  title: Notice at least 24 hours before each debit
+  plain_english: Your bank, card or wallet issuer must tell you at least 24 hours before an e-mandate debit. Applies
+    to recurring payments by card, prepaid wallet or UPI. Bank-account e-NACH mandates follow NPCI rules.
+  provenance:
+    source_url: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF
+    retrieved_on: '2026-12-13'
+    sha256: 1b8c8e39a4498d83025a7d0183d4cc5e045ce237d0745b8978e677646bcfdf9c
+    quote: "(a) An issuer shall send a pre-transaction notification to the customer, at least 24 \nhours prior to\
+      \ the actual charge / debit."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Quoted from the RBI PDF as published on 21 April 2026. Paragraph 2 limits the Framework to recurring
+      transactions using cards / PPI / UPI; the duty quoted here is placed on the issuer. Paragraph 6(d) exempts
+      FASTag and NCMC auto-replenishment.
+- type: Provision
+  id: RBI-EMANDATE-2026-P4-b
+  statute_id: RBI-EMANDATE-2026
+  ref: Paragraph 4(b)
+  title: Change or withdraw an e-mandate at any time
+  plain_english: Your bank, card or wallet issuer must let you change how long an e-mandate lasts, or withdraw it,
+    at any time. Applies to recurring payments by card, prepaid wallet or UPI. Bank-account e-NACH mandates follow
+    NPCI rules.
+  provenance:
+    source_url: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF
+    retrieved_on: '2026-12-13'
+    sha256: 1b8c8e39a4498d83025a7d0183d4cc5e045ce237d0745b8978e677646bcfdf9c
+    quote: "(b) Every e-mandate registered by the issuer shall specify the validity period of the \ne-mandate. The\
+      \ issuer shall provide the customer with a facility to modify the \nvalidity period or withdraw the e-mandate\
+      \ at any point of time."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Quoted from the RBI PDF as published on 21 April 2026. Paragraph 2 limits the Framework to recurring
+      transactions using cards / PPI / UPI; the duty quoted here is placed on the issuer. Paragraph 4(e) requires
+      additional authentication to change or withdraw it.
+- type: Provision
+  id: RBI-EMANDATE-2026-P6-c
+  statute_id: RBI-EMANDATE-2026
+  ref: Paragraph 6(c)
+  title: Opt out of one debit or the whole e-mandate
+  plain_english: Your bank, card or wallet issuer must let you opt out of a particular debit or of the e-mandate
+    itself. Applies to recurring payments by card, prepaid wallet or UPI. Bank-account e-NACH mandates follow NPCI
+    rules.
+  provenance:
+    source_url: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF
+    retrieved_on: '2026-12-13'
+    sha256: 1b8c8e39a4498d83025a7d0183d4cc5e045ce237d0745b8978e677646bcfdf9c
+    quote: "(c) The issuer shall provider a customer with a facility to opt-out of any particular \ntransaction\
+      \ or the e-mandate. Any such opt-out shall be validated by the issuer \nusing AFA."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Quoted from the RBI PDF as published on 21 April 2026. Paragraph 2 limits the Framework to recurring
+      transactions using cards / PPI / UPI; the duty quoted here is placed on the issuer. 'provider' is as printed.
+      AFA means additional factor of authentication.
+- type: Provision
   id: ECOM-2020-R4-4
   statute_id: ECOM-RULES-2020
   ref: Rule 4(4)

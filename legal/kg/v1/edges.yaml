@@ -106,6 +106,15 @@ edges:
 - from: DP-2023-C5
   rel: PART_OF
   to: DP-GUIDELINES-2023
+- from: RBI-EMANDATE-2026-P6-a
+  rel: PART_OF
+  to: RBI-EMANDATE-2026
+- from: RBI-EMANDATE-2026-P4-b
+  rel: PART_OF
+  to: RBI-EMANDATE-2026
+- from: RBI-EMANDATE-2026-P6-c
+  rel: PART_OF
+  to: RBI-EMANDATE-2026
 - from: ECOM-2020-R4-4
   rel: PART_OF
   to: ECOM-RULES-2020
@@ -1029,6 +1038,50 @@ edges:
 - from: DL-GRIEVANCE-REDRESS-1M
   rel: DEFINED_BY
   to: ECOM-2020-R4-5
+- from: auto_renewal_trap
+  rel: MAY_ENGAGE
+  to: RBI-EMANDATE-2026-P6-a
+  rationale: For card, wallet or UPI e-mandates, a debit with no advance notice is what this paragraph addresses.
+  provenance:
+    source_url: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF
+    retrieved_on: '2026-12-13'
+    sha256: 1b8c8e39a4498d83025a7d0183d4cc5e045ce237d0745b8978e677646bcfdf9c
+    quote: "(a) An issuer shall send a pre-transaction notification to the customer, at least 24 \nhours prior to\
+      \ the actual charge / debit."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Quote taken from node RBI-EMANDATE-2026-P6-a.
+- from: auto_renewal_trap
+  rel: MAY_ENGAGE
+  to: RBI-EMANDATE-2026-P4-b
+  rationale: For card, wallet or UPI e-mandates, a term that limits how you can cancel does not replace the issuer's
+    duty to let you withdraw the e-mandate.
+  provenance:
+    source_url: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF
+    retrieved_on: '2026-12-13'
+    sha256: 1b8c8e39a4498d83025a7d0183d4cc5e045ce237d0745b8978e677646bcfdf9c
+    quote: "(b) Every e-mandate registered by the issuer shall specify the validity period of the \ne-mandate. The\
+      \ issuer shall provide the customer with a facility to modify the \nvalidity period or withdraw the e-mandate\
+      \ at any point of time."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Quote taken from node RBI-EMANDATE-2026-P4-b.
+- from: auto_renewal_trap
+  rel: MAY_ENGAGE
+  to: RBI-EMANDATE-2026-P6-c
+  rationale: For card, wallet or UPI e-mandates, you can opt out of a debit or of the e-mandate through the issuer.
+  provenance:
+    source_url: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF
+    retrieved_on: '2026-12-13'
+    sha256: 1b8c8e39a4498d83025a7d0183d4cc5e045ce237d0745b8978e677646bcfdf9c
+    quote: "(c) The issuer shall provider a customer with a facility to opt-out of any particular \ntransaction\
+      \ or the e-mandate. Any such opt-out shall be validated by the issuer \nusing AFA."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Quote taken from node RBI-EMANDATE-2026-P6-c.
 - from: auto_renewal_trap
   rel: MAY_ENGAGE
   to: CPA-2019-S2-47

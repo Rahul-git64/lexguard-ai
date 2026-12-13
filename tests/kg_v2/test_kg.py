@@ -80,6 +80,17 @@ def test_data_selling_is_an_honest_gap() -> None:
     assert g["laws"] == [] and "haven't collected the law text" in g["note"]
 
 
+def test_auto_renewal_lists_the_rbi_emandate_paragraphs_first() -> None:  # CC-13
+    laws = G.build_guidance(GRAPH, _finding("auto_renewal_trap"))["laws"]
+    ids = [law["statute_id"] for law in laws]
+    assert ids[:3] == ["RBI-EMANDATE-2026-P6-a", "RBI-EMANDATE-2026-P4-b", "RBI-EMANDATE-2026-P6-c"]
+    assert {"CPA-2019-S2-47", "ECOM-2020-R4-9"} <= set(ids)  # the earlier links are kept
+    assert "24 hours" in " ".join(GRAPH.nodes["RBI-EMANDATE-2026-P6-a"]["provenance"]["quote"].split())
+    for law in laws[:3]:  # scope is stated, and nothing is marked verified
+        assert "card, prepaid wallet or UPI" in law["plain_english"] and law["verified"] == "pending"
+        assert law["source_url"].startswith("https://rbidocs.rbi.org.in/")
+
+
 def _forums(ct: str, value: float | None) -> list[str]:
     return [a["forum_id"] for a in G.build_guidance(GRAPH, _finding(ct), claim_value_inr=value)["possible_actions"]]
 

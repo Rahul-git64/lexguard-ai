@@ -4,7 +4,7 @@ By using QuickRupee Pay Later, you agree to these terms.
 
 1. Credit. QuickRupee gives you a credit limit of up to Rs. 50,000 for purchases at partner stores.
 
-2. Repayment. All dues are collected automatically through your e-NACH mandate. No reminder will be sent before a debit, and the mandate can only be cancelled by visiting a QuickRupee branch with original ID proof.
+2. Repayment. All dues are collected automatically through your UPI AutoPay e-mandate. No reminder will be sent before a debit, and the mandate can only be cancelled by visiting a QuickRupee branch with original ID proof.
 
 3. Fees. A processing fee of Rs. 999 is charged every month whether or not you use your limit. A late fee of Rs. 750 applies to each missed payment, and the processing fee is non-refundable.
 
