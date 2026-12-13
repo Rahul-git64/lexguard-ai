@@ -114,8 +114,8 @@ def test_a_failing_sentence_is_dropped_and_counted(monkeypatch) -> None:
     orig = D.BUILDERS["rights"]
     monkeypatch.setitem(D.BUILDERS, "rights", lambda c: orig(c) + " See Section 420 of the Indian Penal Code, 1860.")
     d = draft("legal_notice")
-    rights = next(s for s in d["sections"] if s["heading"] == "Reservation of rights")
-    assert "420" not in rights["body"] and "I reserve all my rights and remedies." in rights["body"]
+    rights = next(s for s in d["sections"] if s["heading"] == "Without prejudice")
+    assert "420" not in rights["body"] and "without prejudice to my other rights and remedies." in rights["body"]
     assert d["metadata"]["sentences_dropped"] >= 1
     assert any("could not be checked" in w for w in d["warnings"])
 
@@ -138,7 +138,7 @@ def test_data_selling_has_no_law_and_says_so() -> None:
 def test_signed_adds_no_unsupported_waiver_paragraph() -> None:
     d = draft("legal_notice", signed=True)
     assert any("KG_GAPS G12" in w for w in d["warnings"])
-    assert "waive" not in next(s for s in d["sections"] if s["heading"] == "Reservation of rights")["body"].lower()
+    assert "waive" not in next(s for s in d["sections"] if s["heading"] == "Without prejudice")["body"].lower()
 
 
 # --------------------------------------------------------------------------- Commission level (shared function)
@@ -162,7 +162,7 @@ def test_commission_comes_from_the_shared_select_forums(monkeypatch) -> None:
 ])
 def test_complaint_heading_uses_the_right_commission(value: float, finding: dict, forum: str) -> None:
     d = D.build_draft(KG, request("consumer_complaint", claim_value_inr=value, finding=finding))
-    assert d["sections"][0]["body"].startswith(f"Before the {forum}")
+    assert d["sections"][0]["body"].startswith(f"BEFORE THE {forum.upper()}")
 
 
 # --------------------------------------------------------------------------- privacy
@@ -208,7 +208,8 @@ def test_docx_export(client) -> None:
     assert "SAMPLE" not in r.headers.get("content-disposition", "")
     doc = Document(io.BytesIO(r.content))
     headings = [p.text for p in doc.paragraphs if p.style.name.startswith("Heading")]
-    expected = [s["heading"] for s in draft("consumer_complaint")["sections"]]
+    hidden = {s["heading"] for s in SPECS["consumer_complaint"]["sections"] if not s.get("show_heading", True)}
+    expected = [s["heading"] for s in draft("consumer_complaint")["sections"] if s["heading"] not in hidden]
     assert headings[: len(expected)] == expected and "Law cited" in headings
     assert doc.paragraphs[-1].text == D.DISCLAIMER
 
@@ -229,3 +230,65 @@ def test_docx_without_python_docx_is_501(client, monkeypatch) -> None:
     monkeypatch.setattr(builtins, "__import__", fake_import)
     r = client.post("/api/v2/draft/docx", json=request("legal_notice"))
     assert r.status_code == 501 and "python-docx" in r.json()["message"]
+
+
+# --------------------------------------------------------------------------- CC-11 standard anatomy
+def _sec(d: dict, heading: str) -> str:
+    return next(s["body"] for s in d["sections"] if s["heading"] == heading)
+
+
+def test_complaint_has_the_standard_parts_in_order() -> None:
+    body = draft("consumer_complaint")["body_markdown"]
+    marks = ["BEFORE THE DISTRICT", "Consumer Complaint No. ________ of 20____", "… Complainant", "Versus",
+             "… Opposite Party", "Complaint under Section 35(1)(a)", "## Facts", "## Grounds", "## Jurisdiction",
+             "## Limitation", "## Prayer", "most respectfully prayed", "\n(a) ", "\n(b) ", "Annexure A-1:", "Annexure A-2:",
+             "## Verification", "do hereby verify", "Verified at Sample District on"]
+    positions = [body.index(m) for m in marks]
+    assert positions == sorted(positions)
+    assert not body.startswith("#"), "a complaint starts with the court heading, not a title"
+
+
+def test_section_35_is_cited_and_checked_like_any_other_law() -> None:
+    d = draft("consumer_complaint")
+    s = next(x for x in d["sections"] if x["heading"] == "Complaint under")
+    assert s["citation_ids"] == ["CPA-2019-S35-1-a"]
+
+
+@pytest.mark.parametrize("t", TYPES)
+def test_paragraphs_are_numbered_without_gaps_and_verification_matches(t: str) -> None:
+    d = draft(t)
+    nums = [int(n) for s in d["sections"] for n in re.findall(r"(?m)^(\d+)\. (?=[A-Z])", s["body"])]
+    nums = [n for n in nums if n != 69]  # the quoted text of s.69 begins "69. (1)" inside a quotation
+    assert nums == list(range(1, len(nums) + 1))
+    assert "{LAST_PARA}" not in d["body_markdown"]
+    if t == "consumer_complaint":
+        assert f"paragraphs 1 to {nums[-1]} are true" in d["body_markdown"]
+
+
+def test_fixed_formula_wording_states_no_law() -> None:
+    from backend.app.v2 import citations as C
+
+    d = draft("consumer_complaint")
+    for heading in ("Signature", "Verification"):
+        assert not C.find_references(_sec(d, heading)), heading
+    assert d["metadata"]["sentences_dropped"] == 0
+
+
+def test_legal_notice_opening_and_closing() -> None:
+    body = draft("legal_notice")["body_markdown"]
+    assert body.startswith("# LEGAL NOTICE")
+    for part in ("By Registered Post / Email", "Sir/Madam,", "I, the undersigned, SAMPLE USER", "I therefore call upon you to:",
+                 "without prejudice to my other rights", "Copy retained by the sender."):
+        assert part in body
+
+
+@pytest.mark.parametrize("t", TYPES)
+def test_word_export_aligns_the_formal_blocks(t: str) -> None:
+    from docx import Document
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+
+    doc = Document(io.BytesIO(D.to_docx(draft(t))))
+    paras = {p.text: p.alignment for p in doc.paragraphs}
+    assert paras["Signature: ________"] == WD_ALIGN_PARAGRAPH.RIGHT
+    if t == "consumer_complaint":
+        assert paras["Versus"] == WD_ALIGN_PARAGRAPH.CENTER

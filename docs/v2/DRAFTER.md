@@ -27,13 +27,52 @@ It does **not** write free text. Every legal sentence comes from an official tex
 The same input always gives the same draft. A Word file of the same draft is available from
 `/api/v2/draft/docx`.
 
-## The three documents
+## Standard structure
 
-| Document | Sections |
+Every document follows a fixed pattern. Paragraphs in the body are numbered continuously.
+
+**Consumer complaint**
+
+| # | Part | What is in it |
+|---|---|---|
+| 1 | Cause title | "BEFORE THE <Commission>, <place>", "Consumer Complaint No. ____ of 20__", Complainant, Versus, Opposite Party |
+| 2 | Title of the complaint | "Complaint under Section 35(1)(a) of the Consumer Protection Act, 2019" (a cited law reference) |
+| 3 | Numbered body | Facts, the term, grounds, jurisdiction, limitation |
+| 4 | Prayer | "It is therefore most respectfully prayed …" with lettered reliefs from what you asked for |
+| 5 | List of documents | Annexure A-1, A-2 … from your documents |
+| 6 | Signature | Complainant, date |
+| 7 | Verification | "I, <name>, … verify that paragraphs 1 to N are true to my knowledge", place and date, signature |
+| 8 | Filing note | For you only; remove before filing |
+
+**Legal notice**
+
+| # | Part |
 |---|---|
-| Complaint to the grievance officer | To · Subject · My details · What happened · The term · Why this concerns me · What I am asking for · Time to respond · Reservation of rights · Sign-off |
-| Legal notice | From and to · Subject · Facts · The term · Legal position · What you must do · Time to comply · If you do not comply · Reservation of rights · Sign-off |
-| Consumer complaint | Before the Commission · Parties · Jurisdiction · Facts · The term · Grounds · Limitation · Relief claimed · Documents · Filing note · Sign-off |
+| 1 | "LEGAL NOTICE", "By Registered Post / Email", date |
+| 2 | To (the company) and From (you) |
+| 3 | Subject, "Sir/Madam", "I, the undersigned …" |
+| 4 | Numbered body: facts, the term, legal position, demand, time to comply, what happens otherwise |
+| 5 | "Without prejudice …", signature, "Copy retained by the sender" |
+
+You send the notice yourself, so it says "I, the undersigned", not an advocate's "Under instructions from".
+
+**Complaint to the grievance officer**
+
+| # | Part |
+|---|---|
+| 1 | To (Grievance Officer), From (you, with order id), date |
+| 2 | Subject with order or account number, "Sir/Madam" |
+| 3 | Numbered body: what happened, the term, why it concerns you, request, the 48-hour and one-month duty (quoted) |
+| 4 | "Without prejudice …", signature |
+
+**Fixed wording and the checker.** The prayer, verification and signature wording is fixed template text. It names
+no law, and it goes through the same citation checker as everything else (there is no bypass). Every legal reference,
+including the Section 35 line, is marked with its knowledge-graph id.
+
+**Word export:** court heading centred, bold headings, numbered paragraphs as text, signature blocks on the right.
+
+**Not the official form.** This follows the usual layout of an Indian complaint and notice. It is not the official
+e-Daakhil / e-Jagriti form, and the official verification or affidavit format is not in the texts we hold (KG_GAPS G8).
 
 ## What it will not do
 
@@ -41,8 +80,7 @@ The same input always gives the same draft. A Word file of the same draft is ava
   data-selling draft says so instead.
 - **Say that signing does not waive your rights.** No law text we hold supports that sentence yet, so it
   is left out with a warning (KG_GAPS G12).
-- **Copy the official e-Daakhil form or affidavit format.** We don't hold them yet (KG_GAPS G8). The
-  complaint follows the structure in the texts we do hold.
+- **Copy the official e-Daakhil form or affidavit format.** We don't hold them yet (KG_GAPS G8).
 - **Treat unchecked law as settled.** Law not yet checked by a person is listed as "pending check".
 - **Give legal advice.** Every draft says: *Not legal advice — review before sending.*
 

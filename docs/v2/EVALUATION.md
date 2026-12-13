@@ -44,7 +44,8 @@ points. The test data includes privacy-policy text (OPP-115 rows) and constructe
 ### Demo documents — illustrative only, not a metric
 Running `/analyze` on the three fictional demo documents gives: fair streaming terms → score 4 (1 finding:
 auto_renewal_trap); gym membership → 43 (auto_renewal_trap, price_increase_on_renewal, no_refunds); BNPL loan →
-80 (9 findings). The ordering fair < moderate < predatory is what the documents were written to show. We did not
+84 (10 findings, re-measured 13 Dec after CC-11 added a rule for debits
+with no reminder, which fires on this document). The ordering fair < moderate < predatory is what the documents were written to show. We did not
 label these documents ourselves (that would be self-graded), so there are no precision or recall figures for them.
 
 ## 2. Case retrieval (verified cases only)

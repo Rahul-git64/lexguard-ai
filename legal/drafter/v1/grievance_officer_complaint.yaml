@@ -1,7 +1,7 @@
 # Requirements spec: complaint to the platform's grievance officer (CC-7).
 # Fields come from the user only; nothing is ever invented. Sections are filled by the builder named in
 # `builder` (backend/app/v2/drafter.py); `may_cite` lists the KG node types a section may cite.
-spec_version: 1.0.0
+spec_version: 1.1.0
 draft_type: grievance_officer_complaint
 contract_status: proposed enum value (docs/v2/CONTRACT_CHANGES.md)
 title: Complaint to the grievance officer
@@ -20,13 +20,15 @@ fields:
     - {id: remedy_details, label: More about what you want, personal: true}
     - {id: letter_date, label: Date of this letter, personal: false}
 sections:
-  - {id: addressee, heading: To, builder: addressee_grievance, may_cite: []}
-  - {id: subject, heading: Subject, builder: subject, may_cite: []}
-  - {id: my_details, heading: My details, builder: my_details, may_cite: []}
-  - {id: facts, heading: What happened, builder: facts, may_cite: []}
-  - {id: term, heading: The term I am complaining about, builder: terms, may_cite: []}
-  - {id: concern, heading: Why this concerns me, builder: legal_position, may_cite: [Provision, Statute]}
-  - {id: request, heading: What I am asking for, builder: requests, may_cite: []}
-  - {id: time_to_respond, heading: Time to respond, builder: grievance_deadlines, may_cite: [Provision, Statute]}
-  - {id: rights, heading: Reservation of rights, builder: rights, may_cite: []}
-  - {id: signoff, heading: Sign-off, builder: signoff, may_cite: []}
+  - {id: addressee, heading: To, builder: addressee_grievance, may_cite: [], show_heading: false}
+  - {id: from, heading: From, builder: from_grievance, may_cite: [], show_heading: false}
+  - {id: date, heading: Date, builder: dateline, may_cite: [], show_heading: false}
+  - {id: subject, heading: Subject, builder: subject, may_cite: [], show_heading: false}
+  - {id: salutation, heading: Salutation, builder: salutation, may_cite: [], show_heading: false}
+  - {id: facts, heading: What happened, builder: facts, may_cite: [], numbered: true}
+  - {id: term, heading: The term I am complaining about, builder: terms, may_cite: [], numbered: true}
+  - {id: concern, heading: Why this concerns me, builder: legal_position, may_cite: [Provision, Statute], numbered: true}
+  - {id: request, heading: What I am asking for, builder: requests, may_cite: [], numbered: true}
+  - {id: time_to_respond, heading: Time to respond, builder: grievance_deadlines, may_cite: [Provision, Statute], numbered: true}
+  - {id: rights, heading: Without prejudice, builder: rights, may_cite: [], show_heading: false}
+  - {id: signoff, heading: Signature, builder: signoff, may_cite: [], show_heading: false, align: right}
