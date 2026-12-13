@@ -192,7 +192,7 @@ def build_guidance(kg: KnowledgeGraph, finding: dict, signed: str = "unsure", st
         "steps": steps, "related_guidelines": related, "references": refs,
         "kg_version": kg.version,
     }
-    if signed == "unsure":
+    if signed in ("unsure", "not_yet"):  # contract: shown when signed = unsure / not_yet
         out["before_signing"] = _usable(kg, tpl.get("before_signing", []))
     if notes:
         out["note"] = " ".join(notes)

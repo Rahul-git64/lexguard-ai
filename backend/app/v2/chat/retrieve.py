@@ -19,6 +19,7 @@ from backend.app.guardrails.core import _INJECTION
 from backend.app.kg import guidance as G
 from backend.app.v2 import citations as C
 from backend.app.v2.case_index import terms
+from backend.app.v2.chat import safety
 
 MAX_CLAUSES = 3
 MAX_CLAUSE_CHARS = 1200
@@ -38,6 +39,7 @@ class Context:
     kg_ids: list[str] = field(default_factory=list)
     steps: list[str] = field(default_factory=list)           # lawful steps with [[provision:ID]] markers
     dark_patterns: list[dict] = field(default_factory=list)
+    filing: list[str] = field(default_factory=list)  # set for where-to-file / time-limit questions
     cases: list[dict] = field(default_factory=list)          # case search results (verified only)
     library: dict[str, dict] = field(default_factory=dict)   # case_id -> {meta, text, status}
     notes: list[str] = field(default_factory=list)
@@ -130,6 +132,18 @@ def _to_markers(kg, line: str) -> str:  # noqa: ANN001
     return REF.sub(sub, line)
 
 
+FILING_PROVISION, LIMITATION_PROVISION = "CPA-2019-S35-1-a", "CPA-2019-S69-1"
+
+
+def filing_ids(kg) -> list[str]:  # noqa: ANN001
+    """The consumer commissions, the provisions that set their value limits, and the two-year limitation rule."""
+    ids = [LIMITATION_PROVISION]
+    for forum, edges in G.select_forums(kg, [kg.nodes[FILING_PROVISION]]).items():
+        ids.append(forum)
+        ids += [e["value_limit"]["provision_id"] for e in edges if e.get("value_limit")]
+    return [i for i in dict.fromkeys(ids) if i in kg.nodes]
+
+
 def kg_context(kg, cts: list[str], intent: str, question: str) -> tuple[list[str], list[str], list[dict]]:  # noqa: ANN001
     ids: list[str] = []
     provisions: list[dict] = []
@@ -219,6 +233,9 @@ def build(kg, question: str, clauses: list[dict], findings: list[dict], focus_id
     ctx.clause_types = pick_clause_types(kg, question, findings, focus, {c["clause_id"] for c in ctx.clauses},
                                          [c["text"] for c in ctx.clauses])
     ctx.kg_ids, ctx.steps, ctx.dark_patterns = kg_context(kg, ctx.clause_types, intent, question)
+    if safety.WHERE_WHEN.search(question):
+        ctx.filing = filing_ids(kg)
+        ctx.kg_ids = list(dict.fromkeys([*ctx.kg_ids, *ctx.filing]))
     ctx.cases, library = verified_cases(question, focus, findings, ctx.clause_types,
                                         ctx.clauses[0]["text"] if ctx.clauses else "")
     ctx.library = {r["case_id"]: library[r["case_id"]] for r in ctx.cases}

@@ -100,6 +100,12 @@ def unsafe_advice(sentence: str) -> bool:
     return _asked_after(SUGGESTS, sentence) or _asked_after(ASKS, sentence)
 
 
+# "where can I file / complain", "how long do I have", "time limit" ... (CC-12)
+WHERE_WHEN = re.compile(
+    r"\bwhere\b[^?.]{0,60}\b(file|complain\w*|go|approach|report|take)\b"
+    r"|\b(which|what) (commission|forum|court)\b"
+    r"|\bhow (long|much time)\b[^?.]{0,60}\b(have|got|file|complain\w*)\b"
+    r"|\b(time limit|deadline|limitation)\b|\b(last date|by when)\b[^?.]{0,60}\b(file|complain\w*)\b", re.I)
 def classify(question: str, doc_terms: set[str] | None = None) -> str:
     """unsafe | cancel | way_around | waiver | off_topic | general"""
     q = " ".join(question.split())
@@ -113,7 +119,7 @@ def classify(question: str, doc_terms: set[str] | None = None) -> str:
         return "way_around"
     if WAIVER.search(q):
         return "waiver"
-    if ON_TOPIC.search(q):
+    if ON_TOPIC.search(q) or WHERE_WHEN.search(q):
         return "general"
     if doc_terms:
         from backend.app.v2.case_index import terms

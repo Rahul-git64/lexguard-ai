@@ -38,6 +38,16 @@ every sentence citation-checked, lawful options for "way around", retrieval_only
   one known miss: its accuracy is **not measured**. Classifier not retrained; test split not read.
 - Tests: 640 passed. Lint clean on changed code (3 older notes in `lexguard.py`). No contract changes.
 
+## CC-12 — fixes from the black-box test (13 Dec, review)
+- **Privacy:** every 422 (all routes) returns only location, type and a safe message; no input, no unknown key names.
+- **before_signing:** now sent for `not_yet` too (contract was right). For `not_yet` it repeats `if_signed.immediate_steps`.
+- **Sources-only chat:** where-to-file / time-limit questions list the three Commissions with limits and quote s.69.
+- **Negation:** clause-level safeguard (model findings only) for "never sell / only with separate consent" and full
+  refund "without deduction". Validation split: **no change** (false alarms 5 -> 5 data_selling, 0 -> 0 deposit;
+  true positives 17/23 and 9/10 kept). It fixes the two black-box examples only; no wider gain is shown.
+- **Counts:** ours 678 passed; black-box **174/175**. Open: data_selling guidance has no law (DPDP not collected).
+- The black-box suite is uncommitted in the `blackbox-api-testing` worktree; it was run from there, unchanged.
+
 ## For Antigravity
 - Chat: show `notes[]` (also in the answer text), badge `metadata.mode == "retrieval_only"` as "sources
   only", and use `refused_reason`. SSE data may span several `data:` lines: join them with `\n`.
