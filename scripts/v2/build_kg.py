@@ -35,6 +35,7 @@ SRC = {
     "JR": "jurisdiction_rules_file_1.pdf",
     "CDRC": "consumer_commission_rules_2020.pdf",
     "PROC": "consumer_commission_procedure_regulations_2020.pdf",
+    "EMANDATE": "rbi_emandate_framework_2026.pdf",
 }
 HEADER_NOISE = re.compile(r"THE GAZETTE OF INDIA|भाग II|भारत का|\[PART II|\[PART III")
 LAKH, CRORE = 100_000, 10_000_000
@@ -65,7 +66,13 @@ STATUTES = [
          year=2020, kind="regulation", status="in_force", src="PROC",
          q=("These regulations may be called the Consumer Protection (Consumer Commission Procedure) Regulations, 2020.", None),
          notes="Regulations as published in 2020; later amendments, if any, were not collected."),
+    dict(id="RBI-EMANDATE-2026", name="Digital Payments – E-mandate Framework, 2026", short_name="RBI E-mandate Framework 2026", year=2026, kind="framework", status="in_force",
+         identifier="RBI/CO.DPSS.POLC.No.S56/02.14.003/2026-27", src="EMANDATE", q=("(a) These Directions shall be called the", "Framework, 2026”."),
+         notes="Issued by the Reserve Bank of India on 21 April 2026; effective immediately (paragraph 1(b)). No withdrawal or amendment notice was seen on the RBI page or in the PDF on 2026-12-13."),
 ]
+
+NOTE_EMANDATE = "Quoted from the RBI PDF as published on 21 April 2026. Paragraph 2 limits the Framework to recurring transactions using cards / PPI / UPI; the duty quoted here is placed on the issuer."
+EMANDATE_SCOPE = " Applies to recurring payments by card, prepaid wallet or UPI. Bank-account e-NACH mandates follow NPCI rules."
 
 P = dict  # provision spec
 PROVISIONS = [
@@ -178,6 +185,16 @@ PROVISIONS = [
     P(id="DP-2023-C5", statute_id="DP-GUIDELINES-2023", ref="Clause 5", title="Practices listed in Annexure 1",
       plain_english="Using any practice listed in Annexure 1 of the Guidelines counts as using a dark pattern.",
       src="DPG", q=("5. Conditions for dark patterns.", "specified in Annexure 1 of the guidelines."), notes="Guidelines as published in 2023. The Annexure patterns are in dark_patterns.yaml."),
+    # ---- CC-13: RBI e-mandate rules for recurring payments
+    P(id="RBI-EMANDATE-2026-P6-a", statute_id="RBI-EMANDATE-2026", ref="Paragraph 6(a)", title="Notice at least 24 hours before each debit",
+      plain_english="Your bank, card or wallet issuer must tell you at least 24 hours before an e-mandate debit." + EMANDATE_SCOPE,
+      src="EMANDATE", q=("(a) An issuer shall send a pre-transaction notification", "actual charge / debit."), notes=NOTE_EMANDATE + " Paragraph 6(d) exempts FASTag and NCMC auto-replenishment."),
+    P(id="RBI-EMANDATE-2026-P4-b", statute_id="RBI-EMANDATE-2026", ref="Paragraph 4(b)", title="Change or withdraw an e-mandate at any time",
+      plain_english="Your bank, card or wallet issuer must let you change how long an e-mandate lasts, or withdraw it, at any time." + EMANDATE_SCOPE,
+      src="EMANDATE", q=("(b) Every e-mandate registered by the issuer shall specify", "at any point of time."), notes=NOTE_EMANDATE + " Paragraph 4(e) requires additional authentication to change or withdraw it."),
+    P(id="RBI-EMANDATE-2026-P6-c", statute_id="RBI-EMANDATE-2026", ref="Paragraph 6(c)", title="Opt out of one debit or the whole e-mandate",
+      plain_english="Your bank, card or wallet issuer must let you opt out of a particular debit or of the e-mandate itself." + EMANDATE_SCOPE,
+      src="EMANDATE", q=("(c) The issuer shall provider a customer", "validated by the issuer using AFA."), notes=NOTE_EMANDATE + " 'provider' is as printed. AFA means additional factor of authentication."),
     # ---- CC-7: grievance officer duties and the contents of a complaint
     P(id="ECOM-2020-R4-4", statute_id="ECOM-RULES-2020", ref="Rule 4(4)", title="Grievance officer must be appointed and displayed",
       plain_english="An e-commerce business must have a way to handle complaints, appoint a grievance officer, and show the officer's name, contact details and designation on its platform.",
@@ -307,6 +324,10 @@ def edge_specs() -> list[dict]:
         e.append(dict(frm=dl, rel="DEFINED_BY", to="ECOM-2020-R4-5"))
     # MAY_ENGAGE: clause type -> provision, only where the quoted text supports it. Rationale says why.
     may = [
+        # CC-13: the RBI paragraphs come first because guidance lists laws in this order
+        ("auto_renewal_trap", "RBI-EMANDATE-2026-P6-a", "For card, wallet or UPI e-mandates, a debit with no advance notice is what this paragraph addresses."),
+        ("auto_renewal_trap", "RBI-EMANDATE-2026-P4-b", "For card, wallet or UPI e-mandates, a term that limits how you can cancel does not replace the issuer's duty to let you withdraw the e-mandate."),
+        ("auto_renewal_trap", "RBI-EMANDATE-2026-P6-c", "For card, wallet or UPI e-mandates, you can opt out of a debit or of the e-mandate through the issuer."),
         ("auto_renewal_trap", "CPA-2019-S2-47", "A renewal or charge the consumer did not knowingly agree to can be an unfair or deceptive practice used to sell a service."),
         ("auto_renewal_trap", "ECOM-2020-R4-9", "Consent to buy (including a renewal or add-on) must be explicit; pre-ticked boxes are not consent."),
         ("price_increase_on_renewal", "CPA-2019-S2-46-vi", "A price rise imposed at renewal may be an 'unreasonable charge ... which puts such consumer to disadvantage'; depends on the facts."),
@@ -398,7 +419,8 @@ def build() -> dict[str, dict]:
 
     out: dict[str, dict] = {}
     out["statutes.yaml"] = {"nodes": [node(s, "Statute", dict(name=s["name"], short_name=s["short_name"], year=s["year"], kind=s["kind"],
-                                                              jurisdiction="india", status=s["status"])) for s in STATUTES]}
+                                                              jurisdiction="india", status=s["status"],
+                                                              **({"identifier": s["identifier"]} if "identifier" in s else {}))) for s in STATUTES]}
     out["provisions.yaml"] = {"nodes": [node(p, "Provision", dict(statute_id=p["statute_id"], ref=p["ref"], title=p["title"],
                                                                 plain_english=p["plain_english"])) for p in PROVISIONS]}
     out["regulators.yaml"] = {"nodes": [node(r, "Regulator", dict(name=r["name"], kind=r["kind"], site_url=r["site_url"])) for r in REGULATORS]}

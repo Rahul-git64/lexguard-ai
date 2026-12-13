@@ -1,12 +1,12 @@
 # STATUS — Claude Code
-
 ## Earlier tasks
+- CC-6 chat merged: `docs/v2/CHAT.md` (ollama/groq/gemini, keys from env, citation-checked).
 - CC-2…CC-5 merged (API, data, knowledge graph + guidance, case search + citation checker). CC-7 drafter
   accepted in contract 2.0.0-draft.4. Open from CC-5: the deployed API needs `model_int8.onnx` (AG-4).
 
-## CC-6 — LLM provider layer + grounded chat (merged)
-`/chat`, `/chat/stream` real (`docs/v2/CHAT.md`): ollama/groq/gemini (keys from env, no cross-provider fallback),
-grounded in document + KG + **verified** cases, citation-checked. Groq terms read (no training; ZDR); DPA not read.
+## CC-13 — RBI law (13 Dec, branch `v2/kg-rbi`, not merged)
+- E-mandate Framework 2026 paras 6(a), 4(b), 6(c) added, pending check. Digital Lending 2025 skipped: its PDF is
+  stamped "Withdrawn" (KG_GAPS G13), so `data_selling` still has no law (black-box 174/175).
 
 ## CC-8 — Groq fix + evaluation (review) — full write-up: `docs/v2/EVALUATION.md`
 - **Groq:** default `openai/gpt-oss-20b` (llama-3.1-8b-instant shut down 16 Aug 2026); `include_reasoning:false`,

@@ -203,6 +203,14 @@ edge,platform-grievance-officer|SUBJECT_TO|DL-GRIEVANCE-REDRESS-1M,SUBJECT_TO,ed
 Every e-commerce entity shall ensure that the grievance officer referred to in sub-rule (4) acknowledges 
 the receipt of any consumer complaint within forty-eight hours and redresses the complaint within one 
 month from the date of receipt of the complaint.",consumer_protection_ecommerce_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf,pending,,
+edge,auto_renewal_trap|MAY_ENGAGE|RBI-EMANDATE-2026-P6-a,MAY_ENGAGE,edges.yaml,"For card, wallet or UPI e-mandates, a debit with no advance notice is what this paragraph addresses.","(a) An issuer shall send a pre-transaction notification to the customer, at least 24 
+hours prior to the actual charge / debit.",rbi_emandate_framework_2026.pdf,https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF,pending,,
+edge,auto_renewal_trap|MAY_ENGAGE|RBI-EMANDATE-2026-P4-b,MAY_ENGAGE,edges.yaml,"For card, wallet or UPI e-mandates, a term that limits how you can cancel does not replace the issuer's duty to let you withdraw the e-mandate.","(b) Every e-mandate registered by the issuer shall specify the validity period of the 
+e-mandate. The issuer shall provide the customer with a facility to modify the 
+validity period or withdraw the e-mandate at any point of time.",rbi_emandate_framework_2026.pdf,https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF,pending,,
+edge,auto_renewal_trap|MAY_ENGAGE|RBI-EMANDATE-2026-P6-c,MAY_ENGAGE,edges.yaml,"For card, wallet or UPI e-mandates, you can opt out of a debit or of the e-mandate through the issuer.","(c) The issuer shall provider a customer with a facility to opt-out of any particular 
+transaction or the e-mandate. Any such opt-out shall be validated by the issuer 
+using AFA.",rbi_emandate_framework_2026.pdf,https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF,pending,,
 edge,auto_renewal_trap|MAY_ENGAGE|CPA-2019-S2-47,MAY_ENGAGE,edges.yaml,A renewal or charge the consumer did not knowingly agree to can be an unfair or deceptive practice used to sell a service.,"(47) ""unfair trade practice"" means a trade practice which, for the purpose of
 promoting the sale, use or supply of any goods or for the provision of any service,
 adopts any unfair method or unfair or deceptive practice",consumer_protection_act_2019.pdf,https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf,pending,,
@@ -386,6 +394,14 @@ node,DP-2023-C4,Provision,provisions.yaml,Clause 4: Prohibition of dark patterns
 pattern practice.",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
 node,DP-2023-C5,Provision,provisions.yaml,Clause 5: Practices listed in Annexure 1. Plain English: Using any practice listed in Annexure 1 of the Guidelines counts as using a dark pattern.,"5. Conditions for dark patterns. - Any person, including any platform, shall be considered to be engaging in a dark 
 pattern practice if it engages in any practice specified in Annexure 1 of the guidelines.",ccpa_dark_patterns_guidelines_2023.pdf,"https://consumeraffairs.gov.in/public/upload/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns,%202023_1732707717.pdf",pending,,
+node,RBI-EMANDATE-2026-P6-a,Provision,provisions.yaml,"Paragraph 6(a): Notice at least 24 hours before each debit. Plain English: Your bank, card or wallet issuer must tell you at least 24 hours before an e-mandate debit. Applies to recurring payments by card, prepaid wallet or UPI. Bank-account e-NACH mandates follow NPCI rules.","(a) An issuer shall send a pre-transaction notification to the customer, at least 24 
+hours prior to the actual charge / debit.",rbi_emandate_framework_2026.pdf,https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF,pending,,
+node,RBI-EMANDATE-2026-P4-b,Provision,provisions.yaml,"Paragraph 4(b): Change or withdraw an e-mandate at any time. Plain English: Your bank, card or wallet issuer must let you change how long an e-mandate lasts, or withdraw it, at any time. Applies to recurring payments by card, prepaid wallet or UPI. Bank-account e-NACH mandates follow NPCI rules.","(b) Every e-mandate registered by the issuer shall specify the validity period of the 
+e-mandate. The issuer shall provide the customer with a facility to modify the 
+validity period or withdraw the e-mandate at any point of time.",rbi_emandate_framework_2026.pdf,https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF,pending,,
+node,RBI-EMANDATE-2026-P6-c,Provision,provisions.yaml,"Paragraph 6(c): Opt out of one debit or the whole e-mandate. Plain English: Your bank, card or wallet issuer must let you opt out of a particular debit or of the e-mandate itself. Applies to recurring payments by card, prepaid wallet or UPI. Bank-account e-NACH mandates follow NPCI rules.","(c) The issuer shall provider a customer with a facility to opt-out of any particular 
+transaction or the e-mandate. Any such opt-out shall be validated by the issuer 
+using AFA.",rbi_emandate_framework_2026.pdf,https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF,pending,,
 node,ECOM-2020-R4-4,Provision,provisions.yaml,"Rule 4(4): Grievance officer must be appointed and displayed. Plain English: An e-commerce business must have a way to handle complaints, appoint a grievance officer, and show the officer's name, contact details and designation on its platform.","(4) 
 Every e-commerce entity shall establish an adequate grievance redressal mechanism having regard to 
 the number of grievances ordinarily received by such entity from India, and shall appoint a grievance 
@@ -429,3 +445,5 @@ node,CDRC-RULES-2020,Statute,statutes.yaml,"Consumer Protection (Consumer Disput
 (Consumer Disputes Redressal Commissions) Rules, 2020",consumer_commission_rules_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/Consumer%20Commission%20Rules%20&%20General%20Rules_1732703661.pdf,pending,,
 node,PROC-REGS-2020,Statute,statutes.yaml,"Consumer Protection (Consumer Commission Procedure) Regulations, 2020","These regulations may be called the Consumer Protection (Consumer 
 Commission Procedure) Regulations, 2020.",consumer_commission_procedure_regulations_2020.pdf,https://consumeraffairs.gov.in/public/upload/files/220667_1732707483.pdf,pending,,
+node,RBI-EMANDATE-2026,Statute,statutes.yaml,"Digital Payments – E-mandate Framework, 2026","(a) These Directions shall be called the “Digital Payments - E-mandate 
+Framework, 2026”.",rbi_emandate_framework_2026.pdf,https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF,pending,,

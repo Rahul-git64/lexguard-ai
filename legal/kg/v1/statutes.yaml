@@ -111,3 +111,22 @@ nodes:
     verified_by: PENDING
     verified_on: null
     notes: Regulations as published in 2020; later amendments, if any, were not collected.
+- type: Statute
+  id: RBI-EMANDATE-2026
+  name: Digital Payments – E-mandate Framework, 2026
+  short_name: RBI E-mandate Framework 2026
+  year: 2026
+  kind: framework
+  jurisdiction: india
+  status: in_force
+  identifier: RBI/CO.DPSS.POLC.No.S56/02.14.003/2026-27
+  provenance:
+    source_url: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/396MDD002E435ECA145509929FC3ACBCFD0E9.PDF
+    retrieved_on: '2026-12-13'
+    sha256: 1b8c8e39a4498d83025a7d0183d4cc5e045ce237d0745b8978e677646bcfdf9c
+    quote: "(a) These Directions shall be called the “Digital Payments - E-mandate \nFramework, 2026”."
+    verified: pending
+    verified_by: PENDING
+    verified_on: null
+    notes: Issued by the Reserve Bank of India on 21 April 2026; effective immediately (paragraph 1(b)). No withdrawal
+      or amendment notice was seen on the RBI page or in the PDF on 2026-12-13.
